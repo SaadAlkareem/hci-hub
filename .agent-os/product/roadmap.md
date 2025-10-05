@@ -16,7 +16,7 @@ The following setup has been completed:
 
 ### Features
 
-- [ ] User Authentication System - Implement Supabase Auth with email/password and OAuth providers `L`
+- [x] User Authentication System - Implement Supabase Auth with email/password and OAuth providers `L`
 - [ ] Database Schema Design - Design and implement core entities (Project, User, Method, Persona, UserStory) `M`
 - [ ] Project Creation & Management - Basic CRUD operations for projects with phase tracking `M`
 - [ ] Method Library Database - Populate database with HCI methods categorized by phase with basic metadata `L`
