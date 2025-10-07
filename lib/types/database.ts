@@ -5,6 +5,84 @@ export type Profile = {
   role: 'student' | 'instructor'
   created_at: string
   updated_at: string
+  display_name?: string | null
+  avatar_url?: string | null
+}
+
+// ISO 9241-210 phases
+export type IsoPhase =
+  | 'understand_context'
+  | 'specify_requirements'
+  | 'produce_design_solutions'
+  | 'evaluate_against_requirements'
+
+export type PhaseStatusValue = 'not_started' | 'in_progress' | 'completed'
+
+export type PhaseStatus = {
+  understand_context: PhaseStatusValue
+  specify_requirements: PhaseStatusValue
+  produce_design_solutions: PhaseStatusValue
+  evaluate_against_requirements: PhaseStatusValue
+}
+
+export type MemberRole = 'owner' | 'editor' | 'viewer' | 'member'
+
+export interface Project {
+  id: string
+  user_id: string
+  name: string
+  description: string | null
+  current_phase: IsoPhase
+  start_date: string // ISO date format
+  phase_status: PhaseStatus
+  created_at: string // ISO timestamp
+  updated_at: string // ISO timestamp
+}
+
+export interface ProjectMember {
+  id: string
+  project_id: string
+  user_id: string
+  role: MemberRole
+  joined_at: string
+  created_at: string
+  updated_at: string
+}
+
+export interface ProjectMemberWithProfile extends ProjectMember {
+  profile: Profile
+}
+
+export interface ProjectWithMembers extends Project {
+  members?: ProjectMemberWithProfile[]
+}
+
+// API Response wrapper
+export interface ApiResponse<T = any> {
+  data: T | null
+  error: {
+    message: string
+    code?: string
+  } | null
+}
+
+// Pagination
+export interface PaginationParams {
+  page: number
+  limit: number
+}
+
+export interface PaginationMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  hasMore: boolean
+}
+
+export interface PaginatedResponse<T> {
+  items: T[]
+  pagination: PaginationMeta
 }
 
 export type Database = {
@@ -14,6 +92,16 @@ export type Database = {
         Row: Profile
         Insert: Omit<Profile, 'created_at' | 'updated_at'>
         Update: Partial<Omit<Profile, 'id' | 'created_at' | 'updated_at'>>
+      }
+      projects: {
+        Row: Project
+        Insert: Omit<Project, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<Project, 'id' | 'created_at' | 'updated_at'>>
+      }
+      project_members: {
+        Row: ProjectMember
+        Insert: Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>>
       }
     }
   }
