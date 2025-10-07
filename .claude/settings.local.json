@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/saada/Documents/hochschule Hannover/HCI MASTER/hci-hub/app/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
