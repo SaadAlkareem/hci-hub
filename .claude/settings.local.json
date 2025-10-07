@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(//c/Users/saada/Documents/hochschule Hannover/HCI MASTER/hci-hub/app/**)"
+      "Read(//c/Users/saada/Documents/hochschule Hannover/HCI MASTER/hci-hub/app/**)",
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []

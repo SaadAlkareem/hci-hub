@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createUserStorySchema } from '@/lib/validations/user-stories'
+import { createPersonaSchema } from '@/lib/validations/personas'
 import type { ApiResponse } from '@/types'
-import type { UserStory } from '@/types/database.types'
+import type { Persona } from '@/types/database.types'
 
 type RouteContext = {
-  params: Promise<{ projectId: string }>
+  params: Promise<{ id: string }>
 }
 
 /**
- * GET /api/projects/[projectId]/user-stories
- * Retrieve all user stories for a project with optional filtering
+ * GET /api/projects/[id]/personas
+ * Retrieve all personas for a project with optional phase filtering
  */
 export async function GET(request: NextRequest, { params }: RouteContext) {
   try {
-    const { projectId } = await params
+    const { id: projectId } = await params
     const supabase = await createClient()
 
     // Check authentication
@@ -48,24 +48,20 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     // Get query parameters
     const searchParams = request.nextUrl.searchParams
     const phase = searchParams.get('phase')
-    const personaId = searchParams.get('persona_id')
 
     // Build query
     let query = supabase
-      .from('user_stories')
+      .from('personas')
       .select('*')
       .eq('project_id', projectId)
       .order('created_at', { ascending: false })
 
-    // Apply filters
+    // Apply phase filter
     if (phase) {
       query = query.eq('phase', phase)
     }
-    if (personaId) {
-      query = query.eq('persona_id', personaId)
-    }
 
-    const { data: userStories, error } = await query
+    const { data: personas, error } = await query
 
     if (error) {
       return NextResponse.json<ApiResponse<null>>(
@@ -74,8 +70,8 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       )
     }
 
-    return NextResponse.json<ApiResponse<UserStory[]>>(
-      { data: userStories, error: null },
+    return NextResponse.json<ApiResponse<Persona[]>>(
+      { data: personas, error: null },
       { status: 200 }
     )
   } catch (error) {
@@ -92,12 +88,12 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 }
 
 /**
- * POST /api/projects/[projectId]/user-stories
- * Create a new user story for a project
+ * POST /api/projects/[id]/personas
+ * Create a new persona for a project
  */
 export async function POST(request: NextRequest, { params }: RouteContext) {
   try {
-    const { projectId } = await params
+    const { id: projectId } = await params
     const supabase = await createClient()
 
     // Check authentication
@@ -130,7 +126,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
     // Parse and validate request body
     const body = await request.json()
-    const validation = createUserStorySchema.safeParse(body)
+    const validation = createPersonaSchema.safeParse(body)
 
     if (!validation.success) {
       return NextResponse.json<ApiResponse<null>>(
@@ -145,26 +141,9 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       )
     }
 
-    // If persona_id provided, verify it belongs to this project
-    if (validation.data.persona_id) {
-      const { data: persona } = await supabase
-        .from('personas')
-        .select('id')
-        .eq('id', validation.data.persona_id)
-        .eq('project_id', projectId)
-        .single()
-
-      if (!persona) {
-        return NextResponse.json<ApiResponse<null>>(
-          { data: null, error: { message: 'Persona not found in this project' } },
-          { status: 400 }
-        )
-      }
-    }
-
-    // Create user story
-    const { data: userStory, error } = await supabase
-      .from('user_stories')
+    // Create persona
+    const { data: persona, error } = await supabase
+      .from('personas')
       .insert({
         project_id: projectId,
         ...validation.data,
@@ -179,8 +158,8 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       )
     }
 
-    return NextResponse.json<ApiResponse<UserStory>>(
-      { data: userStory, error: null },
+    return NextResponse.json<ApiResponse<Persona>>(
+      { data: persona, error: null },
       { status: 201 }
     )
   } catch (error) {
