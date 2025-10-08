@@ -43,7 +43,7 @@ export async function GET(
     }
 
     // Transform the response
-    const membersWithProfiles = members.map((pm: any) => ({
+    const membersWithProfiles = members.map((pm: Record<string, unknown>) => ({
       id: pm.id,
       project_id: pm.project_id,
       user_id: pm.user_id,
@@ -87,7 +87,7 @@ export async function POST(
 
     if (!parseResult.success) {
       return errorResponse(
-        `Validation error: ${parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+        `Validation error: ${parseResult.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
         400
       )
     }

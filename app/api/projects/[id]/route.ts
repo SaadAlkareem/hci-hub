@@ -30,7 +30,7 @@ export async function GET(
     const includeMembers = request.nextUrl.searchParams.get('include')?.includes('members')
 
     // Fetch project
-    let query = supabase
+    const query = supabase
       .from('projects')
       .select(includeMembers ? '*, project_members(*, profiles(*))' : '*')
       .eq('id', id)
@@ -47,12 +47,13 @@ export async function GET(
     }
 
     // Transform the response if members are included
-    let response: Project | ProjectWithMembers = project as Project
+    let response: Project | ProjectWithMembers = project as unknown as Project
+    const projectData = project as unknown as Record<string, unknown>
 
-    if (includeMembers && project.project_members) {
+    if (includeMembers && projectData.project_members) {
       response = {
-        ...project,
-        members: project.project_members.map((pm: any) => ({
+        ...projectData,
+        members: (projectData.project_members as Array<Record<string, unknown>>).map((pm: Record<string, unknown>) => ({
           id: pm.id,
           project_id: pm.project_id,
           user_id: pm.user_id,
@@ -65,7 +66,7 @@ export async function GET(
       } as ProjectWithMembers
 
       // Remove the raw project_members data
-      delete (response as any).project_members
+      delete (response as unknown as Record<string, unknown>).project_members
     }
 
     return successResponse(response)
@@ -101,7 +102,7 @@ export async function PATCH(
 
     if (!parseResult.success) {
       return errorResponse(
-        `Validation error: ${parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+        `Validation error: ${parseResult.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
         400
       )
     }

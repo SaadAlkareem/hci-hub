@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     if (!parseResult.success) {
       return errorResponse(
-        `Invalid query parameters: ${parseResult.error.errors.map(e => e.message).join(', ')}`,
+        `Invalid query parameters: ${parseResult.error.issues.map(e => e.message).join(', ')}`,
         400
       )
     }
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
 
     if (!parseResult.success) {
       return errorResponse(
-        `Validation error: ${parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+        `Validation error: ${parseResult.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
         400
       )
     }

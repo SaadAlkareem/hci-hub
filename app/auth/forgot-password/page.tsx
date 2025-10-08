@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Check your email</CardTitle>
-            <CardDescription>We've sent you a password reset link</CardDescription>
+            <CardDescription>We&apos;ve sent you a password reset link</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">

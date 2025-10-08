@@ -14,7 +14,7 @@ export const registerSchema = z.object({
   password: passwordSchema,
   full_name: z.string().min(2, 'Name must be at least 2 characters'),
   role: z.enum(['student', 'instructor'], {
-    required_error: 'Please select a role',
+    message: 'Please select a role',
   }),
 })
 

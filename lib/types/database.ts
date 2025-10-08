@@ -58,7 +58,7 @@ export interface ProjectWithMembers extends Project {
 }
 
 // API Response wrapper
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data: T | null
   error: {
     message: string

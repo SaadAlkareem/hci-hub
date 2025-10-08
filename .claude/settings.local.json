@@ -4,7 +4,10 @@
       "Read(//c/Users/saada/Documents/hochschule Hannover/HCI MASTER/hci-hub/app/**)",
       "Bash(git push:*)",
       "Bash(mkdir:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(find:*)",
+      "Bash(npx shadcn@latest add:*)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []

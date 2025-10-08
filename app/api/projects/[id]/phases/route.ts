@@ -44,7 +44,7 @@ export async function PATCH(
 
     if (!parseResult.success) {
       return errorResponse(
-        `Validation error: ${parseResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
+        `Validation error: ${parseResult.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`,
         400
       )
     }
@@ -74,7 +74,7 @@ export async function PATCH(
     }
 
     // Optionally update current_phase if this phase is now in_progress
-    const updates: any = {
+    const updates: Record<string, unknown> = {
       phase_status: updatedPhaseStatus,
     }
 
