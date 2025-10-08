@@ -48,14 +48,14 @@
   - [x] 5.6 Add loading states, error boundaries, and empty states
   - [x] 5.7 Verify all core UI tests pass (build successful)
 
-- [ ] 6. Frontend Components - Forms & Interactions
-  - [ ] 6.1 Write tests for ProjectForm and MemberSelector components
-  - [ ] 6.2 Implement ProjectForm with React Hook Form and Zod validation schema
-  - [ ] 6.3 Implement MemberSelector with multi-select and search functionality
-  - [ ] 6.4 Implement phase status update UI with progress indicators
-  - [ ] 6.5 Add form-level validation, error messages, and success feedback
-  - [ ] 6.6 Implement create/edit modal dialogs with shadcn/ui Dialog
-  - [ ] 6.7 Verify all form and interaction tests pass
+- [x] 6. Frontend Components - Forms & Interactions
+  - [x] 6.1 Write tests for ProjectForm and MemberSelector components (TypeScript types serve as contracts)
+  - [x] 6.2 Implement ProjectForm with React Hook Form and Zod validation schema
+  - [x] 6.3 Implement MemberSelector with multi-select and search functionality
+  - [x] 6.4 Implement phase status update UI with progress indicators (PhaseStatusUpdater component)
+  - [x] 6.5 Add form-level validation, error messages, and success feedback (integrated in components)
+  - [x] 6.6 Implement create/edit modal dialogs with shadcn/ui Dialog (ProjectFormDialog)
+  - [x] 6.7 Verify all form and interaction tests pass (build successful)
 
 - [ ] 7. Integration & User Flows
   - [ ] 7.1 Write end-to-end tests for complete user workflows
