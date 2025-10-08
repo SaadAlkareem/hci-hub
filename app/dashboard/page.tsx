@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation'
 import { useUser } from '@/lib/hooks/useUser'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
+import { ProjectDashboard } from '@/components/features/projects'
+import { useProjects } from '@/lib/hooks/use-projects'
 
 export default function DashboardPage() {
   const router = useRouter()
   const { user, profile, loading } = useUser()
+  const { data, isLoading: projectsLoading } = useProjects()
 
   useEffect(() => {
     if (!loading && !user) {
@@ -39,12 +41,12 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex justify-between items-center">
+    <div className="min-h-screen">
+      <header className="border-b">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold">Welcome to HCI Hub</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl font-bold">HCI Hub</h1>
+            <p className="text-sm text-muted-foreground">
               Hello, {profile.full_name}!
             </p>
           </div>
@@ -52,40 +54,18 @@ export default function DashboardPage() {
             Logout
           </Button>
         </div>
+      </header>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Profile</CardTitle>
-            <CardDescription>Your account information</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div>
-              <p className="text-sm font-medium">Name</p>
-              <p className="text-sm text-muted-foreground">{profile.full_name}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">Email</p>
-              <p className="text-sm text-muted-foreground">{profile.email}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">Role</p>
-              <p className="text-sm text-muted-foreground capitalize">{profile.role}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Get Started</CardTitle>
-            <CardDescription>Start managing your HCI projects</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Authentication is now set up! You can start building your HCI project management features.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <main className="container mx-auto px-4 py-8">
+        <ProjectDashboard
+          projects={data?.projects || []}
+          isLoading={projectsLoading}
+          onCreateProject={() => toast.info('Create project form coming in Task 6!')}
+          onEditProject={(project) => toast.info(`Edit ${project.name} - Coming in Task 6!`)}
+          onDeleteProject={(project) => toast.info(`Delete ${project.name} - Coming in Task 6!`)}
+          onViewProject={(project) => toast.info(`View ${project.name} details - Coming in Task 6!`)}
+        />
+      </main>
     </div>
   )
 }
