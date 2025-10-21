@@ -1,18 +1,37 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/lib/hooks/useUser'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { ProjectDashboard } from '@/components/features/projects'
-import { useProjects } from '@/lib/hooks/use-projects'
+import { ProjectFormDialog } from '@/components/features/projects/ProjectFormDialog'
+import { useProjects, useDeleteProject } from '@/lib/hooks/use-projects'
+import type { Project } from '@/lib/types/database'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 export default function DashboardPage() {
   const router = useRouter()
   const { user, profile, loading } = useUser()
   const { data, isLoading: projectsLoading } = useProjects()
+  const deleteMutation = useDeleteProject()
+
+  // Dialog states
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
 
   useEffect(() => {
     if (!loading && !user) {
@@ -26,6 +45,40 @@ export default function DashboardPage() {
     toast.success('Logged out successfully')
     router.push('/auth/login')
     router.refresh()
+  }
+
+  const handleCreateProject = () => {
+    setSelectedProject(null)
+    setCreateDialogOpen(true)
+  }
+
+  const handleEditProject = (project: Project) => {
+    setSelectedProject(project)
+    setEditDialogOpen(true)
+  }
+
+  const handleDeleteProject = (project: Project) => {
+    setSelectedProject(project)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleViewProject = (project: Project) => {
+    toast.info(`View ${project.name} details - Coming soon!`)
+  }
+
+  const confirmDelete = async () => {
+    if (!selectedProject) return
+
+    deleteMutation.mutate(selectedProject.id, {
+      onSuccess: () => {
+        toast.success('Project deleted successfully!')
+        setDeleteDialogOpen(false)
+        setSelectedProject(null)
+      },
+      onError: (error) => {
+        toast.error(`Failed to delete project: ${error.message}`)
+      },
+    })
   }
 
   if (loading) {
@@ -60,11 +113,56 @@ export default function DashboardPage() {
         <ProjectDashboard
           projects={data?.projects || []}
           isLoading={projectsLoading}
-          onCreateProject={() => toast.info('Create project form coming in Task 6!')}
-          onEditProject={(project) => toast.info(`Edit ${project.name} - Coming in Task 6!`)}
-          onDeleteProject={(project) => toast.info(`Delete ${project.name} - Coming in Task 6!`)}
-          onViewProject={(project) => toast.info(`View ${project.name} details - Coming in Task 6!`)}
+          onCreateProject={handleCreateProject}
+          onEditProject={handleEditProject}
+          onDeleteProject={handleDeleteProject}
+          onViewProject={handleViewProject}
         />
+
+        {/* Create Project Dialog */}
+        <ProjectFormDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+          onSuccess={() => {
+            setCreateDialogOpen(false)
+          }}
+        />
+
+        {/* Edit Project Dialog */}
+        <ProjectFormDialog
+          project={selectedProject}
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          onSuccess={() => {
+            setEditDialogOpen(false)
+            setSelectedProject(null)
+          }}
+        />
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete the project &quot;{selectedProject?.name}&quot;.
+                This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleteMutation.isPending}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmDelete}
+                disabled={deleteMutation.isPending}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   )
