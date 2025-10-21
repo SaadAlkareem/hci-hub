@@ -1,10 +1,13 @@
 'use client'
 
-import { LayoutDashboard } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
+import { ISO9241FlowDiagram } from '@/components/projects/ISO9241FlowDiagram'
+import { useParams } from 'next/navigation'
 
 export default function ProjectDashboardPage() {
   const { project, isLoading } = useCurrentProject()
+  const params = useParams()
+  const projectId = params.projectId as string
 
   if (isLoading) {
     return (
@@ -23,20 +26,10 @@ export default function ProjectDashboardPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-      <div className="rounded-full bg-muted p-6 mb-6">
-        <LayoutDashboard className="h-16 w-16 text-muted-foreground" />
+    <div className="flex flex-col h-full overflow-auto">
+      <div className="flex-1 py-6">
+        <ISO9241FlowDiagram projectId={projectId} />
       </div>
-      <h1 className="text-3xl font-bold mb-2">Project Dashboard</h1>
-      <p className="text-xl text-muted-foreground mb-4">
-        Coming Soon!
-      </p>
-      <p className="text-sm text-muted-foreground max-w-md">
-        Project: <span className="font-medium text-foreground">{project.name}</span>
-      </p>
-      <p className="text-xs text-muted-foreground mt-2">
-        Current Phase: <span className="font-medium">{project.current_phase.replace(/_/g, ' ')}</span>
-      </p>
     </div>
   )
 }
