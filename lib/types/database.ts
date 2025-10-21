@@ -57,6 +57,43 @@ export interface ProjectWithMembers extends Project {
   members?: ProjectMemberWithProfile[]
 }
 
+// Persona type
+export interface Persona {
+  id: string
+  project_id: string
+  name: string
+  age?: number | null
+  role?: string | null
+  photo_url?: string | null
+  goals?: string[] | null
+  frustrations?: string[] | null
+  behaviors?: string[] | null
+  bio?: string | null
+  created_at: string
+  updated_at: string
+  created_by: string
+}
+
+// User Story type
+export type UserStoryPriority = 'low' | 'medium' | 'high' | 'critical'
+export type UserStoryStatus = 'backlog' | 'in_progress' | 'done'
+
+export interface UserStory {
+  id: string
+  project_id: string
+  title: string
+  user_role: string
+  action: string
+  benefit: string
+  acceptance_criteria?: string[] | null
+  priority?: UserStoryPriority | null
+  status?: UserStoryStatus | null
+  story_points?: number | null
+  created_at: string
+  updated_at: string
+  created_by: string
+}
+
 // API Response wrapper
 export interface ApiResponse<T = unknown> {
   data: T | null
@@ -102,6 +139,16 @@ export type Database = {
         Row: ProjectMember
         Insert: Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>>
+      }
+      personas: {
+        Row: Persona
+        Insert: Omit<Persona, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<Persona, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>
+      }
+      user_stories: {
+        Row: UserStory
+        Insert: Omit<UserStory, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<UserStory, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>
       }
     }
   }
