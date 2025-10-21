@@ -63,7 +63,7 @@ export default function DashboardPage() {
   }
 
   const handleViewProject = (project: Project) => {
-    toast.info(`View ${project.name} details - Coming soon!`)
+    router.push(`/projects/${project.id}/dashboard`)
   }
 
   const confirmDelete = async () => {
