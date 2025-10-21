@@ -18,7 +18,7 @@ The following setup has been completed:
 
 - [x] User Authentication System - Implement Supabase Auth with email/password and OAuth providers `L`
 - [ ] Database Schema Design - Design and implement core entities (Project, User, Method, Persona, UserStory) `M`
-- [ ] Project Creation & Management - Basic CRUD operations for projects with phase tracking `M`
+- [x] Project Creation & Management - Basic CRUD operations for projects with phase tracking `M`
 - [ ] Method Library Database - Populate database with HCI methods categorized by phase with basic metadata `L`
 - [ ] Method Library UI - Browse and filter methods by phase, effort level, and participant count `M`
 - [ ] Persona Template & Builder - Create persona form with structured fields and photo upload capability `M`
