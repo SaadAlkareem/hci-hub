@@ -1,10 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, Users, FileText } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
+import { Button } from '@/components/ui/button'
 
 interface NavItem {
   name: string
@@ -15,6 +17,7 @@ interface NavItem {
 export function ProjectSidebar() {
   const { project, isLoading } = useCurrentProject()
   const pathname = usePathname()
+  const [isCollapsed, setIsCollapsed] = useState(false)
 
   if (!project) return null
 
@@ -39,16 +42,57 @@ export function ProjectSidebar() {
   ]
 
   return (
-    <aside className="w-64 border-r bg-background h-full flex flex-col">
-      {/* Project Header */}
-      <div className="p-6 border-b">
-        <h2 className="text-lg font-semibold truncate">
-          {isLoading ? 'Loading...' : project.name}
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          {project.current_phase.replace(/_/g, ' ')}
-        </p>
+    <aside
+      className={cn(
+        'border-r bg-background h-full flex flex-col transition-all duration-300',
+        isCollapsed ? 'w-16' : 'w-64'
+      )}
+    >
+      {/* Header with Back Button and Collapse Toggle */}
+      <div className="p-4 border-b flex items-center justify-between">
+        {!isCollapsed ? (
+          <>
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Projects
+            </Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsCollapsed(true)}
+              className="h-8 w-8 p-0"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span className="sr-only">Collapse sidebar</span>
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsCollapsed(false)}
+            className="h-8 w-8 p-0 mx-auto"
+          >
+            <Menu className="h-4 w-4" />
+            <span className="sr-only">Expand sidebar</span>
+          </Button>
+        )}
       </div>
+
+      {/* Project Header */}
+      {!isCollapsed && (
+        <div className="p-6 border-b">
+          <h2 className="text-lg font-semibold truncate">
+            {isLoading ? 'Loading...' : project.name}
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            {project.current_phase.replace(/_/g, ' ')}
+          </p>
+        </div>
+      )}
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1">
@@ -64,11 +108,13 @@ export function ProjectSidebar() {
                 'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-secondary text-secondary-foreground'
-                  : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+                  : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
+                isCollapsed && 'justify-center'
               )}
+              title={isCollapsed ? item.name : undefined}
             >
-              <Icon className="h-5 w-5" />
-              {item.name}
+              <Icon className="h-5 w-5 flex-shrink-0" />
+              {!isCollapsed && <span>{item.name}</span>}
             </Link>
           )
         })}

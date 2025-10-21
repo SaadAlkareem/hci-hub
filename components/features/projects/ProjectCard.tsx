@@ -24,8 +24,17 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onEdit, onDelete, onView }: ProjectCardProps) {
   const memberCount = 'members' in project && project.members ? project.members.length : 0
 
+  const handleCardClick = () => {
+    if (onView) {
+      onView(project)
+    }
+  }
+
   return (
-    <Card className="flex flex-col hover:shadow-lg transition-shadow">
+    <Card
+      className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer"
+      onClick={handleCardClick}
+    >
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -36,7 +45,12 @@ export function ProjectCard({ project, onEdit, onDelete, onView }: ProjectCardPr
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <MoreVertical className="h-4 w-4" />
                 <span className="sr-only">Open menu</span>
               </Button>
