@@ -59,20 +59,21 @@ export interface ProjectWithMembers extends Project {
 
 // Persona type
 export interface Persona {
-  id: string
-  project_id: string
-  name: string
-  age?: number | null
-  role?: string | null
-  photo_url?: string | null
-  goals?: string[] | null
-  frustrations?: string[] | null
-  behaviors?: string[] | null
-  bio?: string | null
-  created_at: string
-  updated_at: string
-  created_by: string
+  id: string               // uuid
+  project_id: string       // uuid
+  name: string             // text
+  age?: number | null      // integer
+  occupation?: string | null // text
+  bio?: string | null      // text
+  goals?: string[] | null  // text[]
+  pain_points?: string[] | null // text[]
+  photo_url?: string | null // text
+  metadata?: Record<string, any> | null // jsonb
+  created_at: string       // timestamp with time zone
+  updated_at: string       // timestamp with time zone
+  created_by: string       // uuid
 }
+
 
 // User Story type
 export type UserStoryPriority = 'low' | 'medium' | 'high' | 'critical'
