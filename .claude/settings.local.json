@@ -19,7 +19,8 @@
       "SlashCommand(/create-spec)",
       "Bash(git commit:*)",
       "Bash(git checkout:*)",
-      "Bash(gh pr create:*)"
+      "Bash(gh pr create:*)",
+      "Read(//var/folders/wq/7qjvj4sn6mg2lq9vsh8j_n_m0000gn/T/TemporaryItems/NSIRD_screencaptureui_lOBKBB/**)"
     ],
     "deny": [],
     "ask": []
