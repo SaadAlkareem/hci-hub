@@ -4,6 +4,7 @@ import { Users } from 'lucide-react'
 import { useEffect, useState } from 'react';
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { ApiResponse, Persona, Project, ProjectWithMembers } from '@/lib/types/database'
+import { useRouter } from 'next/navigation'
 
 export default function PersonasPage() {
   const { project, isLoading } = useCurrentProject()
@@ -11,6 +12,8 @@ export default function PersonasPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [loadingPersonas, setLoadingPersonas] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const router = useRouter()
 
   useEffect(() => {
     if (!project) return;
@@ -26,8 +29,8 @@ export default function PersonasPage() {
   }, [project]);
 
   const handlePersonaClick = (persona: Persona) => {
-    // TODO Replace with your actual navigation or modal logic
-    alert(`Opening persona: ${persona.name}`);
+    if (!project) return
+    router.push(`/projects/${project.id}/personas/${persona.id}`)
   };
 
   if (isLoading || loadingPersonas) {
