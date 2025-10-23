@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import {
   Search,
@@ -139,6 +139,14 @@ interface ISO9241FlowDiagramProps {
 export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
   const [selectedPhase, setSelectedPhase] = useState<Phase | null>(null)
   const router = useRouter()
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  const planRef = useRef<HTMLDivElement>(null)
+  const analysisRef = useRef<HTMLDivElement>(null)
+  const requirementsRef = useRef<HTMLDivElement>(null)
+  const solutionsRef = useRef<HTMLDivElement>(null)
+  const evaluationRef = useRef<HTMLDivElement>(null)
+  const productRef = useRef<HTMLDivElement>(null)
 
   const handlePhaseClick = (phase: Phase) => {
     setSelectedPhase(phase)
@@ -149,95 +157,221 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
     setSelectedPhase(null)
   }
 
+  const [nodePositions, setNodePositions] = useState<{
+    plan?: { x: number; y: number }
+    analysis?: { x: number; y: number }
+    requirements?: { x: number; y: number }
+    solutions?: { x: number; y: number }
+    evaluation?: { x: number; y: number }
+    product?: { x: number; y: number }
+  }>({})
+
+  const updateConnections = () => {
+    if (!containerRef.current) return
+
+    const getCenter = (ref: React.RefObject<HTMLDivElement | null>) => {
+      if (!ref.current || !containerRef.current) return null
+      const rect = ref.current.getBoundingClientRect()
+      const containerRect = containerRef.current.getBoundingClientRect()
+      return {
+        x: rect.left + rect.width / 2 - containerRect.left,
+        y: rect.top + rect.height / 2 - containerRect.top
+      }
+    }
+
+    const plan = getCenter(planRef)
+    const analysis = getCenter(analysisRef)
+    const requirements = getCenter(requirementsRef)
+    const solutions = getCenter(solutionsRef)
+    const evaluation = getCenter(evaluationRef)
+    const product = getCenter(productRef)
+
+    setNodePositions({
+      plan: plan || undefined,
+      analysis: analysis || undefined,
+      requirements: requirements || undefined,
+      solutions: solutions || undefined,
+      evaluation: evaluation || undefined,
+      product: product || undefined
+    })
+  }
+
+  useEffect(() => {
+    // Initial update with a slight delay to ensure DOM is ready
+    const timer = setTimeout(updateConnections, 100)
+    window.addEventListener('resize', updateConnections)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('resize', updateConnections)
+    }
+  }, [])
+
+  const { plan, analysis, requirements, solutions, evaluation, product } = nodePositions
+
   return (
     <>
-      <div className="w-full max-w-6xl mx-auto p-8">
+      <div className="w-full max-w-7xl mx-auto p-8">
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold mb-2">ISO 9241-210 Human-centered design</h1>
           <p className="text-muted-foreground">
-            Procedure model in user-centered design for products
+            Procedure model in user-centered design for products according to ISO 9241-210:2010
           </p>
         </div>
 
         {/* Flow Diagram */}
-        <div className="relative min-h-[600px]">
-          {/* Phase 1: Analysis - Top Center */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2">
-            <PhaseCard
-              phase={phases[0]}
-              onClick={() => handlePhaseClick(phases[0])}
-            />
-          </div>
+        <div ref={containerRef} className="relative min-h-[650px] w-full flex items-center justify-center">
+          {/* SVG Layer for Connections */}
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0 }}>
+            <defs>
+              <marker
+                id="arrowhead"
+                markerWidth="12"
+                markerHeight="12"
+                refX="10"
+                refY="6"
+                orient="auto"
+              >
+                <polygon points="0 0, 12 6, 0 12" fill="#1f2937" />
+              </marker>
+            </defs>
 
-          {/* Arrow from Analysis to Requirements */}
-          <div className="absolute top-32 left-[60%]">
-            <ArrowRight className="h-8 w-8 text-muted-foreground rotate-45" />
-          </div>
-
-          {/* Phase 2: User Requirements - Right */}
-          <div className="absolute top-48 right-8">
-            <PhaseCard
-              phase={phases[1]}
-              onClick={() => handlePhaseClick(phases[1])}
-            />
-          </div>
-
-          {/* Arrow from Requirements to Solutions */}
-          <div className="absolute top-[340px] right-[28%]">
-            <ArrowRight className="h-8 w-8 text-muted-foreground rotate-[135deg]" />
-          </div>
-
-          {/* Phase 3: Solutions - Bottom Center */}
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
-            <PhaseCard
-              phase={phases[2]}
-              onClick={() => handlePhaseClick(phases[2])}
-            />
-          </div>
-
-          {/* Arrow from Solutions to Evaluation */}
-          <div className="absolute bottom-32 left-[28%]">
-            <ArrowRight className="h-8 w-8 text-muted-foreground rotate-[225deg]" />
-          </div>
-
-          {/* Phase 4: Evaluation - Left */}
-          <div className="absolute top-48 left-8">
-            <PhaseCard
-              phase={phases[3]}
-              onClick={() => handlePhaseClick(phases[3])}
-            />
-          </div>
-
-          {/* Arrow from Evaluation back to Analysis (dashed) */}
-          <div className="absolute top-32 left-[35%]">
-            <ArrowRight className="h-8 w-8 text-muted-foreground rotate-[-45deg] opacity-50" />
-          </div>
-
-          {/* Dashed arrow from Evaluation to Requirements (iterative loop) */}
-          <div className="absolute top-56 left-1/2 -translate-x-1/2">
-            <svg width="200" height="100" className="opacity-30">
-              <defs>
-                <marker
-                  id="arrowhead"
-                  markerWidth="10"
-                  markerHeight="10"
-                  refX="5"
-                  refY="3"
-                  orient="auto"
-                >
-                  <polygon points="0 0, 10 3, 0 6" fill="currentColor" />
-                </marker>
-              </defs>
+            {plan && analysis && (
+              /* Plan HCD to Analysis */
               <path
-                d="M 20 50 Q 100 10, 180 50"
-                stroke="currentColor"
-                strokeWidth="2"
+                d={`M ${plan.x + 96} ${plan.y} Q ${plan.x + 200} ${plan.y + 30}, ${analysis.x - 132} ${analysis.y}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
                 fill="none"
-                strokeDasharray="5,5"
                 markerEnd="url(#arrowhead)"
               />
-            </svg>
+            )}
+
+            {analysis && requirements && (
+              /* Analysis to Requirements */
+              <path
+                d={`M ${analysis.x + 50} ${analysis.y + 50} Q ${analysis.x + 80} ${(analysis.y + requirements.y) / 2}, ${requirements.x - 20} ${requirements.y - 40}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
+                fill="none"
+                markerEnd="url(#arrowhead)"
+              />
+            )}
+
+            {requirements && solutions && (
+              /* Requirements to Solutions */
+              <path
+                d={`M ${requirements.x} ${requirements.y + 50} Q ${requirements.x - 50} ${requirements.y + 120}, ${solutions.x + 80} ${solutions.y - 30}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
+                fill="none"
+                markerEnd="url(#arrowhead)"
+              />
+            )}
+
+            {solutions && evaluation && (
+              /* Solutions to Evaluation */
+              <path
+                d={`M ${solutions.x - 80} ${solutions.y - 30} Q ${solutions.x - 180} ${solutions.y - 80}, ${evaluation.x} ${evaluation.y + 50}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
+                fill="none"
+                markerEnd="url(#arrowhead)"
+              />
+            )}
+
+            {evaluation && product && (
+              /* Evaluation to Product */
+              <path
+                d={`M ${evaluation.x - 50} ${evaluation.y + 50} Q ${evaluation.x - 100} ${evaluation.y + 120}, ${product.x + 100} ${product.y}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
+                fill="none"
+                markerEnd="url(#arrowhead)"
+              />
+            )}
+
+            {evaluation && analysis && (
+              <>
+                {/* Evaluation to Analysis (dashed) */}
+                <path
+                  d={`M ${evaluation.x + 80} ${evaluation.y - 20} L ${analysis.x - 80} ${analysis.y + 60}`}
+                  stroke="#1f2937"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeDasharray="8,5"
+                  markerEnd="url(#arrowhead)"
+                />
+                {/* Analysis to Evaluation (dashed) */}
+                <path
+                  d={`M ${analysis.x - 70} ${analysis.y + 70} L ${evaluation.x + 90} ${evaluation.y - 10}`}
+                  stroke="#1f2937"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeDasharray="8,5"
+                  markerEnd="url(#arrowhead)"
+                />
+              </>
+            )}
+
+            {evaluation && solutions && (
+              /* Evaluation to Solutions (feedback loop) */
+              <path
+                d={`M ${evaluation.x + 30} ${evaluation.y + 60} Q ${evaluation.x + 80} ${solutions.y}, ${solutions.x - 100} ${solutions.y + 20}`}
+                stroke="#1f2937"
+                strokeWidth="2.5"
+                fill="none"
+                markerEnd="url(#arrowhead)"
+              />
+            )}
+          </svg>
+
+          <div className="relative w-full h-full">
+            {/* Plan HCD Box - Top Left */}
+            <div ref={planRef} className="absolute top-0 left-[10%]" style={{ zIndex: 10 }}>
+              <div className="w-48 p-4 rounded-lg border-2 border-gray-800 bg-white text-center shadow-sm">
+                <div className="text-base font-semibold text-gray-900">Plan HCD</div>
+              </div>
+            </div>
+
+            {/* Phase 1: Analysis - Top Center */}
+            <div ref={analysisRef} className="absolute top-8 left-1/2 -translate-x-1/2" style={{ zIndex: 10 }}>
+              <PhaseCard
+                phase={phases[0]}
+                onClick={() => handlePhaseClick(phases[0])}
+              />
+            </div>
+
+            {/* Phase 2: User Requirements - Right Side */}
+            <div ref={requirementsRef} className="absolute top-[45%] right-[5%] -translate-y-1/2" style={{ zIndex: 10 }}>
+              <PhaseCard
+                phase={phases[1]}
+                onClick={() => handlePhaseClick(phases[1])}
+              />
+            </div>
+
+            {/* Phase 3: Solutions - Bottom Center */}
+            <div ref={solutionsRef} className="absolute bottom-12 left-1/2 -translate-x-1/2" style={{ zIndex: 10 }}>
+              <PhaseCard
+                phase={phases[2]}
+                onClick={() => handlePhaseClick(phases[2])}
+              />
+            </div>
+
+            {/* Phase 4: Evaluation - Left Side */}
+            <div ref={evaluationRef} className="absolute top-[45%] left-[5%] -translate-y-1/2" style={{ zIndex: 10 }}>
+              <PhaseCard
+                phase={phases[3]}
+                onClick={() => handlePhaseClick(phases[3])}
+              />
+            </div>
+
+            {/* Product Meets Requirements - Bottom Left */}
+            <div ref={productRef} className="absolute bottom-0 left-[8%]" style={{ zIndex: 10 }}>
+              <div className="w-60 px-6 py-3 rounded-full border-2 border-gray-800 bg-white text-center shadow-sm">
+                <div className="text-sm font-medium text-gray-900">Product meets requirements</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -332,7 +466,7 @@ function PhaseCard({ phase, onClick }: PhaseCardProps) {
         <Icon className="h-10 w-10" />
         <div>
           <div className="text-lg font-bold">
-            {phase.number} {phase.title}
+            {phase.number}. {phase.title}
           </div>
           <div className="text-sm opacity-75">
             {phase.subtitle}
