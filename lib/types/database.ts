@@ -122,6 +122,35 @@ export interface PaginatedResponse<T> {
   pagination: PaginationMeta
 }
 
+// --- Mockup Types (Phase 2) ---
+
+// (Action Item 5) Type for the mockup category
+export type MockupType = 'design' | 'prototype' | 'figjam';
+
+// (Action Item 2) Main Mockup interface (matches the database table)
+export interface Mockup {
+  id: string; // uuid
+  project_id: string; // uuid
+  creator_id: string; // uuid
+  title: string;
+  description: string | null;
+  figma_url: string;
+  figma_embed_url: string;
+  type: MockupType;
+  created_at: string; // timestamp
+}
+
+// (Action Item 3) Data needed to create a new mockup (for UI forms)
+export type CreateMockupData = Pick<
+  Mockup,
+  'title' | 'description' | 'figma_url' | 'type'
+>;
+
+// (Action Item 4) Data needed to update a mockup (all fields optional)
+export type UpdateMockupData = Partial<CreateMockupData>;
+
+// --- End of Mockup Types ---
+
 export type Database = {
   public: {
     Tables: {
@@ -149,6 +178,13 @@ export type Database = {
         Row: UserStory
         Insert: Omit<UserStory, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<UserStory, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>
+      }
+
+      // (Action Item 6) Add mockups table definition to Supabase types
+      mockups: {
+        Row: Mockup; 
+        Insert: Omit<Mockup, 'id' | 'created_at' | 'figma_embed_url'>;
+        Update: Partial<Omit<Mockup, 'id' | 'created_at' | 'project_id' | 'creator_id' | 'figma_embed_url'>>;
       }
     }
   }
