@@ -20,10 +20,10 @@ export default function PersonasPage() {
 
     setLoadingPersonas(true);
     fetchPersonas(project.id)
-    .then((personasArray) => {
-      console.log('Fetched personas:', personasArray); // should log the array with 1 persona
-      setPersonas(personasArray);
-    })
+      .then((personasArray) => {
+        console.log('Fetched personas:', personasArray); // should log the array with 1 persona
+        setPersonas(personasArray);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoadingPersonas(false));
   }, [project]);
@@ -59,10 +59,10 @@ export default function PersonasPage() {
 
   const handleAddPersona = async () => {
     if (!project) return;
-  
+
     try {
       //setLoadingPersonas(true);
-      await createNewPersona(project.id); 
+      await createNewPersona(project.id);
       const updatedPersonas = await fetchPersonas(project.id);
       setPersonas(updatedPersonas);
     } catch (err: any) {
@@ -71,8 +71,8 @@ export default function PersonasPage() {
       //setLoadingPersonas(false);
     }
   };
-  
-  
+
+
   return (
     <div className="flex flex-col items-center justify-start h-full p-8 text-center">
       <div className="rounded-full bg-muted p-6 mb-6">
@@ -83,18 +83,29 @@ export default function PersonasPage() {
       {personas.length === 0 ? (
         <p className="text-xl text-muted-foreground mb-4">No personas yet.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
+        <div className="flex flex-wrap gap-4 w-full max-w-4xl justify-start">
           {personas.map((persona) => (
             <div
               key={persona.id}
               onClick={() => handlePersonaClick(persona)}
-              className="p-4 border rounded-lg hover:shadow-lg cursor-pointer transition"
+              className="p-4 border rounded-lg hover:shadow-lg cursor-pointer transition flex items-center space-x-4"
             >
-              <h2 className="font-bold text-lg">{persona.name}</h2>
-              <p className="text-muted-foreground text-sm">{persona.created_at}</p>
+              {persona.photo_url && (
+                <img
+                  src={persona.photo_url}
+                  alt={persona.name}
+                  className="w-12 h-12 rounded-full object-cover"
+                />
+              )}
+
+              <div>
+                <h2 className="font-bold text-lg">{persona.name}</h2>
+                <p className="text-muted-foreground text-sm">{persona.created_at}</p>
+              </div>
             </div>
           ))}
         </div>
+
       )}
 
       <button
@@ -127,14 +138,14 @@ async function createNewPersona(projectId: string) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: 'Charles Bingley',                 
-      age: 30,                            
-      occupation: 'UX Designer',         
+      name: 'Charles Bingley',
+      age: 30,
+      occupation: 'UX Designer',
       bio: 'Creative and detail-oriented UX designer...',
       goals: ['Improve user satisfaction', 'Streamline onboarding'],
-      pain_points: ['Slow loading times', 'Unclear navigation'] || [], 
-      photo_url: null,             
-      metadata: {},                     
+      pain_points: ['Slow loading times', 'Unclear navigation'] || [],
+      photo_url: null,
+      metadata: {},
     }),
   })
 

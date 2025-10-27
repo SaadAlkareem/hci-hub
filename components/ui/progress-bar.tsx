@@ -1,0 +1,32 @@
+interface ProgressBarProps {
+    progress: number; // 0-100
+    leftLabel: string;
+    rightLabel: string;
+    width?: string;
+    height?: string;
+  }
+  
+  export default function ProgressBar({ progress, leftLabel, rightLabel, width = "100%", height = "16px", }: ProgressBarProps) {
+    return (
+        <div style={{ width, marginBottom: "8px", fontFamily: "sans-serif" }}>
+          {/* Labels */}
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", fontSize: "12px", fontWeight: 500 }}>
+            <span>{leftLabel}</span>
+            <span>{rightLabel}</span>
+          </div>
+  
+          {/* Background bar */}
+          <div style={{ width: "100%", height, backgroundColor: "#E5E7EB", borderRadius: "8px", overflow: "hidden" }}>
+            {/* Filled portion */}
+            <div style={{
+              width: `${progress}%`,
+              height: "100%",
+              backgroundColor: "#7C3AED",
+              borderRadius: "8px 0 0 8px",
+              //transition: "width 0.3s",
+            }} />
+          </div>
+        </div>
+      );
+  }
+  
