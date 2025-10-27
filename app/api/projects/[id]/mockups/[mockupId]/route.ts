@@ -1,4 +1,4 @@
-// File: app/api/projects/[projectId]/mockups/[mockupId]/route.ts
+// File: app/api/projects/[id]/mockups/[mockupId]/route.ts
 
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -26,9 +26,9 @@ const updateSchema = z.object({
  */
 export async function GET(
   request: Request,
-  { params }: { params: { projectId: string; mockupId: string } }
+  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(); // await を確認
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -41,12 +41,11 @@ export async function GET(
   const { data, error } = await supabase
     .from('mockups')
     .select('*')
-    .eq('id', params.mockupId) // Filter by mockupId from URL
-    .eq('project_id', params.projectId)
-    .single(); // Fetch only one row
+    .eq('id', params.mockupId) // "mockupId" で絞り込み
+    .eq('project_id', params.id) // "id" で絞り込み
+    .single(); // 1件だけ取得
 
   if (error) {
-    // PostgREST error "PGRST116" means "No rows found"
     if (error.code === 'PGRST116') {
       return NextResponse.json({ error: 'Mockup not found' }, { status: 404 });
     }
@@ -62,9 +61,9 @@ export async function GET(
  */
 export async function PATCH(
   request: Request,
-  { params }: { params: { projectId: string; mockupId: string } }
+  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(); // await を確認
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -108,8 +107,8 @@ export async function PATCH(
   const { data, error } = await supabase
     .from('mockups')
     .update(updateData)
-    .eq('id', params.mockupId)
-    .eq('project_id', params.projectId)
+    .eq('id', params.mockupId) // "mockupId" で絞り込み
+    .eq('project_id', params.id) // "id" で絞り込み
     .select()
     .single();
 
@@ -126,9 +125,9 @@ export async function PATCH(
  */
 export async function DELETE(
   request: Request,
-  { params }: { params: { projectId: string; mockupId: string } }
+  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(); // await を確認
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -141,8 +140,8 @@ export async function DELETE(
   const { error } = await supabase
     .from('mockups')
     .delete()
-    .eq('id', params.mockupId)
-    .eq('project_id', params.projectId);
+    .eq('id', params.mockupId) // "mockupId" で絞り込み
+    .eq('project_id', params.id); // "id" で絞り込み
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
