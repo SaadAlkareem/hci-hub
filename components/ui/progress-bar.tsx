@@ -16,12 +16,12 @@ interface ProgressBarProps {
           </div>
   
           {/* Background bar */}
-          <div style={{ width: "100%", height, backgroundColor: "#E5E7EB", borderRadius: "8px", overflow: "hidden" }}>
+          <div style={{ width: "100%", height, backgroundColor: "#D8D7D7", borderRadius: "8px", overflow: "hidden" }}>
             {/* Filled portion */}
             <div style={{
               width: `${progress}%`,
               height: "100%",
-              backgroundColor: "#7C3AED",
+              backgroundColor: "#DC3C05",
               borderRadius: "8px 0 0 8px",
               //transition: "width 0.3s",
             }} />

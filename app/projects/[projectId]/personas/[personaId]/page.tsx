@@ -59,15 +59,44 @@ export default function PersonaDetailPage() {
           <title></title>
           </head>
         <body>
+        <style>
+        @font-face {
+          font-family: "Unit Slab Bold Italic";
+          src: url("/fonts/UnitSlabWebPro-BoldIta W01 Rg.ttf") format("truetype");
+          font-weight: 700;
+          font-style: italic;
+          font-display: swap;
+        }
+        @font-face {
+          font-family: "Unit Slab Light";
+          src: url("/fonts/UnitSlabWebW06-Light.ttf") format("truetype");
+          font-weight: 400;
+          font-display: swap;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Unit Medium";
+          src: url("/fonts/Unit-Medium.ttf") format("truetype");
+          font-weight: 400;
+          font-display: swap;
+          font-style: normal;
+        }
+        h2 {
+          font-family: "Unit Medium";
+          font-weight: 400;
+        }
+        </style>
         ${pdfHTML}
         </body>
       </html>
     `);
 
     printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
-    printWindow.close();
+    document.fonts.ready.then(() => {
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    });
   };
 
   return (
@@ -91,7 +120,11 @@ export default function PersonaDetailPage() {
             className="w-32 h-32 object-cover rounded-full mb-4"
           />
         )}
-        <h1>{persona?.name}</h1>
+        <h1
+        style={{
+          fontFamily: '"Unit Slab Bold Italic"'
+        }}
+        >{persona?.name}</h1>
         <h1>{persona?.age}</h1>
         <h1>{persona?.bio}</h1>
         <h1>{persona?.goals}</h1>
@@ -121,44 +154,129 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
 
   function PersonaPDF({ persona }: { persona: Persona }) {
     return (
-      <div className="leftColumn" style={{ border: "1px solid black", padding: "10px" }}>
-        {persona.photo_url && (
-          <img
-            src={persona.photo_url}
-            alt={persona.name}
+      <div
+        style={{
+          display: "flex",
+          height: "100%",
+          fontFamily: "Unit Slab Light",
+          fontWeight: 400
+          //border: "1px solid black",
+        }}
+      >
+        {/* Left Column */}
+        <div
+          style={{
+            flex: 1,
+            padding: "20px",
+          }}
+        >
+          {persona.photo_url && (
+            <img
+              src={persona.photo_url}
+              alt={persona.name}
+              style={{
+                width: "128px",
+                height: "128px",
+                objectFit: "cover",
+                borderRadius: "50%",
+                marginBottom: "16px",
+              }}
+            />
+          )}
+  
+          <h1 style={
+          {
+            fontFamily: '"Unit Slab Bold Italic"',
+            fontWeight: 400
+          }}
+          >{persona.name}</h1>
+          <h2
+          style={{
+            color: "#DC3C05"
+          }}
+          >Persona role</h2>
+  
+          <h2>About</h2>
+          <p>{persona.bio}</p>
+  
+          <div
+            className="buzzwords"
             style={{
-              width: "128px",
-              height: "128px",
-              objectFit: "cover",
-              borderRadius: "50%",
-              marginBottom: "16px",
+              backgroundColor: "#EEEEEE",
+              borderRadius: "30px",
+              padding: "5px 10px",
+              display: "inline-block",
+              marginRight: "5px",
             }}
-          />
-        )}
-        <h1>{persona.name}</h1>
-        <p>Persona role</p>
-        <h2>About</h2>
-        <p>{persona.bio}</p>
-  
-        <div className="buzzwords" style={{ backgroundColor: "#EEEEEE", borderRadius: "30px", padding: "5px 10px", display: "inline-block", marginRight: "5px" }}>Helpful</div>
-        <div className="buzzwords" style={{ backgroundColor: "#EEEEEE", borderRadius: "30px", padding: "5px 10px", display: "inline-block", marginRight: "5px" }}>Assertive</div>
-  
-        <h2>Motivations</h2>
-        <p>{persona.goals}</p>
-  
-        <h2>Pain Points</h2>
-        <p>{persona.pain_points}</p>
+          >
+            Helpful
+          </div>
+          <div
+            className="buzzwords"
+            style={{
+              backgroundColor: "#EEEEEE",
+              borderRadius: "30px",
+              padding: "5px 10px",
+              display: "inline-block",
+              marginRight: "5px",
+            }}
+          >
+            Assertive
+          </div>
 
-        <h2>Personality</h2>
-        <ProgressBar progress={45} leftLabel="Introvert" rightLabel="Extrovert" />
-        <ProgressBar progress={15} leftLabel="Thinking" rightLabel="Feeling" />
-        <ProgressBar progress={90} leftLabel="Intuitive" rightLabel="Observant" />
+          <h2>Personality</h2>
+          <ProgressBar progress={45} leftLabel="Introvert" rightLabel="Extrovert" />
+          <ProgressBar progress={15} leftLabel="Thinking" rightLabel="Feeling" />
+          <ProgressBar progress={90} leftLabel="Intuitive" rightLabel="Observant" />
 
-        <h2>Technical Skills</h2>
-        <p>Internet</p>
-        <p>Social Networks</p>
-        <p>Online Shopping</p>
 
+
+        </div>
+
+
+        
+  
+        {/* Divider */}
+        <div
+          style={{
+            width: "2px",
+            backgroundColor: "#D8D7D7",
+            borderRadius: "9999px", // fully rounded ends
+            alignSelf: "stretch", // fills full column height
+            margin: "0 10px", // spacing between columns
+          }}
+        ></div>
+
+  
+
+
+
+
+
+
+
+        {/* Right Column */}
+        <div
+          style={{
+            flex: 1,
+            padding: "20px",
+          }}
+        >
+          <h2>Motivations</h2>
+          <p>{persona.goals}</p>
+
+          <h2>Goals</h2>
+          <p>{persona.goals}</p>
+  
+          <h2>Pain Points</h2>
+          <p>{persona.pain_points}</p>
+  
+          <h2>Technical Skills</h2>
+          <p>Internet</p>
+          <p>Social Networks</p>
+          <p>Online Shopping</p>
+        </div>
       </div>
     );
   }
+  
