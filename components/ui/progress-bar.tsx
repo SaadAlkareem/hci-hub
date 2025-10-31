@@ -4,11 +4,13 @@ interface ProgressBarProps {
     rightLabel: string;
     width?: string;
     height?: string;
+    style?: React.CSSProperties;
   }
   
-  export default function ProgressBar({ progress, leftLabel, rightLabel, width = "100%", height = "16px", }: ProgressBarProps) {
+  export default function ProgressBar({ progress, leftLabel, rightLabel, width = "100%", height = "16px", style }: ProgressBarProps) {
     return (
-        <div style={{ width, marginBottom: "8px", fontFamily: "sans-serif" }}>
+      <div style={style}>
+        <div style={{ width, marginBottom: "6px", fontFamily: "sans-serif" }}>
           {/* Labels */}
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", fontSize: "12px", fontWeight: 500 }}>
             <span>{leftLabel}</span>
@@ -26,6 +28,7 @@ interface ProgressBarProps {
               //transition: "width 0.3s",
             }} />
           </div>
+        </div>
         </div>
       );
   }

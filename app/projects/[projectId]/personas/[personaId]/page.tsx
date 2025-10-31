@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { ApiResponse, Persona } from "@/lib/types/database";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProgressBar from "@/components/ui/progress-bar";
+import { Briefcase, Cake, GraduationCap, Heart, MapPin, User } from "lucide-react";
+import DottedRating from "@/components/ui/dotted-rating";
+import BulletText from "@/components/ui/bullet-text";
 
 export default function PersonaDetailPage() {
   const [persona, setPersona] = useState<Persona>();
@@ -54,49 +57,30 @@ export default function PersonaDetailPage() {
 
     //PDF-VERSION
     printWindow.document.write(`
+      <!DOCTYPE html>
       <html>
         <head>
-          <title></title>
+          <title>Persona-PDF</title>
+          <link rel="stylesheet" href="/styles/persona-pdf.css" />
           </head>
         <body>
-        <style>
-        @font-face {
-          font-family: "Unit Slab Bold Italic";
-          src: url("/fonts/UnitSlabWebPro-BoldIta W01 Rg.ttf") format("truetype");
-          font-weight: 700;
-          font-style: italic;
-          font-display: swap;
-        }
-        @font-face {
-          font-family: "Unit Slab Light";
-          src: url("/fonts/UnitSlabWebW06-Light.ttf") format("truetype");
-          font-weight: 400;
-          font-display: swap;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: "Unit Medium";
-          src: url("/fonts/Unit-Medium.ttf") format("truetype");
-          font-weight: 400;
-          font-display: swap;
-          font-style: normal;
-        }
-        h2 {
-          font-family: "Unit Medium";
-          font-weight: 400;
-        }
-        </style>
         ${pdfHTML}
         </body>
       </html>
     `);
 
     printWindow.document.close();
-    document.fonts.ready.then(() => {
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
+
+    const stylesheet = printWindow.document.querySelector('link[rel="stylesheet"]');
+
+    stylesheet!.addEventListener("load", () => {
+      printWindow.document.fonts.ready.then(() => {
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+      });
     });
+
   };
 
   return (
@@ -153,6 +137,15 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
 
 
   function PersonaPDF({ persona }: { persona: Persona }) {
+    const items = [
+      { Icon: Cake, label: "27" },
+      { Icon: MapPin, label: "London" },
+      { Icon: Briefcase, label: "CEO" },
+      { Icon: GraduationCap, label: "Bachelors" },
+      { Icon: User, label: "Male" },
+      { Icon: Heart, label: "Single" },
+    ];
+
     return (
       <div
         style={{
@@ -171,17 +164,19 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           }}
         >
           {persona.photo_url && (
+            <div style={{ textAlign: "center", marginBottom: "16px" }}>
             <img
               src={persona.photo_url}
               alt={persona.name}
               style={{
-                width: "128px",
-                height: "128px",
+                width: "200px",
+                height: "200px",
                 objectFit: "cover",
                 borderRadius: "50%",
                 marginBottom: "16px",
               }}
             />
+            </div>
           )}
   
           <h1 style={
@@ -197,37 +192,33 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           >Persona role</h2>
   
           <h2>About</h2>
-          <p>{persona.bio}</p>
-  
-          <div
-            className="buzzwords"
-            style={{
-              backgroundColor: "#EEEEEE",
-              borderRadius: "30px",
-              padding: "5px 10px",
-              display: "inline-block",
-              marginRight: "5px",
-            }}
-          >
-            Helpful
-          </div>
-          <div
-            className="buzzwords"
-            style={{
-              backgroundColor: "#EEEEEE",
-              borderRadius: "30px",
-              padding: "5px 10px",
-              display: "inline-block",
-              marginRight: "5px",
-            }}
-          >
-            Assertive
+
+          <div className="profile-grid">
+            {items.map(({ Icon, label }) => (
+              <div className="profile-item" key={label}>
+                <div className="icon-circle">
+                  <Icon size={20} />
+                </div>
+                <span>{label}</span>
+              </div>
+            ))}
           </div>
 
+          {/* <p>{persona.bio}</p> */}
+          <div style={{ marginTop: "30px" }}>
+            <div className="buzzwords">Helpful</div>
+            <div className="buzzwords">Assertive</div>
+            <div className="buzzwords">Strong</div>
+            <div className="buzzwords">Shy</div>
+            <div className="buzzwords">Direct</div>
+          </div>
+          
           <h2>Personality</h2>
-          <ProgressBar progress={45} leftLabel="Introvert" rightLabel="Extrovert" />
-          <ProgressBar progress={15} leftLabel="Thinking" rightLabel="Feeling" />
-          <ProgressBar progress={90} leftLabel="Intuitive" rightLabel="Observant" />
+          
+          <ProgressBar style={{ marginBottom: "20px" }} progress={45} leftLabel="Introvert" rightLabel="Extrovert" height="12px"/>
+          <ProgressBar style={{ marginBottom: "20px" }} progress={15} leftLabel="Thinking" rightLabel="Feeling" height="12px"/>
+          <ProgressBar style={{ marginBottom: "20px" }} progress={90} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
+          <ProgressBar progress={80} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
 
 
 
@@ -248,13 +239,6 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
         ></div>
 
   
-
-
-
-
-
-
-
         {/* Right Column */}
         <div
           style={{
@@ -264,17 +248,33 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
         >
           <h2>Motivations</h2>
           <p>{persona.goals}</p>
+          <p>{persona.goals}</p>
+          <p>{persona.goals}</p>
 
           <h2>Goals</h2>
-          <p>{persona.goals}</p>
+          {/* <p>{persona.goals}</p> */}
+          <div style={{ fontSize: "20px" }}>
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+          </div>
   
           <h2>Pain Points</h2>
-          <p>{persona.pain_points}</p>
+          <div style={{ fontSize: "20px" }}>
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." />
+          </div>
+          {/* <p>{persona.pain_points}</p> */}
   
           <h2>Technical Skills</h2>
-          <p>Internet</p>
-          <p>Social Networks</p>
-          <p>Online Shopping</p>
+          <DottedRating style={{ marginBottom: "20px" }} progress={6} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating style={{ marginBottom: "20px" }} progress={8} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating progress={7} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+
         </div>
       </div>
     );
