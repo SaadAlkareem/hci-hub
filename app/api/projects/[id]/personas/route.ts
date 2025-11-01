@@ -9,15 +9,41 @@ type RouteContext = {
 }
 
 const createPersonaSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  age: z.number().optional().nullable(),
-  occupation: z.string().optional().nullable(),
+  id: z.string().uuid(),
+  project_id: z.string().uuid(),
+
   photo_url: z.string().url('Invalid photo URL').optional().nullable(),
+
+  name: z.string().min(1, 'Name is required'),
+  role: z.string().optional().nullable(),
+
+  age: z.number().int().optional().nullable(),
+  occupation: z.string().optional().nullable(),
+  location: z.string().optional().nullable(),
+  gender: z.string().optional().nullable(),
+  relationship_status: z.string().optional().nullable(),
+  education: z.string().optional().nullable(),
+
+  buzzwords: z.array(z.string()).optional().nullable(),
+
+  personality_01: z.number().int(),
+  personality_02: z.number().int(),
+  personality_03: z.number().int(),
+  personality_04: z.number().int(),
+
+  motivation: z.string().optional().nullable(),
   goals: z.array(z.string()).optional().nullable(),
   pain_points: z.array(z.string()).optional().nullable(),
-  frustrations: z.array(z.string()).optional().nullable(),
-  behaviors: z.array(z.string()).optional().nullable(),
-  bio: z.string().optional().nullable(),
+
+  skill_01: z.number().int(),
+  skill_02: z.number().int(),
+  skill_03: z.number().int(),
+
+  // metadata: z.record(z.any()).optional().nullable(),
+
+  created_at: z.string(), // could be refined with z.coerce.date() if you want Date objects
+  updated_at: z.string(),
+  created_by: z.string().uuid(),
 })
 
 

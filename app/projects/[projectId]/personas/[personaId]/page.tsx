@@ -109,12 +109,29 @@ export default function PersonaDetailPage() {
           fontFamily: '"Unit Slab Bold Italic"'
         }}
         >{persona?.name}</h1>
+        <h1>{persona?.role}</h1>
+
         <h1>{persona?.age}</h1>
-        <h1>{persona?.bio}</h1>
+        <h1>{persona?.occupation}</h1>
+        <h1>{persona?.location}</h1>
+        <h1>{persona?.gender}</h1>
+        <h1>{persona?.relationship_status}</h1>
+        <h1>{persona?.education}</h1>
+
+        <h1>{persona?.buzzwords}</h1>
+
+        <h1>{persona?.personality_01}</h1>
+        <h1>{persona?.personality_02}</h1>
+        <h1>{persona?.personality_03}</h1>
+        <h1>{persona?.personality_04}</h1>
+
+        <h1>{persona?.motivation}</h1>
         <h1>{persona?.goals}</h1>
         <h1>{persona?.pain_points}</h1>
-        <h1>{persona?.occupation}</h1>
-
+        
+        <h1>{persona?.skill_01}</h1>
+        <h1>{persona?.skill_02}</h1>
+        <h1>{persona?.skill_03}</h1>
         <ProgressBar progress={15} leftLabel="Start" rightLabel="End" />
 
       </div>
@@ -138,12 +155,12 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
 
   function PersonaPDF({ persona }: { persona: Persona }) {
     const items = [
-      { Icon: Cake, label: "27" },
-      { Icon: MapPin, label: "London" },
-      { Icon: Briefcase, label: "CEO" },
-      { Icon: GraduationCap, label: "Bachelors" },
-      { Icon: User, label: "Male" },
-      { Icon: Heart, label: "Single" },
+      { Icon: Cake, label: persona.age },
+      { Icon: MapPin, label: persona.location },
+      { Icon: Briefcase, label: persona.occupation },
+      { Icon: GraduationCap, label: persona.education },
+      { Icon: User, label: persona.education },
+      { Icon: Heart, label: persona.relationship_status },
     ];
 
     return (
@@ -189,7 +206,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           style={{
             color: "#DC3C05"
           }}
-          >Persona role</h2>
+          >{persona.role}</h2>
   
           <h2>About</h2>
 
@@ -206,21 +223,17 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
 
           {/* <p>{persona.bio}</p> */}
           <div style={{ marginTop: "30px" }}>
-            <div className="buzzwords">Helpful</div>
-            <div className="buzzwords">Assertive</div>
-            <div className="buzzwords">Strong</div>
-            <div className="buzzwords">Shy</div>
-            <div className="buzzwords">Direct</div>
+            {persona.buzzwords?.filter(Boolean).map((buzzword) => (
+              <div className="buzzwords">{buzzword}</div>
+            ))}
           </div>
           
           <h2>Personality</h2>
           
-          <ProgressBar style={{ marginBottom: "20px" }} progress={45} leftLabel="Introvert" rightLabel="Extrovert" height="12px"/>
-          <ProgressBar style={{ marginBottom: "20px" }} progress={15} leftLabel="Thinking" rightLabel="Feeling" height="12px"/>
-          <ProgressBar style={{ marginBottom: "20px" }} progress={90} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
-          <ProgressBar progress={80} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
-
-
+          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_01} leftLabel="Introvert" rightLabel="Extrovert" height="12px"/>
+          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_02} leftLabel="Thinking" rightLabel="Feeling" height="12px"/>
+          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_03} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
+          <ProgressBar progress={persona.personality_04} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
 
         </div>
 
@@ -247,33 +260,40 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           }}
         >
           <h2>Motivations</h2>
-          <p>{persona.goals}</p>
-          <p>{persona.goals}</p>
-          <p>{persona.goals}</p>
+          <p style={{ fontSize: "20px" }}>{persona.motivation}</p>
 
           <h2>Goals</h2>
           {/* <p>{persona.goals}</p> */}
           <div style={{ fontSize: "20px" }}>
+            {persona.goals?.filter(Boolean).map((goal) => (
+              <BulletText key={goal} text={goal} />
+            ))}
+
+            {/* <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
-            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." /> */}
           </div>
   
           <h2>Pain Points</h2>
           <div style={{ fontSize: "20px" }}>
+            {persona.pain_points?.filter(Boolean).map((point) => (
+              <BulletText key={point} text={point} />
+            ))}
+
+            {/* <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
             <BulletText text="This is an important point." />
-            <BulletText text="This is an important point." />
-            <BulletText text="This is an important point." />
+            <BulletText text="This is an important point." /> */}
           </div>
           {/* <p>{persona.pain_points}</p> */}
   
           <h2>Technical Skills</h2>
-          <DottedRating style={{ marginBottom: "20px" }} progress={6} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
-          <DottedRating style={{ marginBottom: "20px" }} progress={8} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
-          <DottedRating progress={7} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_01} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_02} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating progress={persona.skill_03} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
 
         </div>
       </div>
