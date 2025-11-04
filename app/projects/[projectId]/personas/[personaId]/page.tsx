@@ -18,6 +18,16 @@ export default function PersonaDetailPage() {
   const router = useRouter();
   const params = useParams<{ projectId: string; personaId: string }>();
 
+  const [editablePersona, setEditablePersona] = useState({ ...persona });
+
+  const handleChange = (key: string, value: any) => {
+    setEditablePersona((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleCopyToOriginal = () => {
+    setPersona({ ...(editablePersona as Persona) });
+  };
+
   useEffect(() => {
     if (!params?.projectId || !params?.personaId) return;
 
@@ -132,10 +142,198 @@ export default function PersonaDetailPage() {
         <h1>{persona?.skill_01}</h1>
         <h1>{persona?.skill_02}</h1>
         <h1>{persona?.skill_03}</h1>
-        <ProgressBar progress={15} leftLabel="Start" rightLabel="End" />
 
       </div>
+
+
+
+
+
+      <div className="border p-4 rounded flex-1">
+        <h2 className="text-lg font-bold mb-2">Editable Persona</h2>
+
+        <label className="block mb-2">
+          Photo URL:
+          <input
+            type="text"
+            value={editablePersona.photo_url || ""}
+            onChange={(e) => handleChange("photo_url", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+
+        <label className="block mb-2">
+          Role:
+          <input
+            type="text"
+            value={editablePersona.role || ""}
+            onChange={(e) => handleChange("role", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Age:
+          <input
+            type="number"
+            value={editablePersona.age || ""}
+            onChange={(e) => handleChange("age", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Occupation:
+          <input
+            type="text"
+            value={editablePersona.occupation || ""}
+            onChange={(e) => handleChange("occupation", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Location:
+          <input
+            type="text"
+            value={editablePersona.location || ""}
+            onChange={(e) => handleChange("location", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Gender:
+          <input
+            type="text"
+            value={editablePersona.gender || ""}
+            onChange={(e) => handleChange("gender", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Relationship Status:
+          <input
+            type="text"
+            value={editablePersona.relationship_status || ""}
+            onChange={(e) => handleChange("relationship_status", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Education:
+          <input
+            type="text"
+            value={editablePersona.education || ""}
+            onChange={(e) => handleChange("education", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Buzzwords:
+          <input
+            type="text"
+            value={(editablePersona.buzzwords || []).join(", ")}
+            onChange={(e) =>
+              handleChange(
+                "buzzwords",
+                e.target.value.split(",").map((s) => s.trim())
+              )
+            }
+            className="border p-1 w-full"
+          />
+        </label>
+
+
+
+        {[1, 2, 3, 4].map((i) => (
+          <label key={i} className="block mb-2">
+            Personality {i} ({(editablePersona as any)[`personality_0${i}`] || 0}):
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={(editablePersona as any)[`personality_0${i}`] || 0}
+              onChange={(e) => handleChange(`personality_0${i}`, Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        ))}
+
+        <label className="block mb-2">
+          Motivation:
+          <input
+            type="text"
+            value={editablePersona.motivation || ""}
+            onChange={(e) => handleChange("motivation", e.target.value)}
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Goals:
+          <input
+            type="text"
+            value={(editablePersona.goals || []).join(", ")}
+            onChange={(e) =>
+              handleChange(
+                "goals",
+                e.target.value.split(",").map((s) => s.trim())
+              )
+            }
+            className="border p-1 w-full"
+          />
+        </label>
+
+        <label className="block mb-2">
+          Pain-Points:
+          <input
+            type="text"
+            value={(editablePersona.pain_points || []).join(", ")}
+            onChange={(e) =>
+              handleChange(
+                "pain_points",
+                e.target.value.split(",").map((s) => s.trim())
+              )
+            }
+            className="border p-1 w-full"
+          />
+        </label>
+
+
+
+        {[1, 2, 3].map((i) => (
+          <label key={i} className="block mb-2">
+            Skill {i} ({(editablePersona as any)[`skill_0${i}`] || 0}):
+            <input
+              type="range"
+              min={0}
+              max={10}
+              value={(editablePersona as any)[`skill_0${i}`] || 0}
+              onChange={(e) => handleChange(`skill_0${i}`, Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        ))}
+
+      </div>
+
+      <Button
+        onClick={handleCopyToOriginal}
+        className="my-4 bg-blue-500 text-white"
+      >
+        Copy Editable to Original
+      </Button>
+
     </div>
+
+
+
+
   );
 }
 
@@ -211,8 +409,8 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           <h2>About</h2>
 
           <div className="profile-grid">
-            {items.map(({ Icon, label }) => (
-              <div className="profile-item" key={label}>
+            {items.map(({ Icon, label }, index) => (
+              <div className="profile-item" key={index}>
                 <div className="icon-circle">
                   <Icon size={20} />
                 </div>
@@ -223,10 +421,13 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
 
           {/* <p>{persona.bio}</p> */}
           <div style={{ marginTop: "30px" }}>
-            {persona.buzzwords?.filter(Boolean).map((buzzword) => (
-              <div className="buzzwords">{buzzword}</div>
+            {persona.buzzwords?.filter(Boolean).map((buzzword, index) => (
+              <div key={index} className="buzzwords">
+                {buzzword}
+              </div>
             ))}
           </div>
+
           
           <h2>Personality</h2>
           

@@ -19,7 +19,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, personaId } = context.params
+    const { id: projectId, personaId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
