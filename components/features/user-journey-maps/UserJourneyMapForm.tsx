@@ -23,10 +23,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useCreateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { getStagesByNames, type StageName } from '@/lib/utils/journey-map-templates'
+import { generateJourneyMapPrompt } from '@/lib/utils/ai-prompt-generator'
+import { isMockMode } from '@/lib/config/environment'
 import { useToast } from '@/hooks/use-toast'
 import { useState } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
@@ -40,6 +49,8 @@ interface UserJourneyMapFormProps {
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
   const { toast } = useToast()
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
+  const [aiPrompt, setAiPrompt] = useState<string>('')
+  const [showPromptDialog, setShowPromptDialog] = useState(false)
   const createMutation = useCreateUserJourneyMap(projectId)
 
   // Fetch personas and user stories (environment-aware)
@@ -59,7 +70,35 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
   const onSubmit = async (values: CreateUserJourneyMapInput) => {
     try {
-      // Convert selected stage names to full stage objects
+      // Find the selected persona
+      const selectedPersona = personas.find(p => p.id === values.persona_id)
+      if (!selectedPersona) {
+        throw new Error('Selected persona not found')
+      }
+
+      // Generate AI prompt
+      const prompt = generateJourneyMapPrompt({
+        title: values.title,
+        description: values.description,
+        persona: selectedPersona,
+        userStories: userStories,
+        timelineStoryIds: values.user_story_ids,
+        selectedStages: selectedStages,
+      })
+
+      // Mock mode: Show prompt in dialog
+      if (isMockMode()) {
+        setAiPrompt(prompt)
+        setShowPromptDialog(true)
+        return
+      }
+
+      // Production mode: Send to AI API (to be implemented)
+      // TODO: Send prompt to AI API and get generated journey stages
+      // const aiResponse = await fetch('/api/ai/generate-journey', { ... })
+      // const generatedStages = parseAIResponse(aiResponse)
+
+      // For now, use template stages
       const stages = getStagesByNames(selectedStages)
 
       await createMutation.mutateAsync({
@@ -92,8 +131,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     form.watch('user_story_ids').length > 0
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full max-w-full overflow-hidden">
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full max-w-full overflow-hidden">
         <FormField
           control={form.control}
           name="title"
@@ -209,12 +249,56 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           disabled={isLoading}
         />
 
-        <div className="flex justify-end gap-3">
-          <Button type="submit" disabled={!canSubmit}>
-            {isLoading ? 'Creating...' : 'Create Journey Map'}
-          </Button>
-        </div>
-      </form>
-    </Form>
+          <div className="flex justify-end gap-3">
+            <Button type="submit" disabled={!canSubmit}>
+              {isLoading ? 'Creating...' : 'Create Journey Map'}
+            </Button>
+          </div>
+        </form>
+      </Form>
+
+      {/* AI Prompt Preview Dialog (Mock Mode) */}
+      <Dialog open={showPromptDialog} onOpenChange={setShowPromptDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>AI Prompt Preview (Mock Mode)</DialogTitle>
+            <DialogDescription>
+              This is the prompt that will be sent to the AI to generate personalized journey map stages.
+              In production mode, this prompt will be sent to the AI API automatically.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-4 bg-muted rounded-md">
+              <pre className="text-sm whitespace-pre-wrap font-mono">{aiPrompt}</pre>
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(aiPrompt)
+                  toast({
+                    title: 'Copied!',
+                    description: 'Prompt copied to clipboard',
+                  })
+                }}
+              >
+                Copy to Clipboard
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowPromptDialog(false)
+                  toast({
+                    title: 'Preview Complete',
+                    description: 'You can now integrate this with your AI API',
+                  })
+                }}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
