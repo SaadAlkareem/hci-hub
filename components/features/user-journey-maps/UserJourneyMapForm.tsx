@@ -2,8 +2,8 @@
 
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { createUserJourneyMapSchema } from '@/lib/validations/user-journey-map'
-import type { CreateUserJourneyMapInput } from '@/lib/validations/user-journey-map'
+import { createUserJourneyMapFormSchema } from '@/lib/validations/user-journey-map'
+import type { CreateUserJourneyMapFormInput } from '@/lib/validations/user-journey-map'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -57,18 +57,17 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
   const { data: userStories = [], isLoading: userStoriesLoading } = useUserStories(projectId)
 
-  const form = useForm<CreateUserJourneyMapInput>({
-    resolver: zodResolver(createUserJourneyMapSchema),
+  const form = useForm<CreateUserJourneyMapFormInput>({
+    resolver: zodResolver(createUserJourneyMapFormSchema),
     defaultValues: {
       title: '',
       description: '',
       persona_id: '',
       user_story_ids: [],
-      stages: [],
     },
   })
 
-  const onSubmit = async (values: CreateUserJourneyMapInput) => {
+  const onSubmit = async (values: CreateUserJourneyMapFormInput) => {
     console.log('🚀 Form submitted with values:', values)
     console.log('📊 Selected stages:', selectedStages)
     console.log('🎭 Mock mode?', isMockMode())
@@ -86,7 +85,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       console.log('🤖 Generating AI prompt...')
       const prompt = generateJourneyMapPrompt({
         title: values.title,
-        description: values.description,
+        description: values.description || null,
         persona: selectedPersona,
         userStories: userStories,
         timelineStoryIds: values.user_story_ids,
@@ -113,7 +112,10 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       const stages = getStagesByNames(selectedStages)
 
       await createMutation.mutateAsync({
-        ...values,
+        title: values.title,
+        description: values.description || null,
+        persona_id: values.persona_id,
+        user_story_ids: values.user_story_ids,
         stages,
       })
 
