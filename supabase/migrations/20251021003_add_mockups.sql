@@ -1,22 +1,25 @@
--- Add the missing helper function that was skipped in migration 20251021001
-CREATE OR REPLACE FUNCTION public.check_project_membership(user_id uuid, p_project_id uuid)
+-- =============================================
+-- Function: check_project_membership
+-- =============================================
+-- ヘルパー関数：ユーザーがプロジェクトメンバーかを判定
+CREATE OR REPLACE FUNCTION public.check_project_membership(
+    p_user_id uuid,
+    p_project_id uuid
+)
 RETURNS boolean AS $$
 BEGIN
   RETURN EXISTS (
     SELECT 1
     FROM public.project_members
-    WHERE project_id = p_project_id AND member_id = user_id
+    WHERE project_id = p_project_id
+      AND user_id = p_user_id   -- 正しいカラム名に変更
   );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- =============================================
--- Original file content starts below
+-- Table: mockups
 -- =============================================
-
--- Phase 1: Create mockups table
-
--- 1. Define the "mockups" table
 CREATE TABLE public.mockups (
     id uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
     project_id uuid REFERENCES public.projects(id) ON DELETE CASCADE NOT NULL,
@@ -28,23 +31,23 @@ CREATE TABLE public.mockups (
     figma_url TEXT NOT NULL,
     figma_embed_url TEXT NOT NULL,
     
-    -- Allow 'design', 'prototype', 'figjam' as per the guide
-    type TEXT DEFAULT 'design'::text NOT NULL, 
+    type TEXT DEFAULT 'design'::text NOT NULL,  -- 'design' | 'prototype' | 'figjam'
 
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
--- 2. Add indexes for performance
+-- Indexes for performance
 CREATE INDEX idx_mockups_project_id ON public.mockups(project_id);
 CREATE INDEX idx_mockups_creator_id ON public.mockups(creator_id);
 
--- 3. Enable RLS (Row Level Security)
+-- Enable RLS
 ALTER TABLE public.mockups ENABLE ROW LEVEL SECURITY;
 
--- 4. Set RLS Policies (Security Rules)
--- (※ Based on policies from the 'personas' table)
+-- =============================================
+-- RLS Policies
+-- =============================================
 
--- Allow SELECT access only to project members
+-- SELECT: プロジェクトメンバーのみ閲覧可能
 CREATE POLICY "Allow read access to project members"
     ON public.mockups
     FOR SELECT
@@ -52,7 +55,7 @@ CREATE POLICY "Allow read access to project members"
         public.check_project_membership(auth.uid(), project_id)
     );
 
--- Allow INSERT access only to project members
+-- INSERT: プロジェクトメンバーのみ追加可能
 CREATE POLICY "Allow insert access to project members"
     ON public.mockups
     FOR INSERT
@@ -60,7 +63,7 @@ CREATE POLICY "Allow insert access to project members"
         public.check_project_membership(auth.uid(), project_id)
     );
 
--- Allow UPDATE access only to project members
+-- UPDATE: プロジェクトメンバーのみ更新可能
 CREATE POLICY "Allow update access to project members"
     ON public.mockups
     FOR UPDATE
@@ -68,7 +71,7 @@ CREATE POLICY "Allow update access to project members"
         public.check_project_membership(auth.uid(), project_id)
     );
 
--- Allow DELETE access only to project members
+-- DELETE: プロジェクトメンバーのみ削除可能
 CREATE POLICY "Allow delete access to project members"
     ON public.mockups
     FOR DELETE
