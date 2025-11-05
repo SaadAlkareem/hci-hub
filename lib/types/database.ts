@@ -184,6 +184,44 @@ export type UpdateMockupData = Partial<CreateMockupData>;
 
 // --- End of Mockup Types ---
 
+// --- User Journey Map Types ---
+
+// Journey stage structure
+export interface JourneyStage {
+  name: string;
+  description: string;
+  actions: string[];
+  thoughts: string[];
+  emotions: number; // 1-5 rating (1=very negative, 5=very positive)
+  painPoints: string[];
+  touchpoints: string[];
+}
+
+// Main User Journey Map interface
+export interface UserJourneyMap {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  persona_id: string | null;
+  user_story_id: string | null;
+  stages: JourneyStage[];
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+}
+
+// Data needed to create a new user journey map
+export type CreateUserJourneyMapData = Pick<
+  UserJourneyMap,
+  'title' | 'description' | 'persona_id' | 'user_story_id' | 'stages'
+>;
+
+// Data needed to update a user journey map
+export type UpdateUserJourneyMapData = Partial<Omit<CreateUserJourneyMapData, 'persona_id' | 'user_story_id'>>;
+
+// --- End of User Journey Map Types ---
+
 export type Database = {
   public: {
     Tables: {
@@ -220,9 +258,14 @@ export type Database = {
 
       // (Action Item 6) Add mockups table definition to Supabase types
       mockups: {
-        Row: Mockup; 
+        Row: Mockup;
         Insert: Omit<Mockup, 'id' | 'created_at' | 'figma_embed_url'>;
         Update: Partial<Omit<Mockup, 'id' | 'created_at' | 'project_id' | 'creator_id' | 'figma_embed_url'>>;
+      }
+      user_journey_maps: {
+        Row: UserJourneyMap;
+        Insert: Omit<UserJourneyMap, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<UserJourneyMap, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>;
       }
     }
   }
