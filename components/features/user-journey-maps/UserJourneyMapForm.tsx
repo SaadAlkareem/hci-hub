@@ -93,7 +93,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full max-w-full overflow-hidden">
         <FormField
           control={form.control}
           name="title"
@@ -173,12 +173,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           control={form.control}
           name="user_story_ids"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="w-full max-w-full overflow-hidden">
               <FormLabel>User Story Journey *</FormLabel>
               <FormDescription>
                 Build your journey timeline by adding user stories. Stories can be added multiple times and reordered.
               </FormDescription>
-              <FormControl>
+              <FormControl className="w-full max-w-full overflow-hidden">
                 <UserStoryTimeline
                   userStories={userStories}
                   selectedStoryIds={field.value}

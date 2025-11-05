@@ -157,7 +157,7 @@ export function UserStoryTimeline({
     }
 
     return (
-      <div className="space-y-2">
+      <div className="space-y-2 w-full max-w-full">
         {!maximized && (
           <>
             <div className="flex items-center justify-between">
@@ -178,9 +178,10 @@ export function UserStoryTimeline({
           </>
         )}
         <div
-          className={`w-full border rounded-md bg-background ${
+          className={`w-full max-w-full border rounded-md bg-background ${
             maximized ? 'h-[400px]' : 'h-[120px]'
-          } overflow-x-auto overflow-y-hidden`}
+          }`}
+          style={{ overflowX: 'auto', overflowY: 'hidden' }}
         >
           <div className="p-4 h-full">
             <DndContext
