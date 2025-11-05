@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { ApiResponse, Persona } from "@/lib/types/database";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProgressBar from "@/components/ui/progress-bar";
-import { Briefcase, Cake, GraduationCap, Heart, MapPin, User } from "lucide-react";
+import { Briefcase, Cake, GraduationCap, Heart, MapPin, RotateCcw, User } from "lucide-react";
 import DottedRating from "@/components/ui/dotted-rating";
 import BulletText from "@/components/ui/bullet-text";
+import EditableField from "@/components/personas/editable_field";
 
 export default function PersonaDetailPage() {
   const [persona, setPersona] = useState<Persona>();
@@ -35,8 +36,16 @@ export default function PersonaDetailPage() {
     fetchPersona(params.projectId, params.personaId)
       .then((fetchedPersona) => setPersona(fetchedPersona))
       .catch((err) => setError(err.message))
-      .finally(() => setLoadingPersonas(false));
+      .finally(() => {
+        setLoadingPersonas(false);
+       });
   }, [params.projectId, params.personaId]);
+
+  useEffect(() => {
+    if (persona) {
+      setEditablePersona({ ...persona });
+    }
+  }, [persona]);
 
   if (loadingPersonas) {
     return (
@@ -55,8 +64,7 @@ export default function PersonaDetailPage() {
   }
 
   const handlePrint = () => {
-    const content = document.querySelector(".to-pdf");
-    if (!content) return;
+    console.log("To PDF");
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
@@ -106,7 +114,13 @@ export default function PersonaDetailPage() {
       </Button>
 
       {/* EDIT VERSION */}
-      <div className="to-pdf border p-4 rounded">
+      <div className="p-4 flex-1">
+        <h2 className="text-lg font-bold mb-2">Editable Persona</h2>
+
+      <div className="divide-y">
+
+        <div className="w-full p-4">
+        <div className="p-4">
         {persona?.photo_url && (
           <img
             src={persona.photo_url}
@@ -114,44 +128,7 @@ export default function PersonaDetailPage() {
             className="w-32 h-32 object-cover rounded-full mb-4"
           />
         )}
-        <h1
-        style={{
-          fontFamily: '"Unit Slab Bold Italic"'
-        }}
-        >{persona?.name}</h1>
-        <h1>{persona?.role}</h1>
-
-        <h1>{persona?.age}</h1>
-        <h1>{persona?.occupation}</h1>
-        <h1>{persona?.location}</h1>
-        <h1>{persona?.gender}</h1>
-        <h1>{persona?.relationship_status}</h1>
-        <h1>{persona?.education}</h1>
-
-        <h1>{persona?.buzzwords}</h1>
-
-        <h1>{persona?.personality_01}</h1>
-        <h1>{persona?.personality_02}</h1>
-        <h1>{persona?.personality_03}</h1>
-        <h1>{persona?.personality_04}</h1>
-
-        <h1>{persona?.motivation}</h1>
-        <h1>{persona?.goals}</h1>
-        <h1>{persona?.pain_points}</h1>
-        
-        <h1>{persona?.skill_01}</h1>
-        <h1>{persona?.skill_02}</h1>
-        <h1>{persona?.skill_03}</h1>
-
       </div>
-
-
-
-
-
-      <div className="border p-4 rounded flex-1">
-        <h2 className="text-lg font-bold mb-2">Editable Persona</h2>
-
         <label className="block mb-2">
           Photo URL:
           <input
@@ -161,95 +138,145 @@ export default function PersonaDetailPage() {
             className="border p-1 w-full"
           />
         </label>
+        </div>
+
+        
+
+          <div className="p-4">
+            <h1 className="text-lg font-bold">Bio</h1>
+
+            <div className="flex w-full">
+              <div className="w-1/2 pr-4">
+
+                <div className="w-full">
+                  <label className="block mb-1">Name</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={editablePersona.name || ""}
+                      onChange={(e) => handleChange("name", e.target.value)}
+                      className="border p-1 w-full rounded"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleChange("name", persona?.name)}
+                      disabled={editablePersona.name === persona?.name}
+                      className={`border rounded-full p-2 transition ${editablePersona.name === persona?.name
+                          ? "hidden"
+                          : "bg-transparent hover:bg-gray-700"
+                        }`}
+                      title="Reset"
+                    >
+                      <RotateCcw size={16} />
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+              <div className="w-1/2 pl-4">
+                <div className="w-full">
+                  <label className="block mb-1">Persona-Role</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={editablePersona.role || ""}
+                      onChange={(e) => handleChange("role", e.target.value)}
+                      className="border p-1 w-full rounded"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleChange("role", persona?.role)}
+                      className={`border rounded-full p-2 transition ${editablePersona.role === persona?.role
+                          ? "hidden"
+                          : "bg-transparent hover:bg-gray-700"
+                        }`}
+                      title="Reset"
+                    >
+                      <RotateCcw size={16} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex divide-x w-full pt-4">
+              <div className="w-1/2 pr-4">
+                <EditableField
+                  label="Age"
+                  icon={Cake}
+                  field="age"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+                <EditableField
+                  label="Occupation"
+                  icon={Briefcase}
+                  field="occupation"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+                <EditableField
+                  label="Gender"
+                  icon={User}
+                  field="gender"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+              </div>
+              <div className="w-1/2 pl-4">
+                <EditableField
+                  label="Location"
+                  icon={MapPin}
+                  field="location"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+                <EditableField
+                  label="Education"
+                  icon={GraduationCap}
+                  field="education"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+                <EditableField
+                  label="Relationship-Status"
+                  icon={Heart}
+                  field="relationship_status"
+                  editablePersona={editablePersona}
+                  persona={persona}
+                  handleChange={handleChange}
+                />
+              </div>
+            </div>
+          </div>
+
+       
+          <div className="w-full p-4">
 
 
-        <label className="block mb-2">
-          Role:
-          <input
-            type="text"
-            value={editablePersona.role || ""}
-            onChange={(e) => handleChange("role", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
+            <label className="block mb-2">
+              Buzzwords:
+              <input
+                type="text"
+                value={(editablePersona.buzzwords || []).join(", ")}
+                onChange={(e) =>
+                  handleChange(
+                    "buzzwords",
+                    e.target.value.split(",").map((s) => s.trim())
+                  )
+                }
+                className="border p-1 w-full"
+              />
+            </label>
 
-        <label className="block mb-2">
-          Age:
-          <input
-            type="number"
-            value={editablePersona.age || ""}
-            onChange={(e) => handleChange("age", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
+          </div>
 
-        <label className="block mb-2">
-          Occupation:
-          <input
-            type="text"
-            value={editablePersona.occupation || ""}
-            onChange={(e) => handleChange("occupation", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
-
-        <label className="block mb-2">
-          Location:
-          <input
-            type="text"
-            value={editablePersona.location || ""}
-            onChange={(e) => handleChange("location", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
-
-        <label className="block mb-2">
-          Gender:
-          <input
-            type="text"
-            value={editablePersona.gender || ""}
-            onChange={(e) => handleChange("gender", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
-
-        <label className="block mb-2">
-          Relationship Status:
-          <input
-            type="text"
-            value={editablePersona.relationship_status || ""}
-            onChange={(e) => handleChange("relationship_status", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
-
-        <label className="block mb-2">
-          Education:
-          <input
-            type="text"
-            value={editablePersona.education || ""}
-            onChange={(e) => handleChange("education", e.target.value)}
-            className="border p-1 w-full"
-          />
-        </label>
-
-        <label className="block mb-2">
-          Buzzwords:
-          <input
-            type="text"
-            value={(editablePersona.buzzwords || []).join(", ")}
-            onChange={(e) =>
-              handleChange(
-                "buzzwords",
-                e.target.value.split(",").map((s) => s.trim())
-              )
-            }
-            className="border p-1 w-full"
-          />
-        </label>
-
-
-
+        <div className="p-4">
         {[1, 2, 3, 4].map((i) => (
           <label key={i} className="block mb-2">
             Personality {i} ({(editablePersona as any)[`personality_0${i}`] || 0}):
@@ -263,7 +290,9 @@ export default function PersonaDetailPage() {
             />
           </label>
         ))}
+        </div>
 
+        <div className="p-4">
         <label className="block mb-2">
           Motivation:
           <input
@@ -273,7 +302,9 @@ export default function PersonaDetailPage() {
             className="border p-1 w-full"
           />
         </label>
+        </div>
 
+        <div className="p-4">
         <label className="block mb-2">
           Goals:
           <input
@@ -288,7 +319,9 @@ export default function PersonaDetailPage() {
             className="border p-1 w-full"
           />
         </label>
+        </div>
 
+        <div className="p-4">
         <label className="block mb-2">
           Pain-Points:
           <input
@@ -303,9 +336,10 @@ export default function PersonaDetailPage() {
             className="border p-1 w-full"
           />
         </label>
+        </div>
 
 
-
+        <div className="p-4">
         {[1, 2, 3].map((i) => (
           <label key={i} className="block mb-2">
             Skill {i} ({(editablePersona as any)[`skill_0${i}`] || 0}):
@@ -319,6 +353,9 @@ export default function PersonaDetailPage() {
             />
           </label>
         ))}
+        </div>
+
+        </div>
 
       </div>
 
@@ -357,7 +394,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
       { Icon: MapPin, label: persona.location },
       { Icon: Briefcase, label: persona.occupation },
       { Icon: GraduationCap, label: persona.education },
-      { Icon: User, label: persona.education },
+      { Icon: User, label: persona.gender },
       { Icon: Heart, label: persona.relationship_status },
     ];
 
