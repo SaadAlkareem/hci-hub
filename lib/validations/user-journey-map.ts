@@ -26,7 +26,24 @@ export const journeyStageSchema = z.object({
     .default([]),
 })
 
-// Validation schema for creating a user journey map
+// Validation schema for the journey map form (without stages - handled separately)
+export const createUserJourneyMapFormSchema = z.object({
+  title: z.string()
+    .min(1, 'Title is required')
+    .max(200, 'Title must be 200 characters or less'),
+  description: z.string()
+    .max(2000, 'Description must be 2000 characters or less')
+    .nullable()
+    .optional(),
+  persona_id: z.string()
+    .uuid('Invalid persona ID')
+    .min(1, 'Persona selection is required'),
+  user_story_ids: z.array(z.string().uuid('Invalid user story ID'))
+    .min(1, 'At least one user story must be selected')
+    .max(20, 'Maximum 20 user stories allowed'),
+})
+
+// Validation schema for creating a user journey map (with stages for API)
 export const createUserJourneyMapSchema = z.object({
   title: z.string()
     .min(1, 'Title is required')
@@ -64,5 +81,6 @@ export const updateUserJourneyMapSchema = z.object({
 
 // Type inference from schemas
 export type JourneyStageInput = z.infer<typeof journeyStageSchema>
+export type CreateUserJourneyMapFormInput = z.infer<typeof createUserJourneyMapFormSchema>
 export type CreateUserJourneyMapInput = z.infer<typeof createUserJourneyMapSchema>
 export type UpdateUserJourneyMapInput = z.infer<typeof updateUserJourneyMapSchema>
