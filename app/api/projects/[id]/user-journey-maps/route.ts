@@ -33,7 +33,7 @@ export async function POST(
     )
   }
 
-  const { title, description, persona_id, user_story_id, stages } = validation.data
+  const { title, description, persona_id, user_story_ids, stages } = validation.data
 
   // 3. Prepare data for Supabase
   const journeyMapData = {
@@ -41,8 +41,8 @@ export async function POST(
     created_by: user.id,
     title,
     description: description ?? null,
-    persona_id: persona_id ?? null,
-    user_story_id: user_story_id ?? null,
+    persona_id,
+    user_story_ids,
     stages,
   }
 

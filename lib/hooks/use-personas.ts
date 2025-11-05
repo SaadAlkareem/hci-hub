@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import type { Persona } from '@/lib/types/database'
+import { isMockMode } from '@/lib/config/environment'
+import { mockPersonas } from '@/lib/mocks/user-journey-data'
 
 // Helper function to fetch data from our API
 const fetcher = async (url: string) => {
@@ -15,6 +17,7 @@ const fetcher = async (url: string) => {
 
 /**
  * Fetches all personas for a specific project.
+ * Uses mock data when API_MODE is 'mock', otherwise fetches from API.
  */
 export const usePersonas = (projectId: string) => {
   const queryKey = ['personas', projectId]
@@ -25,7 +28,13 @@ export const usePersonas = (projectId: string) => {
       if (!projectId) {
         return Promise.resolve([])
       }
-      // Note: This endpoint needs to be created
+
+      // Use mock data in mock mode
+      if (isMockMode()) {
+        return Promise.resolve(mockPersonas)
+      }
+
+      // Use production API in production mode
       return fetcher(`/api/projects/${projectId}/personas`)
     },
     enabled: !!projectId,
