@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -150,11 +150,19 @@ export function UserStoryTimeline({
 
   const TimelineContent = ({ maximized = false }: { maximized?: boolean }) => {
     const [localDropdownOpen, setLocalDropdownOpen] = useState(false)
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     const handleLocalAddStory = (storyId: string) => {
       handleAddStory(storyId)
       setLocalDropdownOpen(false)
     }
+
+    // Auto-scroll to right after adding new story
+    useEffect(() => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth
+      }
+    }, [timelineItems.length])
 
     return (
       <div className="space-y-2 w-full max-w-full">
@@ -178,6 +186,7 @@ export function UserStoryTimeline({
           </>
         )}
         <div
+          ref={scrollContainerRef}
           className={`w-full max-w-full border rounded-md bg-background ${
             maximized ? 'h-[400px]' : 'h-[120px]'
           }`}
