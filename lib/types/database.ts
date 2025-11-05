@@ -170,8 +170,8 @@ export interface UserJourneyMap {
   project_id: string;
   title: string;
   description: string | null;
-  persona_id: string | null;
-  user_story_id: string | null;
+  persona_id: string; // Required: exactly 1 persona
+  user_story_ids: string[]; // Required: 1 to n user stories
   stages: JourneyStage[];
   created_at: string;
   updated_at: string;
@@ -181,11 +181,11 @@ export interface UserJourneyMap {
 // Data needed to create a new user journey map
 export type CreateUserJourneyMapData = Pick<
   UserJourneyMap,
-  'title' | 'description' | 'persona_id' | 'user_story_id' | 'stages'
+  'title' | 'description' | 'persona_id' | 'user_story_ids' | 'stages'
 >;
 
 // Data needed to update a user journey map
-export type UpdateUserJourneyMapData = Partial<Omit<CreateUserJourneyMapData, 'persona_id' | 'user_story_id'>>;
+export type UpdateUserJourneyMapData = Partial<Omit<CreateUserJourneyMapData, 'persona_id' | 'user_story_ids'>>;
 
 // --- End of User Journey Map Types ---
 

@@ -37,12 +37,10 @@ export const createUserJourneyMapSchema = z.object({
     .optional(),
   persona_id: z.string()
     .uuid('Invalid persona ID')
-    .nullable()
-    .optional(),
-  user_story_id: z.string()
-    .uuid('Invalid user story ID')
-    .nullable()
-    .optional(),
+    .min(1, 'Persona selection is required'),
+  user_story_ids: z.array(z.string().uuid('Invalid user story ID'))
+    .min(1, 'At least one user story must be selected')
+    .max(20, 'Maximum 20 user stories allowed'),
   stages: z.array(journeyStageSchema)
     .min(1, 'At least one stage is required')
     .max(10, 'Maximum 10 stages allowed'),
