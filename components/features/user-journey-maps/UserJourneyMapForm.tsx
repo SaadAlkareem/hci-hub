@@ -69,14 +69,21 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   })
 
   const onSubmit = async (values: CreateUserJourneyMapInput) => {
+    console.log('🚀 Form submitted with values:', values)
+    console.log('📊 Selected stages:', selectedStages)
+    console.log('🎭 Mock mode?', isMockMode())
+
     try {
       // Find the selected persona
       const selectedPersona = personas.find(p => p.id === values.persona_id)
+      console.log('👤 Selected persona:', selectedPersona)
+
       if (!selectedPersona) {
         throw new Error('Selected persona not found')
       }
 
       // Generate AI prompt
+      console.log('🤖 Generating AI prompt...')
       const prompt = generateJourneyMapPrompt({
         title: values.title,
         description: values.description,
@@ -86,10 +93,14 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         selectedStages: selectedStages,
       })
 
+      console.log('✅ Prompt generated, length:', prompt.length)
+
       // Mock mode: Show prompt in dialog
       if (isMockMode()) {
+        console.log('📋 Opening prompt dialog...')
         setAiPrompt(prompt)
         setShowPromptDialog(true)
+        console.log('Dialog state set to true')
         return
       }
 
@@ -115,6 +126,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       setSelectedStages([])
       onSuccess?.()
     } catch (error) {
+      console.error('❌ Error in onSubmit:', error)
       toast({
         title: 'Error',
         description: error instanceof Error ? error.message : 'Failed to create journey map',
