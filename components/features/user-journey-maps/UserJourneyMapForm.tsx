@@ -262,7 +262,17 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         />
 
           <div className="flex justify-end gap-3">
-            <Button type="submit" disabled={!canSubmit}>
+            <Button
+              type="submit"
+              disabled={!canSubmit}
+              onClick={(e) => {
+                console.log('🔘 Button clicked!')
+                console.log('📋 canSubmit:', canSubmit)
+                console.log('📝 Form values:', form.getValues())
+                console.log('✅ Form valid?', form.formState.isValid)
+                console.log('❌ Form errors:', form.formState.errors)
+              }}
+            >
               {isLoading ? 'Creating...' : 'Create Journey Map'}
             </Button>
           </div>
