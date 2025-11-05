@@ -5,7 +5,7 @@ import {
   convertFigmaUrlToEmbed,
   isFigmaUrl,
 } from '@/lib/utils/figma'; // <-- Phase 3
-import { NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server'; // <--- NextRequest をインポート
 import { z } from 'zod';
 
 // Zod schema for validating the PATCH request body (all fields optional)
@@ -25,10 +25,17 @@ const updateSchema = z.object({
  * @description Get single mockup
  */
 export async function GET(
-  request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  request: NextRequest,
+  // 引数の型定義 (Promise を期待する tsc エラーに対応)
+  context: { params: Promise<{ id: string; mockupId: string }> }
 ) {
-  const supabase = await createClient(); // await を確認
+  // --- Promise を解決してから params を使う ---
+  const params = await context.params;
+  const projectId = params.id;
+  const mockupId = params.mockupId;
+  // --- End Await ---
+
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -38,21 +45,28 @@ export async function GET(
   }
 
   // Query Supabase (select 1 row)
-  const { data, error } = await supabase
-    .from('mockups')
-    .select('*')
-    .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id) // "id" で絞り込み
-    .single(); // 1件だけ取得
+  try {
+    const { data, error } = await supabase
+      .from('mockups')
+      .select('*')
+      .eq('id', mockupId) // Use the resolved mockupId
+      .eq('project_id', projectId) // Use the resolved projectId
+      .single();
 
-  if (error) {
-    if (error.code === 'PGRST116') {
-      return NextResponse.json({ error: 'Mockup not found' }, { status: 404 });
+    if (error) {
+      if (error.code === 'PGRST116') { // No rows found is a 404
+        return NextResponse.json({ error: 'Mockup not found' }, { status: 404 });
+      }
+      console.error('Supabase error getting mockup:', error.message);
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
 
-  return NextResponse.json(data);
+    return NextResponse.json(data);
+
+  } catch (err: any) {
+      console.error("Unexpected error in GET handler:", err);
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
 }
 
 /**
@@ -60,10 +74,17 @@ export async function GET(
  * @description Update mockup
  */
 export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  request: NextRequest,
+  // 引数の型定義 (Promise を期待する tsc エラーに対応)
+  context: { params: Promise<{ id: string; mockupId: string }> }
 ) {
-  const supabase = await createClient(); // await を確認
+  // --- Promise を解決してから params を使う ---
+  const params = await context.params;
+  const projectId = params.id;
+  const mockupId = params.mockupId;
+  // --- End Await ---
+
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -73,7 +94,12 @@ export async function PATCH(
   }
 
   // Validate with Zod
-  const body = await request.json();
+  let body;
+  try {
+     body = await request.json();
+  } catch (e) {
+     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
   const validation = updateSchema.safeParse(body);
 
   if (!validation.success) {
@@ -82,41 +108,65 @@ export async function PATCH(
       { status: 400 }
     );
   }
+  // Don't process empty updates
+  if (Object.keys(validation.data).length === 0) {
+      return NextResponse.json({ error: 'No fields provided for update.' }, { status: 400 });
+  }
 
   const { title, description, figma_url, type } = validation.data;
 
-  // Create an update object
+  // Create an update object, avoid setting fields to undefined
   const updateData: { [key: string]: any } = {};
-  if (title) updateData.title = title;
-  if (description !== undefined) updateData.description = description;
-  if (type) updateData.type = type;
+  if (title !== undefined) updateData.title = title;
+  // Handle description explicitly to allow setting it to null
+  if (description !== undefined) {
+      updateData.description = description === '' ? null : description;
+  }
+  if (type !== undefined) updateData.type = type;
 
   // If figma_url is being updated, update embed_url as well (Phase 3)
-  if (figma_url) {
-    updateData.figma_url = figma_url;
-    updateData.figma_embed_url = convertFigmaUrlToEmbed(figma_url);
-    if (!updateData.figma_embed_url) {
+  if (figma_url !== undefined) {
+    updateData.figma_url = figma_url; // Set the new original URL
+    if (figma_url === null || figma_url === '') { // Allow clearing the URL? Needs requirement check. For now assume URL is required if passed.
+         return NextResponse.json({ error: 'Figma URL cannot be empty if provided.' }, { status: 400 });
+    }
+    const newEmbedUrl = convertFigmaUrlToEmbed(figma_url);
+    if (!newEmbedUrl) {
       return NextResponse.json(
         { error: 'Failed to convert new Figma URL.' },
         { status: 400 }
       );
     }
+    updateData.figma_embed_url = newEmbedUrl; // Set the new embed URL
   }
+
+  // Ensure there's something to update
+  if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: 'No valid fields provided for update.' }, { status: 400 });
+  }
+
 
   // Query Supabase (update)
-  const { data, error } = await supabase
-    .from('mockups')
-    .update(updateData)
-    .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id) // "id" で絞り込み
-    .select()
-    .single();
+  try {
+    const { data, error } = await supabase
+      .from('mockups')
+      .update(updateData)
+      .eq('id', mockupId) // Use the resolved mockupId
+      .eq('project_id', projectId) // Use the resolved projectId
+      .select()
+      .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Supabase error updating mockup:', error.message);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json(data);
+
+   } catch (err: any) {
+      console.error("Unexpected error in PATCH handler:", err);
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-
-  return NextResponse.json(data);
 }
 
 /**
@@ -124,10 +174,17 @@ export async function PATCH(
  * @description Delete mockup
  */
 export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  request: NextRequest,
+  // 引数の型定義 (Promise を期待する tsc エラーに対応)
+  context: { params: Promise<{ id: string; mockupId: string }> }
 ) {
-  const supabase = await createClient(); // await を確認
+  // --- Promise を解決してから params を使う ---
+  const params = await context.params;
+  const projectId = params.id;
+  const mockupId = params.mockupId;
+  // --- End Await ---
+
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -137,16 +194,24 @@ export async function DELETE(
   }
 
   // Query Supabase (delete)
-  const { error } = await supabase
-    .from('mockups')
-    .delete()
-    .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id); // "id" で絞り込み
+  try {
+    const { error } = await supabase
+      .from('mockups')
+      .delete()
+      .eq('id', mockupId) // Use the resolved mockupId
+      .eq('project_id', projectId); // Use the resolved projectId
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Supabase error deleting mockup:', error.message);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Return "204 No Content" on successful deletion
+    return new NextResponse(null, { status: 204 });
+
+   } catch (err: any) {
+      console.error("Unexpected error in DELETE handler:", err);
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-
-  // Return "204 No Content" on successful deletion
-  return new NextResponse(null, { status: 204 });
 }
+

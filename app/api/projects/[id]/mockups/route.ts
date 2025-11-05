@@ -6,8 +6,9 @@ import {
   isFigmaUrl,
 } from '@/lib/utils/figma'; // <-- Phase 3
 import { type CreateMockupData } from '@/lib/types/database'; // <-- Phase 2
-import { NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server'; // <--- NextRequest をインポート
 import { z } from 'zod';
+
 
 // Zod schema for validating the POST request body
 const createSchema = z.object({
@@ -25,11 +26,17 @@ const createSchema = z.object({
  * @description Create new mockup
  */
 export async function POST(
-  request: Request,
-  { params }: { params: { id: string } } // "id" を受け取る
+  request: NextRequest,
+  // 引数の型定義 (Promise を期待する tsc エラーに対応)
+  context: { params: Promise<{ id: string }> }
 ) {
+  // --- Promise を解決してから params を使う ---
+  const params = await context.params;
+  const projectId = params.id;
+  // --- End Await ---
+
   // 1. Authenticate user
-  const supabase = await createClient(); // await を確認
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -63,7 +70,7 @@ export async function POST(
 
   // 4. Prepare data for Supabase
   const mockupData = {
-    project_id: params.id, // "params.id" を使う
+    project_id: projectId, // Use the resolved projectId
     creator_id: user.id,
     title,
     description,
@@ -73,19 +80,24 @@ export async function POST(
   };
 
   // 5. Query Supabase (insert)
-  const { data, error } = await supabase
-    .from('mockups')
-    .insert(mockupData)
-    .select()
-    .single();
+  try {
+    const { data, error } = await supabase
+      .from('mockups')
+      .insert(mockupData)
+      .select()
+      .single();
 
-  if (error) {
-    console.error('Supabase error:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Supabase error creating mockup:', error.message);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    // 6. Return JSON response
+    return NextResponse.json(data, { status: 201 });
+
+  } catch (err: any) {
+    console.error("Unexpected error in POST handler:", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-
-  // 6. Return JSON response
-  return NextResponse.json(data, { status: 201 });
 }
 
 /**
@@ -93,10 +105,15 @@ export async function POST(
  * @description List all mockups for a project
  */
 export async function GET(
-  request: Request,
-  // params の型を Promise<...> にする必要があるかもしれないが、まずは await を試す
-  { params }: { params: { id: string } } 
+  request: NextRequest,
+  // 引数の型定義 (Promise を期待する tsc エラーに対応)
+  context: { params: Promise<{ id: string }> }
 ) {
+  // --- Promise を解決してから params を使う ---
+  const params = await context.params;
+  const projectId = params.id;
+  // --- End Await ---
+
   // 1. Authenticate user
   const supabase = await createClient();
   const {
@@ -107,16 +124,9 @@ export async function GET(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  // ↓↓↓ エラーメッセージに従い、params を await してみる ↓↓↓
-  // const resolvedParams = await params; // Next.js の型定義と異なるため、これは通常不要
-  // const projectId = resolvedParams.id;
-  // ↑↑↑ params を直接使うのが正しいはずだが、エラー回避のため試す ↑↑↑
-  
-  // ---- もし上記 await params がエラーになる場合、元に戻す ----
-   const projectId = params.id; // params.id を直接使う (Next.jsの標準的な使い方)
-  // --------------------------------------------------------
-
   if (!projectId) {
+     // This check might be redundant if params promise resolves correctly
+     console.warn("Project ID was missing after awaiting params");
      return NextResponse.json({ error: 'Project ID is missing' }, { status: 400 });
   }
 
@@ -125,14 +135,13 @@ export async function GET(
     const { data, error } = await supabase
       .from('mockups')
       .select('*')
-      .eq('project_id', projectId) // 変数 projectId を使う
-      .order('created_at', { ascending: false }); 
+      .eq('project_id', projectId) // Use the resolved projectId
+      .order('created_at', { ascending: false });
 
     if (error) {
-      // uuid エラーがここで発生していないか再確認
       console.error('Supabase error during GET:', error.message, 'ProjectId used:', projectId);
-      // もし uuid エラーなら 400 Bad Request を返す
       if (error.message.includes('invalid input syntax for type uuid')) {
+        // Ensure projectId is a valid UUID format before this point if possible
         return NextResponse.json({ error: `Invalid Project ID format: ${projectId}` }, { status: 400 });
       }
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -145,3 +154,4 @@ export async function GET(
       return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
