@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import type { UserStory } from '@/lib/types/database'
+import { isMockMode } from '@/lib/config/environment'
+import { mockUserStories } from '@/lib/mocks/user-journey-data'
 
 // Helper function to fetch data from our API
 const fetcher = async (url: string) => {
@@ -15,6 +17,7 @@ const fetcher = async (url: string) => {
 
 /**
  * Fetches all user stories for a specific project.
+ * Uses mock data when API_MODE is 'mock', otherwise fetches from API.
  */
 export const useUserStories = (projectId: string) => {
   const queryKey = ['userStories', projectId]
@@ -25,7 +28,13 @@ export const useUserStories = (projectId: string) => {
       if (!projectId) {
         return Promise.resolve([])
       }
-      // Note: This endpoint needs to be created
+
+      // Use mock data in mock mode
+      if (isMockMode()) {
+        return Promise.resolve(mockUserStories)
+      }
+
+      // Use production API in production mode
       return fetcher(`/api/projects/${projectId}/user-stories`)
     },
     enabled: !!projectId,

@@ -1,0 +1,249 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  horizontalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Plus, X, Maximize2, GripVertical } from 'lucide-react'
+import type { UserStory } from '@/lib/types/database'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+
+interface TimelineItem {
+  id: string
+  storyId: string
+}
+
+interface UserStoryTimelineProps {
+  userStories: UserStory[]
+  selectedStoryIds: string[]
+  onChange: (storyIds: string[]) => void
+  disabled?: boolean
+}
+
+function SortableStoryItem({
+  item,
+  story,
+  onRemove,
+}: {
+  item: TimelineItem
+  story: UserStory
+  onRemove: () => void
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-center gap-1 px-3 py-2 bg-secondary rounded-md border min-w-[200px] max-w-[200px]"
+    >
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        className="cursor-grab active:cursor-grabbing touch-none"
+      >
+        <GripVertical className="h-4 w-4 text-muted-foreground" />
+      </button>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium truncate">{story.title}</div>
+        <div className="text-xs text-muted-foreground truncate">
+          {story.user_role}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="text-destructive hover:text-destructive/80"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  )
+}
+
+export function UserStoryTimeline({
+  userStories,
+  selectedStoryIds,
+  onChange,
+  disabled = false,
+}: UserStoryTimelineProps) {
+  const [isMaximized, setIsMaximized] = useState(false)
+  const [showDropdown, setShowDropdown] = useState(false)
+  const [timelineItems, setTimelineItems] = useState<TimelineItem[]>(() =>
+    selectedStoryIds.map((storyId, index) => ({
+      id: `timeline-item-${index}`,
+      storyId,
+    }))
+  )
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      const oldIndex = timelineItems.findIndex((item) => item.id === active.id)
+      const newIndex = timelineItems.findIndex((item) => item.id === over.id)
+
+      const newItems = arrayMove(timelineItems, oldIndex, newIndex)
+      setTimelineItems(newItems)
+      onChange(newItems.map((item) => item.storyId))
+    }
+  }
+
+  const handleAddStory = (storyId: string) => {
+    const newItem: TimelineItem = {
+      id: `timeline-item-${Date.now()}-${Math.random()}`,
+      storyId,
+    }
+    const newItems = [...timelineItems, newItem]
+    setTimelineItems(newItems)
+    onChange(newItems.map((item) => item.storyId))
+    setShowDropdown(false)
+  }
+
+  const handleRemoveStory = (itemId: string) => {
+    const newItems = timelineItems.filter((item) => item.id !== itemId)
+    setTimelineItems(newItems)
+    onChange(newItems.map((item) => item.storyId))
+  }
+
+  const TimelineContent = ({ maximized = false }: { maximized?: boolean }) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-sm font-medium">User Stories Timeline *</label>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setIsMaximized(!maximized)}
+          className="h-8 w-8 p-0"
+        >
+          <Maximize2 className="h-4 w-4" />
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Add user stories in the order they occur in the journey. Stories can be reused.
+      </p>
+      <div
+        className={`border rounded-md p-4 bg-background ${
+          maximized ? 'min-h-[400px]' : 'min-h-[100px]'
+        }`}
+      >
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="flex items-center gap-2 overflow-x-auto pb-2">
+            <SortableContext
+              items={timelineItems.map((item) => item.id)}
+              strategy={horizontalListSortingStrategy}
+            >
+              {timelineItems.map((item) => {
+                const story = userStories.find((s) => s.id === item.storyId)
+                if (!story) return null
+                return (
+                  <SortableStoryItem
+                    key={item.id}
+                    item={item}
+                    story={story}
+                    onRemove={() => handleRemoveStory(item.id)}
+                  />
+                )
+              })}
+            </SortableContext>
+
+            {/* Add button */}
+            <div className="flex-shrink-0">
+              {showDropdown ? (
+                <Select onValueChange={handleAddStory} open={showDropdown} onOpenChange={setShowDropdown}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue placeholder="Select story" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {userStories.map((story) => (
+                      <SelectItem key={story.id} value={story.id}>
+                        <div>
+                          <div className="font-medium">{story.title}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {story.user_role}
+                          </div>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowDropdown(true)}
+                  disabled={disabled}
+                  className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-muted-foreground/25 rounded-md hover:border-muted-foreground/50 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Plus className="h-5 w-5 text-muted-foreground" />
+                </button>
+              )}
+            </div>
+          </div>
+        </DndContext>
+      </div>
+    </div>
+  )
+
+  return (
+    <>
+      <TimelineContent />
+
+      <Dialog open={isMaximized} onOpenChange={setIsMaximized}>
+        <DialogContent className="max-w-4xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>User Stories Timeline</DialogTitle>
+          </DialogHeader>
+          <TimelineContent maximized />
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}

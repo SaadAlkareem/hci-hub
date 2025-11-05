@@ -23,13 +23,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
 import { useCreateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
-import { getDefaultJourneyStages, getSimpleJourneyStages } from '@/lib/utils/journey-map-templates'
+import { getStagesByNames, type StageName } from '@/lib/utils/journey-map-templates'
 import { useToast } from '@/hooks/use-toast'
 import { useState } from 'react'
+import { UserStoryTimeline } from './UserStoryTimeline'
+import { StageSelector } from './StageSelector'
 
 interface UserJourneyMapFormProps {
   projectId: string
@@ -38,10 +39,10 @@ interface UserJourneyMapFormProps {
 
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
   const { toast } = useToast()
-  const [template, setTemplate] = useState<'default' | 'simple'>('default')
+  const [selectedStages, setSelectedStages] = useState<StageName[]>([])
   const createMutation = useCreateUserJourneyMap(projectId)
 
-  // Fetch personas and user stories
+  // Fetch personas and user stories (environment-aware)
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
   const { data: userStories = [], isLoading: userStoriesLoading } = useUserStories(projectId)
 
@@ -52,13 +53,19 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       description: '',
       persona_id: '',
       user_story_ids: [],
-      stages: getDefaultJourneyStages(),
+      stages: [],
     },
   })
 
   const onSubmit = async (values: CreateUserJourneyMapInput) => {
     try {
-      await createMutation.mutateAsync(values)
+      // Convert selected stage names to full stage objects
+      const stages = getStagesByNames(selectedStages)
+
+      await createMutation.mutateAsync({
+        ...values,
+        stages,
+      })
 
       toast({
         title: 'Success!',
@@ -66,6 +73,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       })
 
       form.reset()
+      setSelectedStages([])
       onSuccess?.()
     } catch (error) {
       toast({
@@ -77,13 +85,11 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   }
 
   const isLoading = createMutation.isPending || personasLoading || userStoriesLoading
-
-  // Update stages when template changes
-  const handleTemplateChange = (newTemplate: 'default' | 'simple') => {
-    setTemplate(newTemplate)
-    const stages = newTemplate === 'simple' ? getSimpleJourneyStages() : getDefaultJourneyStages()
-    form.setValue('stages', stages)
-  }
+  const canSubmit = !isLoading &&
+                    personas.length > 0 &&
+                    userStories.length > 0 &&
+                    selectedStages.length > 0 &&
+                    form.watch('user_story_ids').length > 0
 
   return (
     <Form {...form}>
@@ -166,94 +172,39 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         <FormField
           control={form.control}
           name="user_story_ids"
-          render={() => (
+          render={({ field }) => (
             <FormItem>
-              <div className="mb-4">
-                <FormLabel>User Stories *</FormLabel>
-                <FormDescription>
-                  Select at least one user story that this journey map addresses
-                </FormDescription>
-              </div>
-              {userStories.length === 0 ? (
-                <div className="p-4 border rounded-md text-sm text-muted-foreground">
+              <FormLabel>User Story Journey *</FormLabel>
+              <FormDescription>
+                Build your journey timeline by adding user stories. Stories can be added multiple times and reordered.
+              </FormDescription>
+              <FormControl>
+                <UserStoryTimeline
+                  userStories={userStories}
+                  selectedStoryIds={field.value}
+                  onChange={field.onChange}
+                  disabled={isLoading || userStories.length === 0}
+                />
+              </FormControl>
+              {userStories.length === 0 && (
+                <p className="text-sm text-muted-foreground">
                   No user stories available. Create a user story first.
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-4">
-                  {userStories.map((story) => (
-                    <FormField
-                      key={story.id}
-                      control={form.control}
-                      name="user_story_ids"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={story.id}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value?.includes(story.id)}
-                                onCheckedChange={(checked) => {
-                                  return checked
-                                    ? field.onChange([...field.value, story.id])
-                                    : field.onChange(
-                                        field.value?.filter(
-                                          (value) => value !== story.id
-                                        )
-                                      )
-                                }}
-                                disabled={isLoading}
-                              />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer">
-                              <div>
-                                <div className="font-medium">{story.title}</div>
-                                <div className="text-xs text-muted-foreground">
-                                  As a {story.user_role}, {story.action}
-                                </div>
-                              </div>
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  ))}
-                </div>
+                </p>
               )}
               <FormMessage />
             </FormItem>
           )}
         />
 
-        {/* Template selection (affects stages) */}
-        <div className="space-y-2">
-          <FormLabel>Journey Template</FormLabel>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant={template === 'default' ? 'default' : 'outline'}
-              onClick={() => handleTemplateChange('default')}
-              disabled={isLoading}
-            >
-              Default (6 stages)
-            </Button>
-            <Button
-              type="button"
-              variant={template === 'simple' ? 'default' : 'outline'}
-              onClick={() => handleTemplateChange('simple')}
-              disabled={isLoading}
-            >
-              Simple (4 stages)
-            </Button>
-          </div>
-          <FormDescription>
-            Choose a template to start with pre-defined journey stages
-          </FormDescription>
-        </div>
+        {/* Stage selection with checkboxes */}
+        <StageSelector
+          selectedStages={selectedStages}
+          onChange={setSelectedStages}
+          disabled={isLoading}
+        />
 
         <div className="flex justify-end gap-3">
-          <Button type="submit" disabled={isLoading || personas.length === 0 || userStories.length === 0}>
+          <Button type="submit" disabled={!canSubmit}>
             {isLoading ? 'Creating...' : 'Create Journey Map'}
           </Button>
         </div>
