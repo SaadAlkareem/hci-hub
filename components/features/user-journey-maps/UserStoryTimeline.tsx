@@ -178,18 +178,19 @@ export function UserStoryTimeline({
           </>
         )}
         <div
-          className={`border rounded-md p-4 bg-background ${
+          className={`w-full border rounded-md bg-background ${
             maximized ? 'h-[400px]' : 'h-[120px]'
-          } overflow-hidden`}
+          } overflow-x-auto overflow-y-hidden`}
         >
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <div className="flex items-center gap-2 overflow-x-auto h-full pb-2"
-              style={{ overflowY: 'hidden', scrollbarGutter: 'stable' }}
+          <div className="p-4 h-full">
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
             >
+              <div className="flex items-center gap-2 h-full pb-2 flex-nowrap"
+                style={{ minWidth: 'min-content' }}
+              >
               <SortableContext
                 items={timelineItems.map((item) => item.id)}
                 strategy={horizontalListSortingStrategy}
@@ -243,8 +244,9 @@ export function UserStoryTimeline({
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-          </DndContext>
+              </div>
+            </DndContext>
+          </div>
         </div>
       </div>
     )
