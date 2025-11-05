@@ -213,15 +213,10 @@ export function UserStoryTimeline({
                   onValueChange={handleLocalAddStory}
                   open={localDropdownOpen}
                   onOpenChange={setLocalDropdownOpen}
+                  disabled={disabled}
                 >
-                  <SelectTrigger className="w-[200px] h-12 border-2 border-dashed" asChild>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-muted-foreground/25 rounded-md hover:border-muted-foreground/50 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Plus className="h-5 w-5 text-muted-foreground" />
-                    </button>
+                  <SelectTrigger className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-muted-foreground/25 rounded-md hover:border-muted-foreground/50 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <Plus className="h-5 w-5 text-muted-foreground" />
                   </SelectTrigger>
                   <SelectContent className="bg-popover">
                     {userStories.length === 0 ? (
