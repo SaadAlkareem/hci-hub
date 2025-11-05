@@ -118,6 +118,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           render={({ field }) => (
             <FormItem>
               <FormLabel>Description</FormLabel>
+              <FormDescription>
+                Optional description of what this journey map represents
+              </FormDescription>
               <FormControl>
                 <Textarea
                   placeholder="Describe the purpose of this journey map..."
@@ -127,9 +130,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   disabled={isLoading}
                 />
               </FormControl>
-              <FormDescription>
-                Optional description of what this journey map represents
-              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -141,29 +141,35 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           render={({ field }) => (
             <FormItem>
               <FormLabel>Persona *</FormLabel>
+              <FormDescription>
+                Select the persona this journey map is based on
+              </FormDescription>
               <Select onValueChange={field.onChange} value={field.value} disabled={isLoading}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a persona" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent>
+                <SelectContent
+                  className="z-50"
+                  style={{
+                    backgroundColor: 'hsl(var(--background))',
+                    boxShadow: '0 10px 40px rgba(0, 0, 0, 0.3)'
+                  }}
+                >
                   {personas.length === 0 ? (
                     <div className="p-2 text-sm text-muted-foreground">
                       No personas available. Create a persona first.
                     </div>
                   ) : (
                     personas.map((persona) => (
-                      <SelectItem key={persona.id} value={persona.id}>
+                      <SelectItem key={persona.id} value={persona.id} className="cursor-pointer bg-background hover:bg-accent">
                         {persona.name} {persona.role && `- ${persona.role}`}
                       </SelectItem>
                     ))
                   )}
                 </SelectContent>
               </Select>
-              <FormDescription>
-                Select the persona this journey map is based on
-              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
