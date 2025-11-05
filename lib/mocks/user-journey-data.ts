@@ -2,10 +2,11 @@ import type { Persona, UserStory } from '@/lib/types/database'
 
 /**
  * Mock Personas for development and testing
+ * Using real UUIDs for proper validation
  */
 export const mockPersonas: Persona[] = [
   {
-    id: 'persona-1',
+    id: '550e8400-e29b-41d4-a716-446655440001',
     project_id: 'mock-project',
     name: 'Sarah Miller',
     age: 28,
@@ -32,7 +33,7 @@ export const mockPersonas: Persona[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'persona-2',
+    id: '550e8400-e29b-41d4-a716-446655440002',
     project_id: 'mock-project',
     name: 'Marcus Chen',
     age: 35,
@@ -59,7 +60,7 @@ export const mockPersonas: Persona[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'persona-3',
+    id: '550e8400-e29b-41d4-a716-446655440003',
     project_id: 'mock-project',
     name: 'Lisa Anderson',
     age: 42,
@@ -89,10 +90,11 @@ export const mockPersonas: Persona[] = [
 
 /**
  * Mock User Stories for development and testing
+ * Using real UUIDs for proper validation
  */
 export const mockUserStories: UserStory[] = [
   {
-    id: 'story-1',
+    id: '660e8400-e29b-41d4-a716-446655440001',
     project_id: 'mock-project',
     title: 'Quick Product Search',
     user_role: 'Online Shopper',
@@ -112,7 +114,7 @@ export const mockUserStories: UserStory[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'story-2',
+    id: '660e8400-e29b-41d4-a716-446655440002',
     project_id: 'mock-project',
     title: 'Save Items for Later',
     user_role: 'Registered User',
@@ -132,7 +134,7 @@ export const mockUserStories: UserStory[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'story-3',
+    id: '660e8400-e29b-41d4-a716-446655440003',
     project_id: 'mock-project',
     title: 'One-Click Checkout',
     user_role: 'Returning Customer',
@@ -152,7 +154,7 @@ export const mockUserStories: UserStory[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'story-4',
+    id: '660e8400-e29b-41d4-a716-446655440004',
     project_id: 'mock-project',
     title: 'Order Tracking',
     user_role: 'Customer',
@@ -172,7 +174,7 @@ export const mockUserStories: UserStory[] = [
     created_by: 'mock-user',
   },
   {
-    id: 'story-5',
+    id: '660e8400-e29b-41d4-a716-446655440005',
     project_id: 'mock-project',
     title: 'Product Reviews',
     user_role: 'Buyer',
