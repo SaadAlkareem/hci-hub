@@ -4,7 +4,7 @@ import { useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
 import { UserJourneyMapCard } from './UserJourneyMapCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserJourneyMap } from '@/lib/types/database'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Map } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 interface UserJourneyMapListProps {
@@ -39,13 +39,13 @@ export function UserJourneyMapList({ projectId, onViewMap }: UserJourneyMapListP
 
   if (!journeyMaps || journeyMaps.length === 0) {
     return (
-      <div className="text-center py-12">
-        <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-          <span className="text-3xl">🗺️</span>
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="rounded-full bg-muted p-6 mb-6">
+          <Map className="h-16 w-16 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold mb-2">No journey maps yet</h3>
-        <p className="text-muted-foreground mb-4">
-          Create your first user journey map to visualize user experiences.
+        <h3 className="text-xl font-semibold mb-2">No journey maps yet</h3>
+        <p className="text-muted-foreground max-w-md">
+          Create your first user journey map to visualize user experiences across different touchpoints and stages.
         </p>
       </div>
     )
