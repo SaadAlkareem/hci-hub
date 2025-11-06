@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Plus, X, Maximize2, GripVertical } from 'lucide-react'
+import { Plus, X, Maximize2, GripVertical, Sparkles } from 'lucide-react'
 import type { UserStory } from '@/lib/types/database'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
@@ -40,6 +40,8 @@ interface UserStoryTimelineProps {
   selectedStoryIds: string[]
   onChange: (storyIds: string[]) => void
   disabled?: boolean
+  aiOptimizeTimeline: boolean
+  onAiOptimizeChange: (value: boolean) => void
 }
 
 function SortableStoryItem({
@@ -102,6 +104,8 @@ export function UserStoryTimeline({
   selectedStoryIds,
   onChange,
   disabled = false,
+  aiOptimizeTimeline,
+  onAiOptimizeChange,
 }: UserStoryTimelineProps) {
   const [isMaximized, setIsMaximized] = useState(false)
   const [timelineItems, setTimelineItems] = useState<TimelineItem[]>(() =>
@@ -169,7 +173,24 @@ export function UserStoryTimeline({
         {!maximized && (
           <>
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium">User Stories Timeline *</label>
+              <div className="flex items-center gap-3">
+                <label className="text-sm font-medium">User Stories Timeline *</label>
+                <Button
+                  type="button"
+                  variant={aiOptimizeTimeline ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
+                  disabled={disabled}
+                  className="h-7 px-2 gap-1"
+                  title={aiOptimizeTimeline
+                    ? "AI Mode Active: AI will optimize the timeline order for best user experience"
+                    : "AI Mode Off: Timeline order will be strictly followed as you defined"
+                  }
+                >
+                  <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-yellow-400' : ''}`} />
+                  <span className="text-xs">AI Optimize</span>
+                </Button>
+              </div>
               <Button
                 type="button"
                 variant="ghost"
