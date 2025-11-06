@@ -51,6 +51,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
   const [aiPrompt, setAiPrompt] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
+  const [aiOptimizeTimeline, setAiOptimizeTimeline] = useState(false)
   const createMutation = useCreateUserJourneyMap(projectId)
 
   // Fetch personas and user stories (environment-aware)
@@ -83,6 +84,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       // Generate AI prompt
       console.log('🤖 Generating AI prompt...')
+      console.log('🤖 AI Optimize Timeline:', aiOptimizeTimeline)
       const prompt = generateJourneyMapPrompt({
         title: values.title,
         description: values.description || null,
@@ -90,6 +92,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         userStories: userStories,
         timelineStoryIds: values.user_story_ids,
         selectedStages: selectedStages,
+        aiOptimizeTimeline: aiOptimizeTimeline,
       })
 
       console.log('✅ Prompt generated, length:', prompt.length)
@@ -244,6 +247,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   selectedStoryIds={field.value}
                   onChange={field.onChange}
                   disabled={isLoading || userStories.length === 0}
+                  aiOptimizeTimeline={aiOptimizeTimeline}
+                  onAiOptimizeChange={setAiOptimizeTimeline}
                 />
               </FormControl>
               {userStories.length === 0 && (

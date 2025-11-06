@@ -19,11 +19,38 @@ export function generateJourneyMapPrompt(params: {
   userStories: UserStory[]
   timelineStoryIds: string[] // The ordered timeline with duplicates
   selectedStages: StageName[]
+  aiOptimizeTimeline?: boolean // If true, AI can optimize the timeline order
 }): string {
-  const { title, description, persona, userStories, timelineStoryIds, selectedStages } = params
+  const { title, description, persona, userStories, timelineStoryIds, selectedStages, aiOptimizeTimeline = false } = params
 
   // Analyze story occurrences in timeline
   const storyOccurrences = analyzeStoryOccurrences(userStories, timelineStoryIds)
+
+  // Timeline instructions based on mode
+  const timelineInstructions = aiOptimizeTimeline
+    ? `
+## Timeline Mode: AI-Optimized
+
+**IMPORTANT:** You have the flexibility to **optimize and reorder the timeline** to create the most logical and effective user journey.
+
+- The provided timeline is a suggestion based on user's story selection
+- You may reorder, group, or restructure the user stories as needed
+- Optimize the flow to best match ${persona.name}'s natural journey
+- Ensure the journey makes sense from a user experience perspective
+- You can adjust story frequency and positions to improve the flow
+`
+    : `
+## Timeline Mode: Fixed Sequence
+
+**CRITICAL:** You MUST **strictly follow the provided timeline order**.
+
+- The timeline sequence is EXACTLY as the user defined it
+- Do NOT reorder or change the sequence of user stories
+- Do NOT add or remove story occurrences
+- Follow the exact positions provided (Step 1, Step 2, Step 3, etc.)
+- Respect repeated stories at their designated positions
+- The timeline order is non-negotiable and must be maintained
+`
 
   // Build the prompt
   const prompt = `
@@ -78,6 +105,10 @@ ${story.acceptance_criteria.map(c => `  - ${c}`).join('\n')}` : ''}
 ${story.priority ? `- **Priority:** ${story.priority}` : ''}
 ${story.status ? `- **Status:** ${story.status}` : ''}
 `).join('\n')}
+
+---
+
+${timelineInstructions}
 
 ---
 
