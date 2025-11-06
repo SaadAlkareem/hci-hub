@@ -148,6 +148,16 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
   const evaluationRef = useRef<HTMLDivElement>(null)
   const productRef = useRef<HTMLDivElement>(null)
 
+  // Fixed positions from user's layout
+  const fixedOffsets = {
+    plan: { x: -21.421875, y: -307.32421875 },
+    analysis: { x: -5.875, y: -316.5546875 },
+    requirements: { x: -64.0703125, y: -12.140625 },
+    solutions: { x: -14.328125, y: 314.71484375 },
+    evaluation: { x: 37.91015625, y: -15.83203125 },
+    product: { x: -136.01171875, y: 170.9375 },
+  }
+
   const handlePhaseClick = (phase: Phase) => {
     setSelectedPhase(phase)
   }
@@ -236,19 +246,8 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
               </marker>
             </defs>
 
-            {plan && analysis && (
-              /* Plan HCD to Analysis */
-              <path
-                d={`M ${plan.x + 96} ${plan.y} Q ${plan.x + 200} ${plan.y + 30}, ${analysis.x - 132} ${analysis.y}`}
-                stroke="#1f2937"
-                strokeWidth="2.5"
-                fill="none"
-                markerEnd="url(#arrowhead)"
-              />
-            )}
-
+            {/* Solid Arrow: 1. Analysis → 2. Requirements */}
             {analysis && requirements && (
-              /* Analysis to Requirements */
               <path
                 d={`M ${analysis.x + 50} ${analysis.y + 50} Q ${analysis.x + 80} ${(analysis.y + requirements.y) / 2}, ${requirements.x - 20} ${requirements.y - 40}`}
                 stroke="#1f2937"
@@ -258,8 +257,8 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
               />
             )}
 
+            {/* Solid Arrow: 2. Requirements → 3. Solutions */}
             {requirements && solutions && (
-              /* Requirements to Solutions */
               <path
                 d={`M ${requirements.x} ${requirements.y + 50} Q ${requirements.x - 50} ${requirements.y + 120}, ${solutions.x + 80} ${solutions.y - 30}`}
                 stroke="#1f2937"
@@ -269,8 +268,8 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
               />
             )}
 
+            {/* Solid Arrow: 3. Solutions → 4. Evaluation */}
             {solutions && evaluation && (
-              /* Solutions to Evaluation */
               <path
                 d={`M ${solutions.x - 80} ${solutions.y - 30} Q ${solutions.x - 180} ${solutions.y - 80}, ${evaluation.x} ${evaluation.y + 50}`}
                 stroke="#1f2937"
@@ -280,94 +279,127 @@ export function ISO9241FlowDiagram({ projectId }: ISO9241FlowDiagramProps) {
               />
             )}
 
-            {evaluation && product && (
-              /* Evaluation to Product */
+            {/* Dashed Arrow: 4. Evaluation → 1. Analysis */}
+            {evaluation && analysis && (
               <path
-                d={`M ${evaluation.x - 50} ${evaluation.y + 50} Q ${evaluation.x - 100} ${evaluation.y + 120}, ${product.x + 100} ${product.y}`}
+                d={`M ${evaluation.x + 80} ${evaluation.y - 20} L ${analysis.x - 80} ${analysis.y + 60}`}
                 stroke="#1f2937"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 fill="none"
+                strokeDasharray="8,5"
                 markerEnd="url(#arrowhead)"
               />
             )}
 
-            {evaluation && analysis && (
-              <>
-                {/* Evaluation to Analysis (dashed) */}
-                <path
-                  d={`M ${evaluation.x + 80} ${evaluation.y - 20} L ${analysis.x - 80} ${analysis.y + 60}`}
-                  stroke="#1f2937"
-                  strokeWidth="2"
-                  fill="none"
-                  strokeDasharray="8,5"
-                  markerEnd="url(#arrowhead)"
-                />
-                {/* Analysis to Evaluation (dashed) */}
-                <path
-                  d={`M ${analysis.x - 70} ${analysis.y + 70} L ${evaluation.x + 90} ${evaluation.y - 10}`}
-                  stroke="#1f2937"
-                  strokeWidth="2"
-                  fill="none"
-                  strokeDasharray="8,5"
-                  markerEnd="url(#arrowhead)"
-                />
-              </>
+            {/* Dashed Arrow: 4. Evaluation → 2. Requirements */}
+            {evaluation && requirements && (
+              <path
+                d={`M ${evaluation.x + 100} ${evaluation.y} L ${requirements.x - 100} ${requirements.y}`}
+                stroke="#1f2937"
+                strokeWidth="2"
+                fill="none"
+                strokeDasharray="8,5"
+                markerEnd="url(#arrowhead)"
+              />
             )}
 
+            {/* Dashed Arrow: 4. Evaluation → 3. Solutions */}
             {evaluation && solutions && (
-              /* Evaluation to Solutions (feedback loop) */
               <path
                 d={`M ${evaluation.x + 30} ${evaluation.y + 60} Q ${evaluation.x + 80} ${solutions.y}, ${solutions.x - 100} ${solutions.y + 20}`}
                 stroke="#1f2937"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 fill="none"
+                strokeDasharray="8,5"
                 markerEnd="url(#arrowhead)"
               />
             )}
           </svg>
 
           <div className="relative w-full h-full">
-            {/* Plan HCD Box - Top Left */}
-            <div ref={planRef} className="absolute top-0 left-[10%]" style={{ zIndex: 10 }}>
+            {/* Plan HCD Box */}
+            <div
+              ref={planRef}
+              className="absolute top-0 left-[10%]"
+              style={{
+                transform: `translate(${fixedOffsets.plan.x}px, ${fixedOffsets.plan.y}px)`,
+                zIndex: 10
+              }}
+            >
               <div className="w-48 p-4 rounded-lg border-2 border-gray-800 bg-white text-center shadow-sm">
                 <div className="text-base font-semibold text-gray-900">Plan HCD</div>
               </div>
             </div>
 
-            {/* Phase 1: Analysis - Top Center */}
-            <div ref={analysisRef} className="absolute top-8 left-1/2 -translate-x-1/2" style={{ zIndex: 10 }}>
+            {/* Phase 1: Analysis */}
+            <div
+              ref={analysisRef}
+              className="absolute top-8 left-1/2 -translate-x-1/2"
+              style={{
+                transform: `translate(calc(-50% + ${fixedOffsets.analysis.x}px), ${fixedOffsets.analysis.y}px)`,
+                zIndex: 10
+              }}
+            >
               <PhaseCard
                 phase={phases[0]}
                 onClick={() => handlePhaseClick(phases[0])}
               />
             </div>
 
-            {/* Phase 2: User Requirements - Right Side */}
-            <div ref={requirementsRef} className="absolute top-[45%] right-[5%] -translate-y-1/2" style={{ zIndex: 10 }}>
+            {/* Phase 2: User Requirements */}
+            <div
+              ref={requirementsRef}
+              className="absolute top-[45%] right-[5%] -translate-y-1/2"
+              style={{
+                transform: `translate(${fixedOffsets.requirements.x}px, calc(-50% + ${fixedOffsets.requirements.y}px))`,
+                zIndex: 10
+              }}
+            >
               <PhaseCard
                 phase={phases[1]}
                 onClick={() => handlePhaseClick(phases[1])}
               />
             </div>
 
-            {/* Phase 3: Solutions - Bottom Center */}
-            <div ref={solutionsRef} className="absolute bottom-12 left-1/2 -translate-x-1/2" style={{ zIndex: 10 }}>
+            {/* Phase 3: Solutions */}
+            <div
+              ref={solutionsRef}
+              className="absolute bottom-12 left-1/2 -translate-x-1/2"
+              style={{
+                transform: `translate(calc(-50% + ${fixedOffsets.solutions.x}px), ${fixedOffsets.solutions.y}px)`,
+                zIndex: 10
+              }}
+            >
               <PhaseCard
                 phase={phases[2]}
                 onClick={() => handlePhaseClick(phases[2])}
               />
             </div>
 
-            {/* Phase 4: Evaluation - Left Side */}
-            <div ref={evaluationRef} className="absolute top-[45%] left-[5%] -translate-y-1/2" style={{ zIndex: 10 }}>
+            {/* Phase 4: Evaluation */}
+            <div
+              ref={evaluationRef}
+              className="absolute top-[45%] left-[5%] -translate-y-1/2"
+              style={{
+                transform: `translate(${fixedOffsets.evaluation.x}px, calc(-50% + ${fixedOffsets.evaluation.y}px))`,
+                zIndex: 10
+              }}
+            >
               <PhaseCard
                 phase={phases[3]}
                 onClick={() => handlePhaseClick(phases[3])}
               />
             </div>
 
-            {/* Product Meets Requirements - Bottom Left */}
-            <div ref={productRef} className="absolute bottom-0 left-[8%]" style={{ zIndex: 10 }}>
+            {/* Product Meets Requirements */}
+            <div
+              ref={productRef}
+              className="absolute bottom-0 left-[8%]"
+              style={{
+                transform: `translate(${fixedOffsets.product.x}px, ${fixedOffsets.product.y}px)`,
+                zIndex: 10
+              }}
+            >
               <div className="w-60 px-6 py-3 rounded-full border-2 border-gray-800 bg-white text-center shadow-sm">
                 <div className="text-sm font-medium text-gray-900">Product meets requirements</div>
               </div>
