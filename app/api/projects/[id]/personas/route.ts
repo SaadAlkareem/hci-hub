@@ -9,9 +9,6 @@ type RouteContext = {
 }
 
 const createPersonaSchema = z.object({
-  id: z.string().uuid(),
-  project_id: z.string().uuid(),
-
   photo_url: z.string().url('Invalid photo URL').optional().nullable(),
 
   name: z.string().min(1, 'Name is required'),
@@ -40,10 +37,6 @@ const createPersonaSchema = z.object({
   skill_03: z.number().int(),
 
   // metadata: z.record(z.any()).optional().nullable(),
-
-  created_at: z.string(), // could be refined with z.coerce.date() if you want Date objects
-  updated_at: z.string(),
-  created_by: z.string().uuid(),
 })
 
 

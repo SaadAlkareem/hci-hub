@@ -51,3 +51,42 @@ export async function GET(
     return errorResponse('Internal server error', 500)
   }
 }
+
+
+export async function DELETE(
+  request: NextRequest,
+  context: RouteContext
+) {
+  try {
+    const { id: projectId, personaId } = await context.params
+    const supabase = await createClient()
+
+    // Verify authentication
+    const {
+      data: { user },
+      error: authError
+    } = await supabase.auth.getUser()
+
+    if (authError || !user) {
+      return errorResponse('Unauthorized', 401)
+    }
+
+    // Delete the specific persona
+    const { error } = await supabase
+      .from('personas')
+      .delete()
+      .eq('id', personaId)
+      .eq('project_id', projectId)
+      .eq('created_by', user.id)
+
+    if (error) {
+      console.error('Error deleting persona:', error)
+      return errorResponse('Failed to delete persona '+error.cause+" "+error.code+" "+error.details+" "+error.hint+" "+error.message+" "+error.name+" "+error.stack, 500)
+    }
+
+    return successResponse({ message: 'Persona deleted successfully' })
+  } catch (error) {
+    console.error('Unexpected error in DELETE /api/personas/[personaId]:', error)
+    return errorResponse('Internal server error', 500)
+  }
+}
