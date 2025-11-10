@@ -10,6 +10,7 @@ import { Briefcase, Cake, GraduationCap, Heart, MapPin, RotateCcw, User } from "
 import DottedRating from "@/components/ui/dotted-rating";
 import BulletText from "@/components/ui/bullet-text";
 import EditableField from "@/components/personas/editable_field";
+import SaveToast from "@/components/ui/save-toast";
 
 export default function PersonaDetailPage() {
   const [persona, setPersona] = useState<Persona>();
@@ -21,12 +22,25 @@ export default function PersonaDetailPage() {
 
   const [editablePersona, setEditablePersona] = useState({ ...persona });
 
+  const [showToast, setShowToast] = useState(false);
+
   const handleChange = (key: string, value: any) => {
     setEditablePersona((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleCopyToOriginal = () => {
-    setPersona({ ...(editablePersona as Persona) });
+  const isUnchanged = JSON.stringify(persona) === JSON.stringify(editablePersona);
+
+  const handleCopyToOriginal = async () => {
+    
+    try{
+      /* SAVE */
+      await updatePersona(params.projectId, params.personaId, editablePersona);
+      /* UPDATE */
+      setPersona({ ...(editablePersona as Persona) });
+      setShowToast(true);
+    }catch{
+      console.log("Error saving Persona")
+    }
   };
 
   useEffect(() => {
@@ -360,11 +374,24 @@ export default function PersonaDetailPage() {
       </div>
 
       <Button
-        onClick={handleCopyToOriginal}
-        className="my-4 bg-blue-500 text-white"
-      >
-        Copy Editable to Original
-      </Button>
+      onClick={handleCopyToOriginal}
+      disabled={isUnchanged}
+      className={`my-4 ${
+        isUnchanged
+          ? "bg-gray-400 text-white cursor-not-allowed"
+          : "bg-blue-500 text-white hover:bg-blue-600"
+      }`}
+    >
+      Save Changes
+    </Button>
+
+
+      <SaveToast
+        open={showToast}
+        message="Persona saved"
+        duration={3000}
+        onClose={() => setShowToast(false)}
+      />
 
     </div>
 
@@ -536,5 +563,23 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
         </div>
       </div>
     );
+  }
+  
+
+  async function updatePersona(projectId: string, personaId: string, updatedData: any) {
+    const response = await fetch(`/api/projects/${projectId}/personas/${personaId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(updatedData),
+    });
+  
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to update persona: ${errorText}`);
+    }
+  
+    return response.json();
   }
   
