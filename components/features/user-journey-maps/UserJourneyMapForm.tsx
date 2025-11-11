@@ -31,11 +31,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useCreateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
+import { useCreateUserJourneyMapLocal } from '@/lib/hooks/use-user-journey-maps-local'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
-import { getStagesByNames, type StageName } from '@/lib/utils/journey-map-templates'
+import { type StageName, getStagesByNames } from '@/lib/utils/journey-map-templates'
 import { generateJourneyMapPrompt } from '@/lib/utils/ai-prompt-generator'
-import { isMockMode } from '@/lib/config/environment'
+import {isMockMode, USE_AI_API, USE_LOCAL_STORAGE} from '@/lib/config/environment'
 import { useToast } from '@/hooks/use-toast'
 import { useState } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
@@ -50,9 +51,15 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const { toast } = useToast()
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
   const [aiPrompt, setAiPrompt] = useState<string>('')
+  const [aiResponse, setAiResponse] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
+  const [showResponseDialog, setShowResponseDialog] = useState(false)
   const [aiOptimizeTimeline, setAiOptimizeTimeline] = useState(false)
-  const createMutation = useCreateUserJourneyMap(projectId)
+
+  // Use LocalStorage or Supabase based on config
+  const createMutationSupabase = useCreateUserJourneyMap(projectId)
+  const createMutationLocal = useCreateUserJourneyMapLocal(projectId)
+  const createMutation = USE_LOCAL_STORAGE ? createMutationLocal : createMutationSupabase
 
   // Fetch personas and user stories (environment-aware)
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
@@ -97,22 +104,75 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       console.log('✅ Prompt generated, length:', prompt.length)
 
-      // Mock mode: Show prompt in dialog
-      if (isMockMode()) {
-        console.log('📋 Opening prompt dialog...')
-        setAiPrompt(prompt)
-        setShowPromptDialog(true)
-        console.log('Dialog state set to true')
-        return
+      let stages
+
+      // Conditional AI API call based on config
+      if (USE_AI_API) {
+        console.log('🤖 Calling AI API (USE_AI_API = true)...')
+
+        try {
+          const aiResponse = await fetch('/api/ai/generate-journey-map', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              prompt: prompt,
+              model: 'gpt-4o',
+            }),
+          })
+
+          if (!aiResponse.ok) {
+            const errorData = await aiResponse.json()
+            console.warn('⚠️ AI API failed, falling back to templates:', errorData.error)
+
+            // Fallback to templates
+            stages = getStagesByNames(selectedStages)
+
+            toast({
+              title: 'AI Unavailable',
+              description: 'Using template stages instead. AI credits may be exhausted.',
+              variant: 'default',
+            })
+          } else {
+            const aiData = await aiResponse.json()
+            console.log('✅ AI response received:', aiData)
+
+            // Store raw response for preview
+            setAiResponse(JSON.stringify(aiData, null, 2))
+
+            stages = aiData.stages
+
+            if (!stages || stages.length === 0) {
+              console.warn('⚠️ AI returned empty stages, falling back to templates')
+              stages = getStagesByNames(selectedStages)
+            } else {
+              console.log(`✅ Generated ${stages.length} stages from AI`)
+
+              // Show AI response preview dialog
+              setShowResponseDialog(true)
+            }
+          }
+        } catch (error) {
+          console.error('❌ AI API error, falling back to templates:', error)
+          stages = getStagesByNames(selectedStages)
+
+          toast({
+            title: 'AI Error',
+            description: 'Using template stages instead.',
+            variant: 'default',
+          })
+        }
+      } else {
+        // Use template stages (no AI)
+        console.log('📋 Using template stages (USE_AI_API = false)')
+        stages = getStagesByNames(selectedStages)
+
+        toast({
+          title: 'Templates Mode',
+          description: 'Using predefined stage templates.',
+        })
       }
-
-      // Production mode: Send to AI API (to be implemented)
-      // TODO: Send prompt to AI API and get generated journey stages
-      // const aiResponse = await fetch('/api/ai/generate-journey', { ... })
-      // const generatedStages = parseAIResponse(aiResponse)
-
-      // For now, use template stages
-      const stages = getStagesByNames(selectedStages)
 
       await createMutation.mutateAsync({
         title: values.title,
@@ -272,7 +332,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             <Button
               type="submit"
               disabled={!canSubmit}
-              onClick={(e) => {
+              onClick={() => {
                 console.log('🔘 Button clicked!')
                 console.log('📋 canSubmit:', canSubmit)
                 console.log('📝 Form values:', form.getValues())
@@ -320,6 +380,44 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     title: 'Preview Complete',
                     description: 'You can now integrate this with your AI API',
                   })
+                }}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI Response Preview Dialog */}
+      <Dialog open={showResponseDialog} onOpenChange={setShowResponseDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>AI Response Preview</DialogTitle>
+            <DialogDescription>
+              This is the raw response from the AI API, showing generated stages with all details.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-4 bg-muted rounded-md max-h-[60vh] overflow-y-auto">
+              <pre className="text-xs whitespace-pre-wrap font-mono">{aiResponse}</pre>
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(aiResponse)
+                  toast({
+                    title: 'Copied!',
+                    description: 'AI response copied to clipboard',
+                  })
+                }}
+              >
+                Copy to Clipboard
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowResponseDialog(false)
                 }}
               >
                 Close

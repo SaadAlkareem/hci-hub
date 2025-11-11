@@ -1,11 +1,13 @@
 'use client'
 
 import { useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
+import { useUserJourneyMapsLocal } from '@/lib/hooks/use-user-journey-maps-local'
 import { UserJourneyMapCard } from './UserJourneyMapCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserJourneyMap } from '@/lib/types/database'
 import { AlertCircle, Map } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { USE_LOCAL_STORAGE } from '@/lib/config/environment'
 
 interface UserJourneyMapListProps {
   projectId: string
@@ -13,7 +15,10 @@ interface UserJourneyMapListProps {
 }
 
 export function UserJourneyMapList({ projectId, onViewMap }: UserJourneyMapListProps) {
-  const { data: journeyMaps, isLoading, error } = useUserJourneyMaps(projectId)
+  // Use LocalStorage or Supabase based on config
+  const supabaseQuery = useUserJourneyMaps(projectId)
+  const localQuery = useUserJourneyMapsLocal(projectId)
+  const { data: journeyMaps, isLoading, error } = USE_LOCAL_STORAGE ? localQuery : supabaseQuery
 
   if (isLoading) {
     return (
