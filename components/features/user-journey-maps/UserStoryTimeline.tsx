@@ -24,7 +24,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@/components/ui/select'
 import { Plus, X, Maximize2, GripVertical, Sparkles } from 'lucide-react'
 import type { UserStory } from '@/lib/types/database'
@@ -166,7 +165,7 @@ export function UserStoryTimeline({
       if (scrollContainerRef.current) {
         scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth
       }
-    }, [timelineItems.length])
+    }, [timelineItems])
 
     return (
       <div className="space-y-2 w-full max-w-full">

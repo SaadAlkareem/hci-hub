@@ -2,26 +2,29 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Plus, LayoutGrid, List } from 'lucide-react'
 import {
   UserJourneyMapList,
   UserJourneyMapFormDialog,
   UserJourneyMapDetail,
+  UserJourneyMapVisual,
 } from '@/components/features/user-journey-maps'
 import { UserJourneyMap } from '@/lib/types/database'
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useParams } from 'next/navigation'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
   const projectId = params.projectId as string
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
+  const [viewMode, setViewMode] = useState<'visual' | 'detailed'>('visual')
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -52,19 +55,35 @@ export default function UserJourneyMapsPage() {
         projectId={projectId}
       />
 
-      {/* Detail Sheet */}
-      <Sheet open={!!selectedMap} onOpenChange={(open) => !open && setSelectedMap(null)}>
-        <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>Journey Map Details</SheetTitle>
-          </SheetHeader>
+      {/* Detail Dialog - Centered Modal */}
+      <Dialog open={!!selectedMap} onOpenChange={(open) => !open && setSelectedMap(null)}>
+        <DialogContent className="max-w-[90vw] max-h-[85vh] p-0 flex flex-col gap-0">
+          <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0">
+            <div className="flex items-center justify-between">
+              <DialogTitle className="text-lg">Journey Map</DialogTitle>
+              <ToggleGroup type="single" value={viewMode} onValueChange={(value) => value && setViewMode(value as 'visual' | 'detailed')}>
+                <ToggleGroupItem value="visual" aria-label="Visual view" size="sm">
+                  <LayoutGrid className="h-4 w-4 mr-1" />
+                  Visual
+                </ToggleGroupItem>
+                <ToggleGroupItem value="detailed" aria-label="Detailed view" size="sm">
+                  <List className="h-4 w-4 mr-1" />
+                  Detailed
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </DialogHeader>
           {selectedMap && (
-            <div className="mt-6">
-              <UserJourneyMapDetail journeyMap={selectedMap} />
+            <div className="flex-1 overflow-y-auto px-4 py-4">
+              {viewMode === 'visual' ? (
+                <UserJourneyMapVisual journeyMap={selectedMap} />
+              ) : (
+                <UserJourneyMapDetail journeyMap={selectedMap} />
+              )}
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

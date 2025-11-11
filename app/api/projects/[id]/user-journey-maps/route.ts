@@ -10,8 +10,11 @@ import { NextResponse } from 'next/server'
  */
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  // Await params (Next.js 15 requirement)
+  const { id: projectId } = await params
+
   // 1. Authenticate user
   const supabase = await createClient()
   const {
@@ -37,7 +40,7 @@ export async function POST(
 
   // 3. Prepare data for Supabase
   const journeyMapData = {
-    project_id: params.id,
+    project_id: projectId,
     created_by: user.id,
     title,
     description: description ?? null,
@@ -68,8 +71,11 @@ export async function POST(
  */
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  // Await params (Next.js 15 requirement)
+  const { id: projectId } = await params
+
   // 1. Authenticate user
   const supabase = await createClient()
   const {
@@ -79,8 +85,6 @@ export async function GET(
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-
-  const projectId = params.id
 
   if (!projectId) {
     return NextResponse.json({ error: 'Project ID is missing' }, { status: 400 })
