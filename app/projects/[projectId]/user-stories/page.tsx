@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
-import { useUserStories, useCreateUserStory } from '@/lib/hooks/use-user-stories'
-import { UserStoriesList } from '@/components/features/user-stories'
-import { UserStoryForm } from '@/components/features/user-stories'
+import { useUserStories, useCreateUserStory, useUpdateUserStory, useDeleteUserStory } from '@/lib/hooks/use-user-stories'
+import { UserStoriesTable } from '@/components/features/user-stories'
+import { UserStoryFormEnhanced } from '@/components/features/user-stories'
 import {
   Dialog,
   DialogContent,
@@ -13,23 +13,33 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
 import type { UserStory } from '@/lib/types/database'
 
 export default function UserStoriesPage() {
   const router = useRouter()
   const { project, isLoading: projectLoading } = useCurrentProject()
   const [showCreateDialog, setShowCreateDialog] = useState(false)
-  const [sortBy, setSortBy] = useState<'created_at' | 'updated_at' | 'priority' | 'status' | 'title'>('created_at')
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
+  const [showEditDialog, setShowEditDialog] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [selectedStory, setSelectedStory] = useState<UserStory | null>(null)
 
   const {
     data: paginatedData,
     isLoading: storiesLoading,
-    isError,
-    refetch,
   } = useUserStories(project?.id || '', {
-    sort: sortBy,
-    order: sortOrder,
+    sort: 'priority_order',
+    order: 'asc',
   }, {
     enabled: !!project?.id,
   })
@@ -37,6 +47,8 @@ export default function UserStoriesPage() {
   const userStories = paginatedData?.items || []
 
   const createMutation = useCreateUserStory(project?.id || '')
+  const updateMutation = useUpdateUserStory(project?.id || '')
+  const deleteMutation = useDeleteUserStory(project?.id || '')
 
   if (projectLoading) {
     return (
@@ -58,42 +70,90 @@ export default function UserStoriesPage() {
     setShowCreateDialog(true)
   }
 
-  const handleStoryClick = (story: UserStory) => {
+  const handleEditStory = (story: UserStory) => {
+    setSelectedStory(story)
+    setShowEditDialog(true)
+  }
+
+  const handleDeleteStory = (story: UserStory) => {
+    setSelectedStory(story)
+    setShowDeleteDialog(true)
+  }
+
+  const handleViewStory = (story: UserStory) => {
     router.push(`/projects/${project.id}/user-stories/${story.id}`)
   }
 
-  const handleSortChange = (sort: string, order: string) => {
-    setSortBy(sort as typeof sortBy)
-    setSortOrder(order as 'asc' | 'desc')
-  }
-
-  const handleCreateSubmit = async (values: Partial<UserStory>) => {
-    // Transform the values to match CreateUserStoryInput
+  const handleCreateSubmit = async (values: Partial<UserStory> & { generation_method: 'manual' | 'ai_generated' }) => {
     const createInput = {
       title: values.title!,
       user_role: values.user_role!,
       action: values.action!,
       benefit: values.benefit!,
+      description: values.description || null,
       acceptance_criteria: values.acceptance_criteria || [],
       priority: values.priority || 'medium',
       status: values.status || 'backlog',
       story_points: values.story_points || null,
+      dependencies: values.dependencies || [],
+      generation_method: values.generation_method,
     }
     await createMutation.mutateAsync(createInput)
     setShowCreateDialog(false)
   }
 
+  const handleEditSubmit = async (values: Partial<UserStory> & { generation_method: 'manual' | 'ai_generated' }) => {
+    if (!selectedStory) return
+
+    const updateInput = {
+      title: values.title,
+      user_role: values.user_role,
+      action: values.action,
+      benefit: values.benefit,
+      description: values.description,
+      acceptance_criteria: values.acceptance_criteria,
+      priority: values.priority,
+      status: values.status,
+      story_points: values.story_points,
+      dependencies: values.dependencies,
+      generation_method: values.generation_method,
+    }
+    await updateMutation.mutateAsync({ storyId: selectedStory.id, data: updateInput })
+    setShowEditDialog(false)
+    setSelectedStory(null)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!selectedStory) return
+    await deleteMutation.mutateAsync(selectedStory.id)
+    setShowDeleteDialog(false)
+    setSelectedStory(null)
+  }
+
   return (
     <div className="container mx-auto py-8 px-4">
-      <UserStoriesList
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">User Stories</h1>
+          <p className="text-muted-foreground mt-1">
+            Manage and organize your project requirements
+          </p>
+        </div>
+        <Button onClick={handleCreateStory}>
+          Create User Story
+        </Button>
+      </div>
+
+      {/* User Stories Table */}
+      <UserStoriesTable
         projectId={project.id}
         stories={userStories}
         isLoading={storiesLoading}
-        isError={isError}
-        onRetry={refetch}
-        onCreateStory={handleCreateStory}
-        onStoryClick={handleStoryClick}
-        onSortChange={handleSortChange}
+        onEdit={handleEditStory}
+        onDelete={handleDeleteStory}
+        onView={handleViewStory}
+        enableDragDrop={true}
       />
 
       {/* Create User Story Dialog */}
@@ -102,16 +162,61 @@ export default function UserStoriesPage() {
           <DialogHeader>
             <DialogTitle>Create New User Story</DialogTitle>
             <DialogDescription>
-              Add a new user story to your project following the standard format.
+              Add a new user story to your project. Toggle between manual entry and AI generation.
             </DialogDescription>
           </DialogHeader>
-          <UserStoryForm
+          <UserStoryFormEnhanced
+            projectId={project.id}
+            availableStories={userStories}
             onSubmit={handleCreateSubmit}
             isSubmitting={createMutation.isPending}
             submitLabel="Create User Story"
           />
         </DialogContent>
       </Dialog>
+
+      {/* Edit User Story Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit User Story</DialogTitle>
+            <DialogDescription>
+              Update the user story details.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedStory && (
+            <UserStoryFormEnhanced
+              projectId={project.id}
+              defaultValues={selectedStory}
+              availableStories={userStories.filter(s => s.id !== selectedStory.id)}
+              onSubmit={handleEditSubmit}
+              isSubmitting={updateMutation.isPending}
+              submitLabel="Update User Story"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete User Story</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete &quot;{selectedStory?.title}&quot;? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

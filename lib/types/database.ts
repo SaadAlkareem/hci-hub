@@ -77,6 +77,13 @@ export interface Persona {
 // User Story type
 export type UserStoryPriority = 'low' | 'medium' | 'high' | 'critical'
 export type UserStoryStatus = 'backlog' | 'in_progress' | 'done'
+export type GenerationMethod = 'manual' | 'ai_generated'
+export type DependencyType = 'blocks' | 'requires' | 'relates_to'
+
+export interface Dependency {
+  story_id: string
+  type: DependencyType
+}
 
 export interface UserStory {
   id: string
@@ -85,10 +92,14 @@ export interface UserStory {
   user_role: string
   action: string
   benefit: string
+  description?: string | null
   acceptance_criteria?: string[] | null
   priority?: UserStoryPriority | null
+  priority_order: number
   status?: UserStoryStatus | null
   story_points?: number | null
+  generation_method: GenerationMethod
+  dependencies: Dependency[]
   created_at: string
   updated_at: string
   created_by: string
@@ -176,7 +187,12 @@ export type Database = {
       }
       user_stories: {
         Row: UserStory
-        Insert: Omit<UserStory, 'id' | 'created_at' | 'updated_at'>
+        Insert: Omit<UserStory, 'id' | 'created_at' | 'updated_at'> & {
+          description?: string | null
+          priority_order?: number
+          generation_method?: GenerationMethod
+          dependencies?: Dependency[]
+        }
         Update: Partial<Omit<UserStory, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>
       }
 

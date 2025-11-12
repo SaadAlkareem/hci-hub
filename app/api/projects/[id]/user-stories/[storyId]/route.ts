@@ -82,6 +82,36 @@ export async function PATCH(
 
     const updates = parseResult.data as UpdateUserStoryInput
 
+    // Validate dependencies if being updated
+    if (updates.dependencies && updates.dependencies.length > 0) {
+      const dependencyIds = updates.dependencies.map(dep => dep.story_id)
+
+      // Prevent self-references
+      if (dependencyIds.includes(storyId)) {
+        return errorResponse('A user story cannot depend on itself', 400)
+      }
+
+      // Check that all dependency stories exist and belong to the same project
+      const { data: dependentStories, error: depError } = await supabase
+        .from('user_stories')
+        .select('id, project_id')
+        .in('id', dependencyIds)
+
+      if (depError) {
+        console.error('Error validating dependencies:', depError)
+        return errorResponse('Failed to validate dependencies', 500)
+      }
+
+      if (!dependentStories || dependentStories.length !== dependencyIds.length) {
+        return errorResponse('One or more dependency stories not found', 400)
+      }
+
+      const invalidDeps = dependentStories.filter(story => story.project_id !== projectId)
+      if (invalidDeps.length > 0) {
+        return errorResponse('Dependencies must be from the same project', 400)
+      }
+    }
+
     // Update user story (RLS policies will ensure user has access)
     const { data: userStory, error } = await supabase
       .from('user_stories')

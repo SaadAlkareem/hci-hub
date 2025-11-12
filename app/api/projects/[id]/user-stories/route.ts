@@ -137,6 +137,46 @@ export async function POST(
       return errorResponse('Project not found or access denied', 404)
     }
 
+    // Validate dependencies if provided
+    if (userStoryData.dependencies && userStoryData.dependencies.length > 0) {
+      const dependencyIds = userStoryData.dependencies.map(dep => dep.story_id)
+
+      // Check that all dependency stories exist and belong to the same project
+      const { data: dependentStories, error: depError } = await supabase
+        .from('user_stories')
+        .select('id, project_id')
+        .in('id', dependencyIds)
+
+      if (depError) {
+        console.error('Error validating dependencies:', depError)
+        return errorResponse('Failed to validate dependencies', 500)
+      }
+
+      if (!dependentStories || dependentStories.length !== dependencyIds.length) {
+        return errorResponse('One or more dependency stories not found', 400)
+      }
+
+      const invalidDeps = dependentStories.filter(story => story.project_id !== projectId)
+      if (invalidDeps.length > 0) {
+        return errorResponse('Dependencies must be from the same project', 400)
+      }
+    }
+
+    // Auto-calculate priority_order if not provided
+    let priorityOrder = userStoryData.priority_order
+    if (priorityOrder === undefined || priorityOrder === null) {
+      // Get the max priority_order for this project
+      const { data: maxStory } = await supabase
+        .from('user_stories')
+        .select('priority_order')
+        .eq('project_id', projectId)
+        .order('priority_order', { ascending: false })
+        .limit(1)
+        .single()
+
+      priorityOrder = maxStory ? maxStory.priority_order + 1000 : 1000
+    }
+
     // Create user story
     const { data: userStory, error } = await supabase
       .from('user_stories')
@@ -144,6 +184,7 @@ export async function POST(
         project_id: projectId,
         created_by: user.id,
         ...userStoryData,
+        priority_order: priorityOrder,
       })
       .select()
       .single()

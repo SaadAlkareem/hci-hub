@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Target } from 'lucide-react'
+import { Target, FileText, Sparkles } from 'lucide-react'
 import type { UserStory } from '@/lib/types/database'
 import { cn } from '@/lib/utils'
 
@@ -42,6 +42,16 @@ export function UserStoryCard({ story, onClick }: UserStoryCardProps) {
             <span className="font-medium text-foreground">{story.action}</span>
           </p>
 
+          {/* Description Preview */}
+          {story.description && (
+            <div className="flex items-start gap-2 p-2 bg-muted/50 rounded-md">
+              <FileText className="h-3 w-3 mt-0.5 text-muted-foreground shrink-0" />
+              <p className="text-xs text-muted-foreground line-clamp-2">
+                {story.description}
+              </p>
+            </div>
+          )}
+
           {/* Acceptance Criteria Count */}
           {story.acceptance_criteria && story.acceptance_criteria.length > 0 && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -51,7 +61,7 @@ export function UserStoryCard({ story, onClick }: UserStoryCardProps) {
           )}
 
           {/* Badges */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Badge
               variant="outline"
               className={cn(
@@ -70,6 +80,12 @@ export function UserStoryCard({ story, onClick }: UserStoryCardProps) {
             >
               {formatStatus(story.status || 'backlog')}
             </Badge>
+            {story.generation_method === 'ai_generated' && (
+              <Badge variant="secondary" className="text-xs">
+                <Sparkles className="h-3 w-3 mr-1" />
+                AI
+              </Badge>
+            )}
           </div>
         </div>
       </CardContent>

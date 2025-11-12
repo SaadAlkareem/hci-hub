@@ -6,6 +6,18 @@ const userStoryPrioritySchema = z.enum(['low', 'medium', 'high', 'critical'])
 // User story status values
 const userStoryStatusSchema = z.enum(['backlog', 'in_progress', 'done'])
 
+// Generation method (manual vs AI-generated)
+const generationMethodSchema = z.enum(['manual', 'ai_generated'])
+
+// Dependency type enum
+const dependencyTypeSchema = z.enum(['blocks', 'requires', 'relates_to'])
+
+// Single dependency object
+const dependencySchema = z.object({
+  story_id: z.string().uuid('Invalid story ID format'),
+  type: dependencyTypeSchema
+})
+
 // User story creation schema
 export const createUserStorySchema = z.object({
   title: z.string()
@@ -28,6 +40,12 @@ export const createUserStorySchema = z.object({
     .max(500, 'Benefit must be 500 characters or less')
     .trim(),
 
+  description: z.string()
+    .max(2000, 'Description must be 2000 characters or less')
+    .trim()
+    .optional()
+    .nullable(),
+
   acceptance_criteria: z.array(
     z.string()
       .max(500, 'Each acceptance criterion must be 500 characters or less')
@@ -39,6 +57,10 @@ export const createUserStorySchema = z.object({
 
   priority: userStoryPrioritySchema.optional().default('medium'),
 
+  priority_order: z.number()
+    .int('Priority order must be an integer')
+    .optional(),
+
   status: userStoryStatusSchema.optional().default('backlog'),
 
   story_points: z.number()
@@ -47,6 +69,12 @@ export const createUserStorySchema = z.object({
     .max(100, 'Story points must be 100 or less')
     .optional()
     .nullable(),
+
+  generation_method: generationMethodSchema.optional().default('manual'),
+
+  dependencies: z.array(dependencySchema)
+    .optional()
+    .default([]),
 })
 
 // User story update schema (all fields optional)
@@ -75,6 +103,12 @@ export const updateUserStorySchema = z.object({
     .trim()
     .optional(),
 
+  description: z.string()
+    .max(2000, 'Description must be 2000 characters or less')
+    .trim()
+    .optional()
+    .nullable(),
+
   acceptance_criteria: z.array(
     z.string()
       .max(500, 'Each acceptance criterion must be 500 characters or less')
@@ -85,6 +119,10 @@ export const updateUserStorySchema = z.object({
 
   priority: userStoryPrioritySchema.optional(),
 
+  priority_order: z.number()
+    .int('Priority order must be an integer')
+    .optional(),
+
   status: userStoryStatusSchema.optional(),
 
   story_points: z.number()
@@ -93,17 +131,43 @@ export const updateUserStorySchema = z.object({
     .max(100, 'Story points must be 100 or less')
     .optional()
     .nullable(),
+
+  generation_method: generationMethodSchema.optional(),
+
+  dependencies: z.array(dependencySchema).optional(),
 })
 
 // Query parameters for GET /api/projects/[projectId]/user-stories
 export const getUserStoriesQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(100).optional().default(50),
-  sort: z.enum(['priority', 'status', 'created_at', 'updated_at', 'title']).optional().default('created_at'),
+  sort: z.enum(['priority', 'priority_order', 'status', 'created_at', 'updated_at', 'title']).optional().default('created_at'),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
+})
+
+// AI generation request schema
+export const generateUserStorySchema = z.object({
+  description: z.string()
+    .min(10, 'Description must be at least 10 characters')
+    .max(2000, 'Description must be 2000 characters or less')
+    .trim()
+})
+
+// Bulk reorder schema
+export const reorderUserStoriesSchema = z.object({
+  stories: z.array(
+    z.object({
+      id: z.string().uuid('Invalid story ID format'),
+      priority_order: z.number().int('Priority order must be an integer')
+    })
+  )
+    .min(1, 'At least one story is required')
+    .max(100, 'Cannot reorder more than 100 stories at once')
 })
 
 // Type exports
 export type CreateUserStoryInput = z.infer<typeof createUserStorySchema>
 export type UpdateUserStoryInput = z.infer<typeof updateUserStorySchema>
 export type GetUserStoriesQuery = z.infer<typeof getUserStoriesQuerySchema>
+export type GenerateUserStoryInput = z.infer<typeof generateUserStorySchema>
+export type ReorderUserStoriesInput = z.infer<typeof reorderUserStoriesSchema>

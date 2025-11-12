@@ -9,6 +9,8 @@ import type {
   GetUserStoriesQuery,
   CreateUserStoryInput,
   UpdateUserStoryInput,
+  GenerateUserStoryInput,
+  ReorderUserStoriesInput,
 } from '@/lib/validations/user-story'
 
 // Query Keys
@@ -20,6 +22,8 @@ export const userStoryKeys = {
   details: () => [...userStoryKeys.all, 'detail'] as const,
   detail: (projectId: string, storyId: string) =>
     [...userStoryKeys.details(), projectId, storyId] as const,
+  dependencies: (projectId: string, storyId: string) =>
+    [...userStoryKeys.all, 'dependencies', projectId, storyId] as const,
 }
 
 // API Functions
@@ -120,6 +124,88 @@ async function deleteUserStory(projectId: string, storyId: string) {
   }
 
   const data: ApiResponse<{ message: string }> = await res.json()
+
+  if (data.error) {
+    throw new Error(data.error.message)
+  }
+
+  return data.data!
+}
+
+async function generateUserStory(
+  projectId: string,
+  input: GenerateUserStoryInput
+) {
+  const res = await fetch(`/api/projects/${projectId}/user-stories/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+
+  if (!res.ok) {
+    const errorData: ApiResponse<null> = await res.json()
+    throw new Error(errorData.error?.message || 'Failed to generate user story')
+  }
+
+  const data: ApiResponse<UserStory> = await res.json()
+
+  if (data.error) {
+    throw new Error(data.error.message)
+  }
+
+  return data.data!
+}
+
+async function reorderUserStories(
+  projectId: string,
+  input: ReorderUserStoriesInput
+) {
+  const res = await fetch(`/api/projects/${projectId}/user-stories/reorder`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+
+  if (!res.ok) {
+    const errorData: ApiResponse<null> = await res.json()
+    throw new Error(errorData.error?.message || 'Failed to reorder user stories')
+  }
+
+  const data: ApiResponse<{ updated: number; stories: UserStory[] }> =
+    await res.json()
+
+  if (data.error) {
+    throw new Error(data.error.message)
+  }
+
+  return data.data!
+}
+
+interface DependencyResponse {
+  story: UserStory
+  outgoing: Array<{
+    story: UserStory
+    type: 'blocks' | 'requires' | 'relates_to'
+  }>
+  incoming: Array<{
+    story: UserStory
+    type: 'blocks' | 'requires' | 'relates_to'
+  }>
+}
+
+async function fetchStoryDependencies(
+  projectId: string,
+  storyId: string
+): Promise<DependencyResponse> {
+  const res = await fetch(
+    `/api/projects/${projectId}/user-stories/${storyId}/dependencies`
+  )
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch story dependencies')
+  }
+
+  const data: ApiResponse<DependencyResponse> = await res.json()
 
   if (data.error) {
     throw new Error(data.error.message)
@@ -267,5 +353,93 @@ export function useDeleteUserStory(projectId: string) {
       }
       toast.error(error.message || 'Failed to delete user story')
     },
+  })
+}
+
+export function useGenerateAIStory(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: GenerateUserStoryInput) =>
+      generateUserStory(projectId, input),
+    onSuccess: () => {
+      // Invalidate and refetch user story lists
+      queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() })
+      toast.success('User story generated successfully')
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to generate user story')
+    },
+  })
+}
+
+export function useUpdateStoryOrder(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: ReorderUserStoriesInput) =>
+      reorderUserStories(projectId, input),
+    onMutate: async (input) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: userStoryKeys.lists() })
+
+      // Snapshot the previous value
+      const previousLists = queryClient.getQueriesData({
+        queryKey: userStoryKeys.lists(),
+      })
+
+      // Optimistically update priority_order in all list queries
+      queryClient.setQueriesData<PaginatedResponse<UserStory>>(
+        { queryKey: userStoryKeys.lists() },
+        (old) => {
+          if (!old) return old
+
+          // Create a map of story ID to new priority_order
+          const orderMap = new Map(
+            input.stories.map((s) => [s.id, s.priority_order])
+          )
+
+          // Update and sort items
+          const updatedItems = old.items
+            .map((story) => {
+              const newOrder = orderMap.get(story.id)
+              if (newOrder !== undefined) {
+                return { ...story, priority_order: newOrder }
+              }
+              return story
+            })
+            .sort((a, b) => a.priority_order - b.priority_order)
+
+          return {
+            ...old,
+            items: updatedItems,
+          }
+        }
+      )
+
+      return { previousLists }
+    },
+    onSuccess: () => {
+      // Invalidate all queries to ensure fresh data
+      queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() })
+      toast.success('Story order updated successfully')
+    },
+    onError: (error: Error, variables, context) => {
+      // Rollback to previous lists on error
+      if (context?.previousLists) {
+        context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        })
+      }
+      toast.error(error.message || 'Failed to update story order')
+    },
+  })
+}
+
+export function useStoryDependencies(projectId: string, storyId: string) {
+  return useQuery({
+    queryKey: userStoryKeys.dependencies(projectId, storyId),
+    queryFn: () => fetchStoryDependencies(projectId, storyId),
+    enabled: !!projectId && !!storyId,
   })
 }
