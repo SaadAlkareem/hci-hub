@@ -132,9 +132,7 @@ export function UserStoriesTable({
   onView,
   enableDragDrop = true,
 }: UserStoriesTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'priority_order', desc: false }
-  ])
+  const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [pagination, setPagination] = useState({
@@ -391,7 +389,7 @@ export function UserStoriesTable({
     return <TableSkeleton />
   }
 
-  return (
+  const content = (
     <div className="space-y-4">
       {/* Column visibility toggle */}
       <div className="flex items-center justify-between">
@@ -455,31 +453,22 @@ export function UserStoriesTable({
           </TableHeader>
           <TableBody>
             {enableDragDrop ? (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={table.getRowModel().rows.map((row) => row.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                      <SortableRow key={row.id} row={row} />
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={columns.length + 1}
-                        className="h-24 text-center"
-                      >
-                        No user stories found.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </SortableContext>
-              </DndContext>
+              <>
+                {table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <SortableRow key={row.id} row={row} />
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length + 1}
+                      className="h-24 text-center"
+                    >
+                      No user stories found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </>
             ) : (
               <>
                 {table.getRowModel().rows?.length ? (
@@ -543,6 +532,25 @@ export function UserStoriesTable({
       </div>
     </div>
   )
+
+  if (enableDragDrop) {
+    return (
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={table.getRowModel().rows.map((row) => row.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {content}
+        </SortableContext>
+      </DndContext>
+    )
+  }
+
+  return content
 }
 
 function TableSkeleton() {
