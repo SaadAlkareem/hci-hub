@@ -7,7 +7,7 @@ import {
   UserJourneyMapList,
   UserJourneyMapFormDialog,
   UserJourneyMapDetail,
-  UserJourneyMapVisual,
+  UserJourneyMapVisualEditable,
 } from '@/components/features/user-journey-maps'
 import { UserJourneyMap } from '@/lib/types/database'
 import {
@@ -76,7 +76,13 @@ export default function UserJourneyMapsPage() {
           {selectedMap && (
             <div className="flex-1 overflow-y-auto px-4 py-4">
               {viewMode === 'visual' ? (
-                <UserJourneyMapVisual journeyMap={selectedMap} />
+                <UserJourneyMapVisualEditable
+                  journeyMap={selectedMap}
+                  projectId={projectId}
+                  onSaveComplete={() => {
+                    // Refresh the map or close dialog if needed
+                  }}
+                />
               ) : (
                 <UserJourneyMapDetail journeyMap={selectedMap} />
               )}
