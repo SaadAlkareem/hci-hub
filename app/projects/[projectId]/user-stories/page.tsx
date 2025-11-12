@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { useUserStories, useCreateUserStory, useUpdateUserStory, useDeleteUserStory } from '@/lib/hooks/use-user-stories'
+import type { UpdateUserStoryInput } from '@/lib/validations/user-story'
 import { UserStoriesTable } from '@/components/features/user-stories'
 import { UserStoryFormEnhanced } from '@/components/features/user-stories'
 import {
@@ -105,20 +106,21 @@ export default function UserStoriesPage() {
   const handleEditSubmit = async (values: Partial<UserStory> & { generation_method: 'manual' | 'ai_generated' }) => {
     if (!selectedStory) return
 
-    const updateInput = {
-      title: values.title,
-      user_role: values.user_role,
-      action: values.action,
-      benefit: values.benefit,
-      description: values.description,
-      acceptance_criteria: values.acceptance_criteria,
-      priority: values.priority,
-      status: values.status,
-      story_points: values.story_points,
-      dependencies: values.dependencies,
+    const updateData: UpdateUserStoryInput = {
+      ...(values.title !== undefined && { title: values.title }),
+      ...(values.user_role !== undefined && { user_role: values.user_role }),
+      ...(values.action !== undefined && { action: values.action }),
+      ...(values.benefit !== undefined && { benefit: values.benefit }),
+      ...(values.description !== undefined && { description: values.description }),
+      ...(values.acceptance_criteria !== undefined && values.acceptance_criteria !== null && { acceptance_criteria: values.acceptance_criteria }),
+      ...(values.priority !== undefined && values.priority !== null && { priority: values.priority }),
+      ...(values.status !== undefined && values.status !== null && { status: values.status }),
+      ...(values.story_points !== undefined && { story_points: values.story_points }),
+      ...(values.dependencies !== undefined && { dependencies: values.dependencies }),
       generation_method: values.generation_method,
     }
-    await updateMutation.mutateAsync({ storyId: selectedStory.id, data: updateInput })
+
+    await updateMutation.mutateAsync({ storyId: selectedStory.id, data: updateData })
     setShowEditDialog(false)
     setSelectedStory(null)
   }

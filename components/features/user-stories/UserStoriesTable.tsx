@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -13,7 +13,7 @@ import {
   type VisibilityState,
   type ColumnFiltersState,
   type Row,
-} from '@tanstack/react-table'
+} from "@tanstack/react-table";
 import {
   DndContext,
   closestCenter,
@@ -22,18 +22,25 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-} from '@dnd-kit/core'
+} from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { ArrowUpDown, MoreHorizontal, ChevronLeft, ChevronRight, Eye, GripVertical } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  ArrowUpDown,
+  MoreHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  GripVertical,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,7 +49,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuCheckboxItem,
-} from '@/components/ui/dropdown-menu'
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -50,38 +57,54 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
-import type { UserStory, UserStoryPriority, UserStoryStatus } from '@/lib/types/database'
-import { useUpdateStoryOrder } from '@/lib/hooks/use-user-stories'
-import { toast } from 'sonner'
+} from "@/components/ui/table";
+import type {
+  UserStory,
+  UserStoryPriority,
+  UserStoryStatus,
+} from "@/lib/types/database";
+import { useUpdateStoryOrder } from "@/lib/hooks/use-user-stories";
+import { toast } from "sonner";
 
 interface UserStoriesTableProps {
-  projectId: string
-  stories: UserStory[]
-  isLoading?: boolean
-  onEdit?: (story: UserStory) => void
-  onDelete?: (story: UserStory) => void
-  onView?: (story: UserStory) => void
-  enableDragDrop?: boolean
+  projectId: string;
+  stories: UserStory[];
+  isLoading?: boolean;
+  onEdit?: (story: UserStory) => void;
+  onDelete?: (story: UserStory) => void;
+  onView?: (story: UserStory) => void;
+  enableDragDrop?: boolean;
 }
 
 // Priority badge variant mapping
-const priorityVariants: Record<UserStoryPriority, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  low: 'secondary',
-  medium: 'default',
-  high: 'outline',
-  critical: 'destructive',
-}
+const priorityVariants: Record<
+  UserStoryPriority,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  low: "secondary",
+  medium: "default",
+  high: "outline",
+  critical: "destructive",
+};
 
 // Status badge variant mapping
-const statusVariants: Record<UserStoryStatus, 'default' | 'secondary' | 'outline'> = {
-  backlog: 'secondary',
-  in_progress: 'default',
-  done: 'outline',
-}
+const statusVariants: Record<
+  UserStoryStatus,
+  "default" | "secondary" | "outline"
+> = {
+  backlog: "secondary",
+  in_progress: "default",
+  done: "outline",
+};
 
 // Sortable Row Component
-function SortableRow({ row }: { row: Row<UserStory> }) {
+function SortableRow({
+  row,
+  onView,
+}: {
+  row: Row<UserStory>;
+  onView?: (story: UserStory) => void;
+}) {
   const {
     attributes,
     listeners,
@@ -89,20 +112,21 @@ function SortableRow({ row }: { row: Row<UserStory> }) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: row.original.id })
+  } = useSortable({ id: row.original.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-  }
+  };
 
   return (
     <TableRow
       ref={setNodeRef}
       style={style}
-      data-state={row.getIsSelected() && 'selected'}
-      className={isDragging ? 'relative z-50' : ''}
+      data-state={row.getIsSelected() && "selected"}
+      className={isDragging ? "relative z-50" : ""}
+      onClick={() => onView?.(row.original)}
     >
       {/* Drag Handle Cell */}
       <TableCell className="w-[40px]">
@@ -120,7 +144,7 @@ function SortableRow({ row }: { row: Row<UserStory> }) {
         </TableCell>
       ))}
     </TableRow>
-  )
+  );
 }
 
 export function UserStoriesTable({
@@ -132,22 +156,22 @@ export function UserStoriesTable({
   onView,
   enableDragDrop = true,
 }: UserStoriesTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: 10,
-  })
-  const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories)
+  });
+  const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories);
 
   // Update ordered stories when stories prop changes
   useEffect(() => {
-    setOrderedStories(stories)
-  }, [stories])
+    setOrderedStories(stories);
+  }, [stories]);
 
   // React Query mutation for updating story order
-  const updateStoryOrder = useUpdateStoryOrder(projectId)
+  const updateStoryOrder = useUpdateStoryOrder(projectId);
 
   // DnD Kit sensors
   const sensors = useSensors(
@@ -159,33 +183,35 @@ export function UserStoriesTable({
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
-  )
+  );
 
   // Handle drag end
   const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event
+    const { active, over } = event;
 
     if (!over || active.id === over.id) {
-      return
+      return;
     }
 
-    const oldIndex = orderedStories.findIndex((story) => story.id === active.id)
-    const newIndex = orderedStories.findIndex((story) => story.id === over.id)
+    const oldIndex = orderedStories.findIndex(
+      (story) => story.id === active.id
+    );
+    const newIndex = orderedStories.findIndex((story) => story.id === over.id);
 
     if (oldIndex === -1 || newIndex === -1) {
-      return
+      return;
     }
 
     // Optimistically reorder locally
-    const reorderedStories = arrayMove(orderedStories, oldIndex, newIndex)
-    setOrderedStories(reorderedStories)
+    const reorderedStories = arrayMove(orderedStories, oldIndex, newIndex);
+    setOrderedStories(reorderedStories);
 
     // Calculate new priority_order values
     // Use a spacing of 1000 to allow for future insertions
     const updates = reorderedStories.map((story, index) => ({
       id: story.id,
       priority_order: (index + 1) * 1000,
-    }))
+    }));
 
     // Send update to backend
     updateStoryOrder.mutate(
@@ -193,30 +219,30 @@ export function UserStoriesTable({
       {
         onError: () => {
           // Revert on error
-          setOrderedStories(stories)
-          toast.error('Failed to update story order')
+          setOrderedStories(stories);
+          toast.error("Failed to update story order");
         },
       }
-    )
-  }
+    );
+  };
 
   const columns: ColumnDef<UserStory>[] = [
     {
-      accessorKey: 'title',
+      accessorKey: "title",
       header: ({ column }) => {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="-ml-4"
           >
             Title
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
-        )
+        );
       },
       cell: ({ row }) => {
-        const story = row.original
+        const story = row.original;
         return (
           <div className="max-w-[300px]">
             <div className="font-medium truncate">{story.title}</div>
@@ -224,111 +250,107 @@ export function UserStoriesTable({
               As a {story.user_role}, I want to {story.action}
             </div>
           </div>
-        )
+        );
       },
     },
     {
-      accessorKey: 'priority',
+      accessorKey: "priority",
       header: ({ column }) => {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="-ml-4"
           >
             Priority
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
-        )
+        );
       },
       cell: ({ row }) => {
-        const priority = row.getValue('priority') as UserStoryPriority | null
-        if (!priority) return <span className="text-muted-foreground">-</span>
+        const priority = row.getValue("priority") as UserStoryPriority | null;
+        if (!priority) return <span className="text-muted-foreground">-</span>;
         return (
           <Badge variant={priorityVariants[priority]} className="capitalize">
             {priority}
           </Badge>
-        )
+        );
       },
     },
     {
-      accessorKey: 'status',
+      accessorKey: "status",
       header: ({ column }) => {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="-ml-4"
           >
             Status
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
-        )
+        );
       },
       cell: ({ row }) => {
-        const status = row.getValue('status') as UserStoryStatus | null
-        if (!status) return <span className="text-muted-foreground">-</span>
+        const status = row.getValue("status") as UserStoryStatus | null;
+        if (!status) return <span className="text-muted-foreground">-</span>;
         return (
           <Badge variant={statusVariants[status]} className="capitalize">
-            {status.replace('_', ' ')}
+            {status.replace("_", " ")}
           </Badge>
-        )
+        );
       },
     },
     {
-      accessorKey: 'story_points',
+      accessorKey: "story_points",
       header: ({ column }) => {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="-ml-4"
           >
             Points
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
-        )
+        );
       },
       cell: ({ row }) => {
-        const points = row.getValue('story_points') as number | null
-        return (
-          <div className="text-center font-mono">
-            {points ?? '-'}
-          </div>
-        )
+        const points = row.getValue("story_points") as number | null;
+        return <div className="text-center font-mono">{points ?? "-"}</div>;
       },
     },
     {
-      accessorKey: 'generation_method',
-      header: 'Method',
+      accessorKey: "generation_method",
+      header: "Method",
       cell: ({ row }) => {
-        const method = row.original.generation_method
+        const method = row.original.generation_method;
         return (
           <Badge variant="outline" className="capitalize text-xs">
-            {method === 'ai_generated' ? 'AI' : 'Manual'}
+            {method === "ai_generated" ? "AI" : "Manual"}
           </Badge>
-        )
+        );
       },
     },
     {
-      accessorKey: 'dependencies',
-      header: 'Dependencies',
+      accessorKey: "dependencies",
+      header: "Dependencies",
       cell: ({ row }) => {
-        const deps = row.original.dependencies || []
+        const deps = row.original.dependencies || [];
         if (deps.length === 0) {
-          return <span className="text-muted-foreground text-sm">-</span>
+          return <span className="text-muted-foreground text-sm">-</span>;
         }
         return (
           <div className="text-sm">
-            {deps.length} {deps.length === 1 ? 'dependency' : 'dependencies'}
+            {deps.length} {deps.length === 1 ? "dependency" : "dependencies"}
           </div>
-        )
+        );
       },
     },
     {
-      id: 'actions',
+      id: "actions",
       cell: ({ row }) => {
-        const story = row.original
+        const story = row.original;
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -337,33 +359,39 @@ export function UserStoriesTable({
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="bg-[#0a0a0a]">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
               {onView && (
-                <DropdownMenuItem onClick={() => onView(story)}>
+                <DropdownMenuItem
+                  className="hover:bg-[#333333]"
+                  onClick={() => onView(story)}
+                >
                   View details
                 </DropdownMenuItem>
               )}
               {onEdit && (
-                <DropdownMenuItem onClick={() => onEdit(story)}>
+                <DropdownMenuItem
+                  className="hover:bg-[#333333]"
+                  onClick={() => onEdit(story)}
+                >
                   Edit story
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white" />
               {onDelete && (
                 <DropdownMenuItem
                   onClick={() => onDelete(story)}
-                  className="text-destructive"
+                  className="text-destructive hover:bg-[#333333]"
                 >
                   Delete story
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        )
+        );
       },
     },
-  ]
+  ];
 
   const table = useReactTable({
     data: orderedStories,
@@ -383,10 +411,10 @@ export function UserStoriesTable({
       pagination,
     },
     getRowId: (row) => row.id, // Use story ID as row ID for DnD
-  })
+  });
 
   if (isLoading) {
-    return <TableSkeleton />
+    return <TableSkeleton />;
   }
 
   const content = (
@@ -403,7 +431,7 @@ export function UserStoriesTable({
               Columns
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="bg-[#0a0a0a]">
             {table
               .getAllColumns()
               .filter((column) => column.getCanHide())
@@ -411,7 +439,7 @@ export function UserStoriesTable({
                 return (
                   <DropdownMenuCheckboxItem
                     key={column.id}
-                    className="capitalize"
+                    className="capitalize hover:bg-[#333333]"
                     checked={column.getIsVisible()}
                     onCheckedChange={(value) =>
                       column.toggleVisibility(!!value)
@@ -419,7 +447,7 @@ export function UserStoriesTable({
                   >
                     {column.id}
                   </DropdownMenuCheckboxItem>
-                )
+                );
               })}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -446,7 +474,7 @@ export function UserStoriesTable({
                             header.getContext()
                           )}
                     </TableHead>
-                  )
+                  );
                 })}
               </TableRow>
             ))}
@@ -455,9 +483,11 @@ export function UserStoriesTable({
             {enableDragDrop ? (
               <>
                 {table.getRowModel().rows?.length ? (
-                  table.getRowModel().rows.map((row) => (
-                    <SortableRow key={row.id} row={row} />
-                  ))
+                  table
+                    .getRowModel()
+                    .rows.map((row) => (
+                      <SortableRow key={row.id} row={row} onView={onView} />
+                    ))
                 ) : (
                   <TableRow>
                     <TableCell
@@ -475,7 +505,7 @@ export function UserStoriesTable({
                   table.getRowModel().rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      data-state={row.getIsSelected() && 'selected'}
+                      data-state={row.getIsSelected() && "selected"}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
@@ -506,7 +536,7 @@ export function UserStoriesTable({
       {/* Pagination */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Page {table.getState().pagination.pageIndex + 1} of{' '}
+          Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
         </div>
         <div className="flex items-center space-x-2">
@@ -531,7 +561,7 @@ export function UserStoriesTable({
         </div>
       </div>
     </div>
-  )
+  );
 
   if (enableDragDrop) {
     return (
@@ -547,10 +577,10 @@ export function UserStoriesTable({
           {content}
         </SortableContext>
       </DndContext>
-    )
+    );
   }
 
-  return content
+  return content;
 }
 
 function TableSkeleton() {
@@ -565,5 +595,5 @@ function TableSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
