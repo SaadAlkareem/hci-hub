@@ -7,16 +7,15 @@ interface UserJourneyMapDetailedExportProps {
   journeyMap: UserJourneyMap
 }
 
-// Fixed width, dynamic height based on number of stages
-const EXPORT_WIDTH = 1400
+// Fixed width for portrait A4, dynamic height
+const EXPORT_WIDTH = 210 * 3.78 // 210mm in pixels at 96dpi (~794px)
+const EXPORT_HEIGHT_PER_STAGE = 180 // Height per stage in portrait mode
 
 export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourneyMapDetailedExportProps>(
   ({ journeyMap }, ref) => {
-    // Calculate height based on number of stages (more stages = more height)
-    // Base: 200px header + stages in 2 columns, each ~220px tall (compact)
-    const stagesPerColumn = Math.ceil(journeyMap.stages.length / 2)
-    const calculatedHeight = 200 + (stagesPerColumn * 220) + 60 // header + stages + padding
-    const exportHeight = Math.min(Math.max(calculatedHeight, 800), 2400) // Min 800px, max 2400px
+    // Calculate height: header + all stages stacked vertically
+    const calculatedHeight = 150 + (journeyMap.stages.length * EXPORT_HEIGHT_PER_STAGE) + 40
+    const exportHeight = calculatedHeight
 
     return (
       <div
@@ -30,7 +29,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
           backgroundColor: '#ffffff',
           fontFamily: 'Arial, sans-serif',
           overflow: 'visible',
-          padding: '30px',
+          padding: '20px',
           boxSizing: 'border-box',
         }}
       >
@@ -58,8 +57,8 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
 
         {/* Journey Stages */}
         <div>
-          <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px', color: '#111827' }}>Journey Stages</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: journeyMap.stages.length <= 2 ? '1fr' : 'repeat(2, 1fr)', gap: '12px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#111827' }}>Journey Stages</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {journeyMap.stages.map((stage, index) => (
               <div key={index} style={{ border: '1px solid #e5e7eb', borderRadius: '6px', backgroundColor: '#ffffff', overflow: 'hidden' }}>
                 {/* Card Header */}

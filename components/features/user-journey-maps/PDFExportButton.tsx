@@ -53,13 +53,14 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         allowTaint: false,
       })
 
-      // A4 landscape dimensions in mm
-      const pdfWidth = 297
-      const pdfHeight = 210
+      // A4 dimensions in mm (portrait for detailed, landscape for visual)
+      const isPortrait = viewMode === 'detailed'
+      const pdfWidth = isPortrait ? 210 : 297
+      const pdfHeight = isPortrait ? 297 : 210
 
-      // Create PDF in landscape orientation
+      // Create PDF
       const pdf = new jsPDF({
-        orientation: 'landscape',
+        orientation: isPortrait ? 'portrait' : 'landscape',
         unit: 'mm',
         format: 'a4',
       })
@@ -117,15 +118,32 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         creator: 'HCI Hub',
       })
 
-      // Save the PDF with view mode indicator
-      const viewSuffix = viewMode === 'visual' ? 'visual' : 'detailed'
-      const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${viewSuffix}_journey_map.pdf`
-      pdf.save(fileName)
+      // Open PDF in new tab for preview instead of auto-downloading
+      const pdfBlob = pdf.output('blob')
+      const pdfUrl = URL.createObjectURL(pdfBlob)
 
-      toast({
-        title: 'Success',
-        description: 'PDF exported successfully',
-      })
+      // Open in new tab
+      const newWindow = window.open(pdfUrl, '_blank')
+
+      if (newWindow) {
+        // Clean up the URL after a delay to free memory
+        setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000) // 1 minute
+
+        toast({
+          title: 'Success',
+          description: 'PDF preview opened in new tab',
+        })
+      } else {
+        // If popup blocked, offer download as fallback
+        const viewSuffix = viewMode === 'visual' ? 'visual' : 'detailed'
+        const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${viewSuffix}_journey_map.pdf`
+        pdf.save(fileName)
+
+        toast({
+          title: 'Success',
+          description: 'PDF downloaded (popup blocked)',
+        })
+      }
     } catch (error) {
       console.error('PDF export error:', error)
       toast({

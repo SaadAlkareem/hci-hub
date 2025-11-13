@@ -258,10 +258,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       key={index}
                       cx={point.x}
                       cy={point.y}
-                      r="4"
+                      r="2"
                       fill="#ffffff"
                       stroke={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
-                      strokeWidth="2.5"
+                      strokeWidth="1.5"
                     />
                   ))}
                 </svg>
