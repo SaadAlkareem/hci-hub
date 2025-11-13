@@ -323,11 +323,13 @@ export function UserJourneyMapVisualEditable({
                     </Button>
                   </div>
                 ) : stage.touchpoints.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <Badge key={i} variant="secondary" className="text-xs">
-                        {touchpoint}
-                      </Badge>
+                      <div key={i}>
+                        <Badge variant="secondary" className="text-xs">
+                          {touchpoint}
+                        </Badge>
+                      </div>
                     ))}
                   </div>
                 ) : (

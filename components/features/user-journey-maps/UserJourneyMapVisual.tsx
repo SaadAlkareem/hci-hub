@@ -112,11 +112,13 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             {stages.map((stage, index) => (
               <div key={index} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {stage.touchpoints.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <Badge key={i} variant="secondary" className="text-xs">
-                        {touchpoint}
-                      </Badge>
+                      <div key={i}>
+                        <Badge variant="secondary" className="text-xs">
+                          {touchpoint}
+                        </Badge>
+                      </div>
                     ))}
                   </div>
                 ) : (
