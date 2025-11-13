@@ -1,0 +1,127 @@
+/**
+ * PDF Generation Utility for User Journey Maps
+ * Uses html2canvas and jsPDF to convert journey map visualizations to PDF
+ */
+
+import html2canvas from 'html2canvas'
+import jsPDF from 'jspdf'
+import type { UserJourneyMap } from '@/lib/types/database'
+
+export interface PDFGenerationOptions {
+  filename?: string
+  quality?: number
+  scale?: number
+}
+
+/**
+ * Generate PDF from a journey map HTML element
+ * @param element - The HTML element to convert to PDF
+ * @param journeyMap - The journey map data (for metadata)
+ * @param options - PDF generation options
+ */
+export async function generateJourneyMapPDF(
+  element: HTMLElement,
+  journeyMap: UserJourneyMap,
+  options: PDFGenerationOptions = {}
+): Promise<Blob> {
+  const {
+    quality = 0.95,
+    scale = 2,
+  } = options
+
+  try {
+    // Capture the element as canvas
+    const canvas = await html2canvas(element, {
+      scale,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff',
+    })
+
+    // Calculate PDF dimensions (A4 landscape)
+    const imgWidth = 297 // A4 width in mm (landscape)
+    const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+    // Create PDF
+    const pdf = new jsPDF({
+      orientation: imgHeight > imgWidth ? 'portrait' : 'landscape',
+      unit: 'mm',
+      format: 'a4',
+    })
+
+    // Add image to PDF
+    const imgData = canvas.toDataURL('image/jpeg', quality)
+    pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight)
+
+    // Add metadata
+    pdf.setProperties({
+      title: `User Journey Map - ${journeyMap.title}`,
+      subject: journeyMap.description || 'User Journey Map',
+      author: 'HCI Hub',
+      creator: 'HCI Hub Journey Map Tool',
+    })
+
+    // Return as Blob
+    return pdf.output('blob')
+  } catch (error) {
+    console.error('Error generating PDF:', error)
+    throw new Error('Failed to generate PDF')
+  }
+}
+
+/**
+ * Download PDF directly
+ * @param element - The HTML element to convert to PDF
+ * @param journeyMap - The journey map data
+ * @param options - PDF generation options
+ */
+export async function downloadJourneyMapPDF(
+  element: HTMLElement,
+  journeyMap: UserJourneyMap,
+  options: PDFGenerationOptions = {}
+): Promise<void> {
+  const { filename = `journey-map-${journeyMap.title.toLowerCase().replace(/\s+/g, '-')}.pdf` } = options
+
+  try {
+    const blob = await generateJourneyMapPDF(element, journeyMap, options)
+
+    // Create download link
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.click()
+
+    // Cleanup
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error('Error downloading PDF:', error)
+    throw error
+  }
+}
+
+/**
+ * Open PDF in new tab for preview
+ * @param element - The HTML element to convert to PDF
+ * @param journeyMap - The journey map data
+ * @param options - PDF generation options
+ */
+export async function previewJourneyMapPDF(
+  element: HTMLElement,
+  journeyMap: UserJourneyMap,
+  options: PDFGenerationOptions = {}
+): Promise<void> {
+  try {
+    const blob = await generateJourneyMapPDF(element, journeyMap, options)
+
+    // Open in new tab
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+
+    // Cleanup after a delay
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  } catch (error) {
+    console.error('Error previewing PDF:', error)
+    throw error
+  }
+}
