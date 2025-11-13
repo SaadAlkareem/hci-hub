@@ -7,9 +7,9 @@ interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
 }
 
-// Fixed size for A4 landscape - increased height to fit all rows
+// Fixed size for A4 landscape - minimal padding to fit all content
 const EXPORT_WIDTH = 1400
-const EXPORT_HEIGHT = 1200
+const EXPORT_HEIGHT = 1050
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
@@ -70,42 +70,42 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           backgroundColor: '#ffffff',
           fontFamily: 'Arial, sans-serif',
           overflow: 'hidden',
-          padding: '30px',
+          padding: '10px',
           boxSizing: 'border-box',
         }}
       >
         {/* Header */}
-        <div style={{ marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0', color: '#111827' }}>
+        <div style={{ marginBottom: '10px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#111827' }}>
             {journeyMap.title}
           </h2>
           {journeyMap.description && (
-            <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
               {journeyMap.description}
             </p>
           )}
-          <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-            <span style={{ padding: '4px 12px', backgroundColor: '#f3f4f6', borderRadius: '6px', fontSize: '12px', color: '#374151' }}>
+          <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
+            <span style={{ padding: '3px 10px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151' }}>
               {journeyMap.stages.length} stages
             </span>
-            <span style={{ padding: '4px 12px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '12px', color: '#6b7280' }}>
+            <span style={{ padding: '3px 10px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280' }}>
               Created {new Date(journeyMap.created_at).toLocaleDateString()}
             </span>
           </div>
         </div>
 
-        <div style={{ width: '100%', height: '2px', backgroundColor: '#e5e7eb', margin: '20px 0' }} />
+        <div style={{ width: '100%', height: '1px', backgroundColor: '#e5e7eb', margin: '10px 0' }} />
 
         {/* Grid Container */}
         <div style={{ width: '100%', overflowX: 'auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: `200px repeat(${stages.length}, ${stageWidth}px)`, border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#ffffff' }}>
 
             {/* Header Row - Stage Names */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '14px', color: '#111827' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827' }}>
               Journey Stages
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ backgroundColor: '#eff6ff', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb' }}>
+              <div key={index} style={{ backgroundColor: '#eff6ff', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ padding: '2px 8px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280' }}>
                     Stage {index + 1}
@@ -120,11 +120,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Touchpoints Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>📍 Touchpoints</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
+              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
@@ -140,11 +140,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Actions Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>⚡ Actions</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
+              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
                 {stage.actions.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.actions.map((action, i) => (
@@ -161,11 +161,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Thoughts Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>💭 Thoughts</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#eff6ff' }}>
+              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#eff6ff' }}>
                 {stage.thoughts.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.thoughts.map((thought, i) => (
@@ -181,11 +181,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Pain Points Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#dc2626', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#dc2626', display: 'flex', alignItems: 'center' }}>
               <span>⚠️ Pain Points</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '16px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#fef2f2' }}>
+              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#fef2f2' }}>
                 {stage.painPoints.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.painPoints.map((pain, i) => (
@@ -202,10 +202,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Emotional Curve Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '12px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>📈 Emotional Curve</span>
             </div>
-            <div style={{ padding: '24px', gridColumn: `2 / ${stages.length + 2}`, position: 'relative' }}>
+            <div style={{ padding: '16px', gridColumn: `2 / ${stages.length + 2}`, position: 'relative' }}>
               <div style={{ width: '100%', height: '150px', position: 'relative', paddingLeft: '24px' }}>
                 <svg
                   viewBox={`0 0 ${emotionCurvePath.width} ${emotionCurvePath.height}`}
@@ -293,11 +293,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             </div>
 
             {/* Opportunities Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>💡 Opportunities</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '16px', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#f0fdf4' }}>
+              <div key={index} style={{ padding: '10px', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#f0fdf4' }}>
                 <div style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <p style={{ color: '#15803d', fontWeight: '500', margin: 0 }}>
                     💡 Enhance {stage.name.toLowerCase()}
