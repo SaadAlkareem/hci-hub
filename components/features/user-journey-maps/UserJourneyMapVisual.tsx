@@ -41,20 +41,30 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       return { x, y, emotion: stage.emotions }
     })
 
-    // Create smooth curve using quadratic bezier curves
     if (stages.length === 1) {
       return { path: `M ${points[0].x} ${points[0].y}`, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
     }
 
+    // Use cubic bezier curves for smoother lines
     let path = `M ${points[0].x} ${points[0].y}`
 
-    for (let i = 1; i < points.length; i++) {
-      const prev = points[i - 1]
-      const curr = points[i]
-      const midX = (prev.x + curr.x) / 2
+    for (let i = 0; i < points.length - 1; i++) {
+      const current = points[i]
+      const next = points[i + 1]
 
-      path += ` Q ${midX} ${prev.y}, ${midX} ${(prev.y + curr.y) / 2}`
-      path += ` Q ${midX} ${curr.y}, ${curr.x} ${curr.y}`
+      // Calculate control points for smooth cubic bezier curve
+      const tension = 0.3 // Tension factor (0 = straight, 1 = very curved)
+
+      // Control point 1: extends from current point
+      const cp1x = current.x + (next.x - current.x) * tension
+      const cp1y = current.y
+
+      // Control point 2: approaches next point
+      const cp2x = next.x - (next.x - current.x) * tension
+      const cp2y = next.y
+
+      // Create cubic bezier curve
+      path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${next.x} ${next.y}`
     }
 
     return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
@@ -274,9 +284,10 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
                       d={emotionCurvePath.path}
                       fill="none"
                       stroke="url(#lineGradient)"
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
                       filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
                     />
                   )}
