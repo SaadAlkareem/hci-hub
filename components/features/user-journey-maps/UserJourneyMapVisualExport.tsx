@@ -7,9 +7,9 @@ interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
 }
 
-// Fixed size for A4 landscape (1400x990px maintains ~1.414 ratio)
+// Fixed size for A4 landscape - increased height to fit all rows
 const EXPORT_WIDTH = 1400
-const EXPORT_HEIGHT = 990
+const EXPORT_HEIGHT = 1200
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
@@ -251,37 +251,20 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
-                </svg>
 
-                {/* Emoji markers */}
-                {emotionCurvePath.points.map((point, index) => {
-                  const emotion = point.emotion
-                  let emoji = '😊'
-                  if (emotion >= 4.5) emoji = '😊'
-                  else if (emotion >= 3.5) emoji = '🙂'
-                  else if (emotion >= 2.5) emoji = '😐'
-                  else if (emotion >= 1.5) emoji = '😕'
-                  else emoji = '😢'
-
-                  const leftPercent = (point.x / emotionCurvePath.width) * 100
-                  const topPercent = (point.y / emotionCurvePath.height) * 100
-
-                  return (
-                    <div
+                  {/* Circle markers on curve points */}
+                  {emotionCurvePath.points.map((point, index) => (
+                    <circle
                       key={index}
-                      style={{
-                        position: 'absolute',
-                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
-                        top: `${topPercent}%`,
-                        transform: 'translate(-50%, -50%)',
-                        fontSize: '20px',
-                        lineHeight: 1,
-                      }}
-                    >
-                      {emoji}
-                    </div>
-                  )
-                })}
+                      cx={point.x}
+                      cy={point.y}
+                      r="4"
+                      fill="#ffffff"
+                      stroke={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
+                      strokeWidth="2.5"
+                    />
+                  ))}
+                </svg>
 
                 {/* Scale numbers (1-5) */}
                 {[1, 2, 3, 4, 5].map((level) => {
@@ -308,6 +291,30 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 })}
               </div>
             </div>
+
+            {/* Opportunities Row */}
+            <div style={{ backgroundColor: '#f9fafb', padding: '16px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '13px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+              <span>💡 Opportunities</span>
+            </div>
+            {stages.map((stage, index) => (
+              <div key={index} style={{ padding: '16px', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#f0fdf4' }}>
+                <div style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <p style={{ color: '#15803d', fontWeight: '500', margin: 0 }}>
+                    💡 Enhance {stage.name.toLowerCase()}
+                  </p>
+                  {stage.painPoints.length > 0 && (
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                      Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
+                    </p>
+                  )}
+                  {stage.emotions < 4 && (
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                      Boost emotional satisfaction from {stage.emotions}/5
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
