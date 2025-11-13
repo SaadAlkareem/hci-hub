@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { FileDown } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
@@ -13,9 +13,44 @@ interface PDFExportButtonProps {
   size?: 'default' | 'sm' | 'lg' | 'icon'
 }
 
+type PDFModules = {
+  html2canvas: typeof import('html2canvas').default
+  jsPDF: typeof import('jspdf').jsPDF
+} | null
+
 export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
   const { toast } = useToast()
   const [isExporting, setIsExporting] = useState(false)
+  const [pdfModules, setPdfModules] = useState<PDFModules>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Load PDF libraries only on client side using useEffect
+  useEffect(() => {
+    const loadModules = async () => {
+      try {
+        const [html2canvasModule, jsPDFModule] = await Promise.all([
+          import('html2canvas'),
+          import('jspdf')
+        ])
+
+        setPdfModules({
+          html2canvas: html2canvasModule.default,
+          jsPDF: jsPDFModule.jsPDF
+        })
+      } catch (error) {
+        console.error('Failed to load PDF modules:', error)
+        toast({
+          title: 'Error',
+          description: 'Failed to load PDF export libraries',
+          variant: 'destructive',
+        })
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadModules()
+  }, [toast])
 
   const handleExport = useCallback(async () => {
     if (!elementRef.current) {
@@ -27,18 +62,20 @@ export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', s
       return
     }
 
+    if (!pdfModules) {
+      toast({
+        title: 'Error',
+        description: 'PDF libraries not loaded yet. Please try again.',
+        variant: 'destructive',
+      })
+      return
+    }
+
     setIsExporting(true)
 
     try {
       console.log('Starting PDF export...')
-      console.log('Loading PDF libraries...')
-
-      // Load libraries dynamically
-      const html2canvasModule = await import('html2canvas')
-      const jsPDFModule = await import('jspdf')
-
-      const html2canvas = html2canvasModule.default
-      const jsPDF = jsPDFModule.jsPDF
+      const { html2canvas, jsPDF } = pdfModules
 
       console.log('Libraries loaded, capturing element...')
 
@@ -103,17 +140,17 @@ export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', s
     } finally {
       setIsExporting(false)
     }
-  }, [journeyMap, elementRef, toast])
+  }, [journeyMap, elementRef, toast, pdfModules])
 
   return (
     <Button
       variant={variant}
       size={size}
       onClick={handleExport}
-      disabled={isExporting}
+      disabled={isExporting || isLoading || !pdfModules}
     >
       <FileDown className="h-4 w-4 mr-2" />
-      {isExporting ? 'Exporting...' : 'Export PDF'}
+      {isLoading ? 'Loading...' : isExporting ? 'Exporting...' : 'Export PDF'}
     </Button>
   )
 }
