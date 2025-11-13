@@ -1,14 +1,8 @@
 /**
  * PDF Generation Utility for User Journey Maps
  * Uses html2canvas and jsPDF to convert journey map visualizations to PDF
- *
- * IMPORTANT: This module must only be used in client components ('use client')
  */
 
-'use client'
-
-import html2canvas from 'html2canvas'
-import { jsPDF } from 'jspdf'
 import type { UserJourneyMap } from '@/lib/types/database'
 
 export interface PDFGenerationOptions {
@@ -40,7 +34,18 @@ export async function generateJourneyMapPDF(
 
   try {
     console.log('Starting PDF generation...')
-    console.log('Capturing element with html2canvas...')
+    console.log('Loading PDF libraries...')
+
+    // Dynamic import - only loads when function is called
+    const [html2canvasModule, jsPDFModule] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf')
+    ])
+
+    const html2canvas = html2canvasModule.default
+    const jsPDF = jsPDFModule.jsPDF
+
+    console.log('Libraries loaded, capturing element...')
 
     // Capture the element as canvas
     const canvas = await html2canvas(element, {
