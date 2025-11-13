@@ -24,3 +24,49 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Print styles for PDF export */
+@media print {
+  /* Hide everything by default */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the journey map content */
+  [data-journey-map-visual],
+  [data-journey-map-visual] * {
+    visibility: visible;
+  }
+
+  /* Position journey map at top of page */
+  [data-journey-map-visual] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 20px;
+  }
+
+  /* Remove backgrounds and shadows for cleaner print */
+  body {
+    background: white;
+  }
+
+  /* Ensure proper page breaks */
+  [data-journey-map-visual] {
+    page-break-inside: avoid;
+  }
+
+  /* Set A4 page size */
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  /* Force colors to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}

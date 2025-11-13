@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Plus, LayoutGrid, List } from 'lucide-react'
 import {
@@ -26,7 +26,6 @@ export default function UserJourneyMapsPage() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
   const [viewMode, setViewMode] = useState<'visual' | 'detailed'>('visual')
-  const visualRef = useRef<HTMLDivElement>(null)
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -66,8 +65,6 @@ export default function UserJourneyMapsPage() {
               <div className="flex items-center gap-2">
                 {selectedMap && (
                   <PDFExportButton
-                    journeyMap={selectedMap}
-                    elementRef={visualRef}
                     variant="outline"
                     size="sm"
                   />
@@ -86,7 +83,7 @@ export default function UserJourneyMapsPage() {
             </div>
           </DialogHeader>
           {selectedMap && (
-            <div className="flex-1 overflow-y-auto px-4 py-4" ref={visualRef} data-journey-map-visual>
+            <div className="flex-1 overflow-y-auto px-4 py-4" data-journey-map-visual>
               {viewMode === 'visual' ? (
                 <UserJourneyMapVisualEditable
                   journeyMap={selectedMap}
