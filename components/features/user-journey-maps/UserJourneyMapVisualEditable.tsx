@@ -559,11 +559,12 @@ export function UserJourneyMapVisualEditable({
               className="p-6 border-b border-r-0 relative"
               style={{ gridColumn: '2 / -1' }}
             >
-              <div className="w-full h-48 relative">
+              <div className="w-full h-48 relative pl-6">
                 <svg
                   viewBox={`0 0 ${emotionCurvePath.width} ${emotionCurvePath.height}`}
                   className="w-full h-full"
                   preserveAspectRatio="none"
+                  style={{ position: 'absolute', left: '1.5rem', right: 0, top: 0, bottom: 0, width: 'calc(100% - 1.5rem)' }}
                 >
                   {/* Background gradient zones */}
                   <defs>
@@ -586,26 +587,16 @@ export function UserJourneyMapVisualEditable({
                     const availableHeight = emotionCurvePath.height - emotionCurvePath.paddingTop - emotionCurvePath.paddingBottom
                     const y = emotionCurvePath.paddingTop + availableHeight - ((level - 1) / 4) * availableHeight
                     return (
-                      <g key={level}>
-                        <line
-                          x1={emotionCurvePath.paddingLeft}
-                          y1={y}
-                          x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
-                          y2={y}
-                          stroke="#e5e7eb"
-                          strokeWidth="1"
-                          strokeDasharray="4,4"
-                        />
-                        <text
-                          x="1"
-                          y={y + 4}
-                          fill="#6b7280"
-                          fontSize="10"
-                          fontWeight="bold"
-                        >
-                          {level}
-                        </text>
-                      </g>
+                      <line
+                        key={level}
+                        x1={emotionCurvePath.paddingLeft}
+                        y1={y}
+                        x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
+                        y2={y}
+                        stroke="#e5e7eb"
+                        strokeWidth="1"
+                        strokeDasharray="4,4"
+                      />
                     )
                   })}
 
@@ -659,6 +650,26 @@ export function UserJourneyMapVisualEditable({
                       }}
                     >
                       {emoji}
+                    </div>
+                  )
+                })}
+
+                {/* Scale numbers (1-5) as HTML overlays */}
+                {[1, 2, 3, 4, 5].map((level) => {
+                  const availableHeight = emotionCurvePath.height - (emotionCurvePath.paddingTop ?? 0) - (emotionCurvePath.paddingBottom ?? 0)
+                  const y = (emotionCurvePath.paddingTop ?? 0) + availableHeight - ((level - 1) / 4) * availableHeight
+                  const topPercent = (y / emotionCurvePath.height) * 100
+
+                  return (
+                    <div
+                      key={level}
+                      className="absolute left-0 text-xs font-semibold text-gray-600"
+                      style={{
+                        top: `${topPercent}%`,
+                        transform: 'translateY(-50%)',
+                      }}
+                    >
+                      {level}
                     </div>
                   )
                 })}

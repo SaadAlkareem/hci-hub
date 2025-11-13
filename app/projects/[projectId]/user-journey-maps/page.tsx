@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, LayoutGrid, List } from 'lucide-react'
+import { Plus, LayoutGrid, List, FileDown } from 'lucide-react'
 import {
   UserJourneyMapList,
   UserJourneyMapFormDialog,
@@ -18,13 +18,43 @@ import {
 } from '@/components/ui/dialog'
 import { useParams } from 'next/navigation'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { previewJourneyMapPDF } from '@/lib/utils/pdf-generator'
+import { useToast } from '@/hooks/use-toast'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
   const projectId = params.projectId as string
+  const { toast } = useToast()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
   const [viewMode, setViewMode] = useState<'visual' | 'detailed'>('visual')
+  const visualRef = useRef<HTMLDivElement>(null)
+
+  const handleExportPDF = async (journeyMap: UserJourneyMap) => {
+    try {
+      // If dialog is open and showing this map, use the ref
+      if (selectedMap?.id === journeyMap.id && visualRef.current) {
+        await previewJourneyMapPDF(visualRef.current, journeyMap)
+      } else {
+        // Open the dialog first, then export
+        setSelectedMap(journeyMap)
+        setViewMode('visual')
+        // Wait for dialog to render
+        setTimeout(async () => {
+          if (visualRef.current) {
+            await previewJourneyMapPDF(visualRef.current, journeyMap)
+          }
+        }, 500)
+      }
+    } catch (error) {
+      console.error('PDF export error:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to generate PDF. Please try again.',
+        variant: 'destructive',
+      })
+    }
+  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -46,6 +76,7 @@ export default function UserJourneyMapsPage() {
       <UserJourneyMapList
         projectId={projectId}
         onViewMap={(map) => setSelectedMap(map)}
+        onExportPDF={handleExportPDF}
       />
 
       {/* Create Dialog */}
@@ -61,20 +92,30 @@ export default function UserJourneyMapsPage() {
           <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0">
             <div className="flex items-center justify-between">
               <DialogTitle className="text-lg">Journey Map</DialogTitle>
-              <ToggleGroup type="single" value={viewMode} onValueChange={(value) => value && setViewMode(value as 'visual' | 'detailed')}>
-                <ToggleGroupItem value="visual" aria-label="Visual view" size="sm">
-                  <LayoutGrid className="h-4 w-4 mr-1" />
-                  Visual
-                </ToggleGroupItem>
-                <ToggleGroupItem value="detailed" aria-label="Detailed view" size="sm">
-                  <List className="h-4 w-4 mr-1" />
-                  Detailed
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => selectedMap && handleExportPDF(selectedMap)}
+                >
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Export PDF
+                </Button>
+                <ToggleGroup type="single" value={viewMode} onValueChange={(value) => value && setViewMode(value as 'visual' | 'detailed')}>
+                  <ToggleGroupItem value="visual" aria-label="Visual view" size="sm">
+                    <LayoutGrid className="h-4 w-4 mr-1" />
+                    Visual
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="detailed" aria-label="Detailed view" size="sm">
+                    <List className="h-4 w-4 mr-1" />
+                    Detailed
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
             </div>
           </DialogHeader>
           {selectedMap && (
-            <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="flex-1 overflow-y-auto px-4 py-4" ref={visualRef}>
               {viewMode === 'visual' ? (
                 <UserJourneyMapVisualEditable
                   journeyMap={selectedMap}
