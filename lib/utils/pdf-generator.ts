@@ -28,21 +28,31 @@ export async function generateJourneyMapPDF(
   } = options
 
   try {
+    console.log('Starting PDF generation...')
+
     // Dynamic imports for client-side only libraries
     const html2canvas = (await import('html2canvas')).default
     const jsPDF = (await import('jspdf')).default
+
+    console.log('Libraries loaded, capturing element...')
 
     // Capture the element as canvas
     const canvas = await html2canvas(element, {
       scale,
       useCORS: true,
-      logging: false,
+      logging: true,
       backgroundColor: '#ffffff',
+      allowTaint: true,
+      foreignObjectRendering: false,
     })
+
+    console.log('Canvas captured:', canvas.width, 'x', canvas.height)
 
     // Calculate PDF dimensions (A4 landscape)
     const imgWidth = 297 // A4 width in mm (landscape)
     const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+    console.log('Creating PDF with dimensions:', imgWidth, 'x', imgHeight)
 
     // Create PDF
     const pdf = new jsPDF({
@@ -63,10 +73,15 @@ export async function generateJourneyMapPDF(
       creator: 'HCI Hub Journey Map Tool',
     })
 
+    console.log('PDF created successfully')
+
     // Return as Blob
     return pdf.output('blob')
   } catch (error) {
     console.error('Error generating PDF:', error)
+    if (error instanceof Error) {
+      throw new Error(`Failed to generate PDF: ${error.message}`)
+    }
     throw new Error('Failed to generate PDF')
   }
 }

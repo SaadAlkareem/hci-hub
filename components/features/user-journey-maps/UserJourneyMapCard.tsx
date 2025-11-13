@@ -4,7 +4,7 @@ import { UserJourneyMap } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Trash2, Eye, FileDown } from 'lucide-react'
+import { Trash2, Eye } from 'lucide-react'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -22,10 +22,9 @@ import { useToast } from '@/hooks/use-toast'
 interface UserJourneyMapCardProps {
   journeyMap: UserJourneyMap
   onView?: (journeyMap: UserJourneyMap) => void
-  onExportPDF?: (journeyMap: UserJourneyMap) => void
 }
 
-export function UserJourneyMapCard({ journeyMap, onView, onExportPDF }: UserJourneyMapCardProps) {
+export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardProps) {
   const { toast } = useToast()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const deleteMutation = useDeleteUserJourneyMap(journeyMap.project_id)
@@ -75,14 +74,6 @@ export function UserJourneyMapCard({ journeyMap, onView, onExportPDF }: UserJour
                 title="View details"
               >
                 <Eye className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onExportPDF?.(journeyMap)}
-                title="Export as PDF"
-              >
-                <FileDown className="h-4 w-4 text-blue-600" />
               </Button>
               <Button
                 variant="ghost"

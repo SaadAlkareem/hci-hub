@@ -34,23 +34,50 @@ export default function UserJourneyMapsPage() {
     try {
       // If dialog is open and showing this map, use the ref
       if (selectedMap?.id === journeyMap.id && visualRef.current) {
+        console.log('Exporting PDF for open dialog, ref exists:', !!visualRef.current)
         await previewJourneyMapPDF(visualRef.current, journeyMap)
+        toast({
+          title: 'Success',
+          description: 'PDF opened in new tab',
+        })
       } else {
         // Open the dialog first, then export
+        console.log('Opening dialog first before export')
         setSelectedMap(journeyMap)
         setViewMode('visual')
         // Wait for dialog to render
         setTimeout(async () => {
-          if (visualRef.current) {
-            await previewJourneyMapPDF(visualRef.current, journeyMap)
+          try {
+            if (visualRef.current) {
+              console.log('Ref available after timeout, exporting...')
+              await previewJourneyMapPDF(visualRef.current, journeyMap)
+              toast({
+                title: 'Success',
+                description: 'PDF opened in new tab',
+              })
+            } else {
+              console.error('Ref not available after timeout')
+              toast({
+                title: 'Error',
+                description: 'Could not capture journey map. Please try again.',
+                variant: 'destructive',
+              })
+            }
+          } catch (error) {
+            console.error('PDF export error (timeout):', error)
+            toast({
+              title: 'Error',
+              description: error instanceof Error ? error.message : 'Failed to generate PDF',
+              variant: 'destructive',
+            })
           }
-        }, 500)
+        }, 1000)
       }
     } catch (error) {
       console.error('PDF export error:', error)
       toast({
         title: 'Error',
-        description: 'Failed to generate PDF. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to generate PDF',
         variant: 'destructive',
       })
     }
@@ -76,7 +103,6 @@ export default function UserJourneyMapsPage() {
       <UserJourneyMapList
         projectId={projectId}
         onViewMap={(map) => setSelectedMap(map)}
-        onExportPDF={handleExportPDF}
       />
 
       {/* Create Dialog */}
