@@ -2,13 +2,14 @@
 
 import { useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, LayoutGrid, List, FileDown } from 'lucide-react'
+import { Plus, LayoutGrid, List } from 'lucide-react'
 import {
   UserJourneyMapList,
   UserJourneyMapFormDialog,
   UserJourneyMapDetail,
   UserJourneyMapVisualEditable,
 } from '@/components/features/user-journey-maps'
+import { PDFExportButton } from '@/components/features/user-journey-maps/PDFExportButton'
 import { UserJourneyMap } from '@/lib/types/database'
 import {
   Dialog,
@@ -18,70 +19,14 @@ import {
 } from '@/components/ui/dialog'
 import { useParams } from 'next/navigation'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { previewJourneyMapPDF } from '@/lib/utils/pdf-generator'
-import { useToast } from '@/hooks/use-toast'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
   const projectId = params.projectId as string
-  const { toast } = useToast()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
   const [viewMode, setViewMode] = useState<'visual' | 'detailed'>('visual')
   const visualRef = useRef<HTMLDivElement>(null)
-
-  const handleExportPDF = async (journeyMap: UserJourneyMap) => {
-    try {
-      // If dialog is open and showing this map, use the ref
-      if (selectedMap?.id === journeyMap.id && visualRef.current) {
-        console.log('Exporting PDF for open dialog, ref exists:', !!visualRef.current)
-        await previewJourneyMapPDF(visualRef.current, journeyMap)
-        toast({
-          title: 'Success',
-          description: 'PDF opened in new tab',
-        })
-      } else {
-        // Open the dialog first, then export
-        console.log('Opening dialog first before export')
-        setSelectedMap(journeyMap)
-        setViewMode('visual')
-        // Wait for dialog to render
-        setTimeout(async () => {
-          try {
-            if (visualRef.current) {
-              console.log('Ref available after timeout, exporting...')
-              await previewJourneyMapPDF(visualRef.current, journeyMap)
-              toast({
-                title: 'Success',
-                description: 'PDF opened in new tab',
-              })
-            } else {
-              console.error('Ref not available after timeout')
-              toast({
-                title: 'Error',
-                description: 'Could not capture journey map. Please try again.',
-                variant: 'destructive',
-              })
-            }
-          } catch (error) {
-            console.error('PDF export error (timeout):', error)
-            toast({
-              title: 'Error',
-              description: error instanceof Error ? error.message : 'Failed to generate PDF',
-              variant: 'destructive',
-            })
-          }
-        }, 1000)
-      }
-    } catch (error) {
-      console.error('PDF export error:', error)
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to generate PDF',
-        variant: 'destructive',
-      })
-    }
-  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -119,14 +64,14 @@ export default function UserJourneyMapsPage() {
             <div className="flex items-center justify-between">
               <DialogTitle className="text-lg">Journey Map</DialogTitle>
               <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => selectedMap && handleExportPDF(selectedMap)}
-                >
-                  <FileDown className="h-4 w-4 mr-2" />
-                  Export PDF
-                </Button>
+                {selectedMap && (
+                  <PDFExportButton
+                    journeyMap={selectedMap}
+                    elementRef={visualRef}
+                    variant="outline"
+                    size="sm"
+                  />
+                )}
                 <ToggleGroup type="single" value={viewMode} onValueChange={(value) => value && setViewMode(value as 'visual' | 'detailed')}>
                   <ToggleGroupItem value="visual" aria-label="Visual view" size="sm">
                     <LayoutGrid className="h-4 w-4 mr-1" />
