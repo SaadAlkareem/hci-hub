@@ -4,16 +4,18 @@ import { useCallback, useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { FileDown } from 'lucide-react'
 import { UserJourneyMap } from '@/lib/types/database'
-import { UserJourneyMapExport } from './UserJourneyMapExport'
+import { UserJourneyMapVisualExport } from './UserJourneyMapVisualExport'
+import { UserJourneyMapDetailedExport } from './UserJourneyMapDetailedExport'
 import { useToast } from '@/hooks/use-toast'
 
 interface PDFExportButtonProps {
   journeyMap: UserJourneyMap
+  viewMode: 'visual' | 'detailed'
   variant?: 'outline' | 'default' | 'ghost'
   size?: 'default' | 'sm' | 'lg' | 'icon'
 }
 
-export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
+export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
   const [isExporting, setIsExporting] = useState(false)
   const [showExportContainer, setShowExportContainer] = useState(false)
   const exportRef = useRef<HTMLDivElement>(null)
@@ -85,8 +87,9 @@ export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }
         creator: 'HCI Hub',
       })
 
-      // Save the PDF
-      const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_journey_map.pdf`
+      // Save the PDF with view mode indicator
+      const viewSuffix = viewMode === 'visual' ? 'visual' : 'detailed'
+      const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${viewSuffix}_journey_map.pdf`
       pdf.save(fileName)
 
       toast({
@@ -104,7 +107,7 @@ export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }
       setIsExporting(false)
       setShowExportContainer(false)
     }
-  }, [isExporting, journeyMap, toast])
+  }, [isExporting, journeyMap, viewMode, toast])
 
   return (
     <>
@@ -119,7 +122,8 @@ export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }
       </Button>
 
       {/* Hidden export container */}
-      {showExportContainer && <UserJourneyMapExport ref={exportRef} journeyMap={journeyMap} />}
+      {showExportContainer && viewMode === 'visual' && <UserJourneyMapVisualExport ref={exportRef} journeyMap={journeyMap} />}
+      {showExportContainer && viewMode === 'detailed' && <UserJourneyMapDetailedExport ref={exportRef} journeyMap={journeyMap} />}
     </>
   )
 }

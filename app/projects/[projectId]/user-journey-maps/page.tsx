@@ -66,6 +66,7 @@ export default function UserJourneyMapsPage() {
                 {selectedMap && (
                   <PDFExportButton
                     journeyMap={selectedMap}
+                    viewMode={viewMode}
                     variant="outline"
                     size="sm"
                   />
