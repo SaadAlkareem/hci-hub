@@ -64,20 +64,50 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         format: 'a4',
       })
 
-      // Calculate image dimensions to fit A4 landscape exactly
+      // Calculate image dimensions to fit width
       const imgWidth = pdfWidth
       const imgHeight = (canvas.height * pdfWidth) / canvas.width
 
-      // If image height exceeds page height, scale down
-      const finalWidth = imgHeight > pdfHeight ? (canvas.width * pdfHeight) / canvas.height : imgWidth
-      const finalHeight = imgHeight > pdfHeight ? pdfHeight : imgHeight
-
-      // Add image to PDF (centered)
-      const xOffset = (pdfWidth - finalWidth) / 2
-      const yOffset = (pdfHeight - finalHeight) / 2
-
       const imgData = canvas.toDataURL('image/jpeg', 0.95)
-      pdf.addImage(imgData, 'JPEG', xOffset, yOffset, finalWidth, finalHeight)
+
+      // If content fits in one page, center it
+      if (imgHeight <= pdfHeight) {
+        const yOffset = (pdfHeight - imgHeight) / 2
+        pdf.addImage(imgData, 'JPEG', 0, yOffset, imgWidth, imgHeight)
+      } else {
+        // Content exceeds one page - scale to fit or use multiple pages
+        // For detailed view with many stages, allow multiple pages
+        if (viewMode === 'detailed') {
+          // Multi-page: split content across pages
+          const pagesNeeded = Math.ceil(imgHeight / pdfHeight)
+
+          for (let page = 0; page < pagesNeeded; page++) {
+            if (page > 0) {
+              pdf.addPage()
+            }
+
+            // Calculate what portion of the image goes on this page
+            const sourceY = page * pdfHeight
+            const sourceHeight = Math.min(pdfHeight, imgHeight - sourceY)
+
+            // Add image slice for this page
+            pdf.addImage(
+              imgData,
+              'JPEG',
+              0,
+              -(page * pdfHeight),
+              imgWidth,
+              imgHeight
+            )
+          }
+        } else {
+          // Visual view: fit to single page by scaling down
+          const scaledWidth = (canvas.width * pdfHeight) / canvas.height
+          const scaledHeight = pdfHeight
+          const xOffset = (pdfWidth - scaledWidth) / 2
+          pdf.addImage(imgData, 'JPEG', xOffset, 0, scaledWidth, scaledHeight)
+        }
+      }
 
       // Add metadata
       pdf.setProperties({
