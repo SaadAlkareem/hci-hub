@@ -87,10 +87,6 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
               pdf.addPage()
             }
 
-            // Calculate what portion of the image goes on this page
-            const sourceY = page * pdfHeight
-            const sourceHeight = Math.min(pdfHeight, imgHeight - sourceY)
-
             // Add image slice for this page
             pdf.addImage(
               imgData,
