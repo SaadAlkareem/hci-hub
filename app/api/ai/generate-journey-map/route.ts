@@ -21,9 +21,9 @@ export async function POST(request: Request) {
     }
 
     // 2. Get API key from environment
-    const apiKey = process.env.AIML_API_KEY
+    const apiKey = process.env.OPENAI_API_KEY
     if (!apiKey) {
-      console.error('AIML_API_KEY is not set in environment variables')
+      console.error('OPENAI_API_KEY is not set in environment variables')
       return NextResponse.json(
         { error: 'AI service not configured' },
         { status: 500 }
@@ -40,11 +40,11 @@ export async function POST(request: Request) {
       )
     }
 
-    console.log('🤖 Calling AIML API with model:', model)
+    console.log('🤖 Calling OpenAI API with model:', model)
     console.log('📝 Prompt length:', prompt.length, 'characters')
 
-    // 4. Call AIML API
-    const aiResponse = await fetch('https://api.aimlapi.com/chat/completions', {
+    // 4. Call OpenAI API
+    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
 
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text()
-      console.error('AIML API error:', errorText)
+      console.error('OpenAI API error:', errorText)
       return NextResponse.json(
         { error: 'AI service error', details: errorText },
         { status: aiResponse.status }
