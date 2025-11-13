@@ -65,6 +65,7 @@ export default function UserJourneyMapsPage() {
               <div className="flex items-center gap-2">
                 {selectedMap && (
                   <PDFExportButton
+                    journeyMap={selectedMap}
                     variant="outline"
                     size="sm"
                   />
