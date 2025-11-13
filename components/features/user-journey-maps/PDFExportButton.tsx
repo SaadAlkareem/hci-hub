@@ -47,40 +47,46 @@ export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', s
         backgroundColor: '#ffffff',
         allowTaint: true,
         onclone: (clonedDoc) => {
-          // Fix unsupported lab() colors by forcing all elements to use computed RGB values
+          // Fix unsupported lab() colors by completely replacing all styles with computed RGB values
           const clonedElement = clonedDoc.querySelector('[data-journey-map-visual]')
-          if (clonedElement) {
-            const originalElement = elementRef.current
-            if (originalElement) {
-              // Get all elements from both original and cloned DOMs
-              const originalElements = originalElement.querySelectorAll('*')
-              const clonedElements = clonedElement.querySelectorAll('*')
+          if (clonedElement && elementRef.current) {
+            // Get all elements including SVG elements
+            const originalElements = Array.from(elementRef.current.querySelectorAll('*'))
+            const clonedElements = Array.from(clonedElement.querySelectorAll('*'))
 
-              // Copy computed styles from original to cloned elements
-              originalElements.forEach((origEl, index) => {
-                if (index < clonedElements.length) {
-                  const clonedEl = clonedElements[index] as HTMLElement
-                  const computedStyle = window.getComputedStyle(origEl)
+            // Also process the root element
+            originalElements.unshift(elementRef.current)
+            clonedElements.unshift(clonedElement as Element)
 
-                  // Override with computed RGB values to avoid lab() parsing
-                  if (computedStyle.color && computedStyle.color !== 'rgba(0, 0, 0, 0)') {
-                    clonedEl.style.color = computedStyle.color
+            // Copy all computed styles to avoid any lab() color parsing
+            originalElements.forEach((origEl, index) => {
+              if (index < clonedElements.length) {
+                const clonedEl = clonedElements[index] as HTMLElement | SVGElement
+                const computedStyle = window.getComputedStyle(origEl)
+
+                // For all elements, copy essential color-related properties
+                const colorProps = [
+                  'color', 'backgroundColor', 'borderColor', 'borderTopColor',
+                  'borderRightColor', 'borderBottomColor', 'borderLeftColor',
+                  'outlineColor', 'textDecorationColor', 'fill', 'stroke'
+                ]
+
+                colorProps.forEach(prop => {
+                  const value = computedStyle.getPropertyValue(prop)
+                  if (value && value !== 'rgba(0, 0, 0, 0)' && value !== 'none' && value !== 'transparent') {
+                    clonedEl.style.setProperty(prop, value, 'important')
                   }
-                  if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
-                    clonedEl.style.backgroundColor = computedStyle.backgroundColor
-                  }
-                  if (computedStyle.borderColor) {
-                    clonedEl.style.borderColor = computedStyle.borderColor
-                  }
-                  if (computedStyle.fill && computedStyle.fill !== 'none') {
-                    clonedEl.style.fill = computedStyle.fill
-                  }
-                  if (computedStyle.stroke && computedStyle.stroke !== 'none') {
-                    clonedEl.style.stroke = computedStyle.stroke
-                  }
-                }
-              })
-            }
+                })
+              }
+            })
+
+            // Remove all <style> tags from cloned document to prevent lab() parsing
+            const styleTags = clonedDoc.querySelectorAll('style')
+            styleTags.forEach(tag => tag.remove())
+
+            // Remove all <link> tags to external stylesheets
+            const linkTags = clonedDoc.querySelectorAll('link[rel="stylesheet"]')
+            linkTags.forEach(tag => tag.remove())
           }
         },
       })
