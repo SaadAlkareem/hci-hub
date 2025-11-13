@@ -12,10 +12,9 @@ import { USE_LOCAL_STORAGE } from '@/lib/config/environment'
 interface UserJourneyMapListProps {
   projectId: string
   onViewMap?: (journeyMap: UserJourneyMap) => void
-  onExportPDF?: (journeyMap: UserJourneyMap) => void
 }
 
-export function UserJourneyMapList({ projectId, onViewMap, onExportPDF }: UserJourneyMapListProps) {
+export function UserJourneyMapList({ projectId, onViewMap }: UserJourneyMapListProps) {
   // Use LocalStorage or Supabase based on config
   const supabaseQuery = useUserJourneyMaps(projectId)
   const localQuery = useUserJourneyMapsLocal(projectId)
@@ -64,7 +63,6 @@ export function UserJourneyMapList({ projectId, onViewMap, onExportPDF }: UserJo
           key={journeyMap.id}
           journeyMap={journeyMap}
           onView={onViewMap}
-          onExportPDF={onExportPDF}
         />
       ))}
     </div>
