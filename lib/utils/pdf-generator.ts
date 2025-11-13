@@ -1,8 +1,14 @@
 /**
  * PDF Generation Utility for User Journey Maps
  * Uses html2canvas and jsPDF to convert journey map visualizations to PDF
+ *
+ * IMPORTANT: This module must only be used in client components ('use client')
  */
 
+'use client'
+
+import html2canvas from 'html2canvas'
+import { jsPDF } from 'jspdf'
 import type { UserJourneyMap } from '@/lib/types/database'
 
 export interface PDFGenerationOptions {
@@ -34,31 +40,7 @@ export async function generateJourneyMapPDF(
 
   try {
     console.log('Starting PDF generation...')
-    console.log('Loading libraries...')
-
-    // Dynamic imports for client-side only libraries
-    let html2canvas: any
-    let jsPDF: any
-
-    try {
-      const html2canvasModule = await import('html2canvas')
-      html2canvas = html2canvasModule.default || html2canvasModule
-      console.log('html2canvas loaded:', typeof html2canvas)
-    } catch (importError) {
-      console.error('Failed to import html2canvas:', importError)
-      throw new Error(`Failed to load html2canvas: ${importError instanceof Error ? importError.message : 'Unknown error'}`)
-    }
-
-    try {
-      const jsPDFModule = await import('jspdf')
-      jsPDF = jsPDFModule.default || jsPDFModule.jsPDF || jsPDFModule
-      console.log('jsPDF loaded:', typeof jsPDF)
-    } catch (importError) {
-      console.error('Failed to import jsPDF:', importError)
-      throw new Error(`Failed to load jsPDF: ${importError instanceof Error ? importError.message : 'Unknown error'}`)
-    }
-
-    console.log('Libraries loaded, capturing element...')
+    console.log('Capturing element with html2canvas...')
 
     // Capture the element as canvas
     const canvas = await html2canvas(element, {
