@@ -3,8 +3,6 @@
  * Uses html2canvas and jsPDF to convert journey map visualizations to PDF
  */
 
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
 import type { UserJourneyMap } from '@/lib/types/database'
 
 export interface PDFGenerationOptions {
@@ -30,6 +28,10 @@ export async function generateJourneyMapPDF(
   } = options
 
   try {
+    // Dynamic imports for client-side only libraries
+    const html2canvas = (await import('html2canvas')).default
+    const jsPDF = (await import('jspdf')).default
+
     // Capture the element as canvas
     const canvas = await html2canvas(element, {
       scale,
