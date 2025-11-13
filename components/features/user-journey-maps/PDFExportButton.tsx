@@ -31,11 +31,63 @@ export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', s
 
     try {
       console.log('Starting PDF export...')
+      console.log('Loading PDF libraries...')
 
-      // Dynamic import only when button is clicked
-      const { previewJourneyMapPDF } = await import('@/lib/utils/pdf-generator')
+      // Load libraries dynamically
+      const html2canvasModule = await import('html2canvas')
+      const jsPDFModule = await import('jspdf')
 
-      await previewJourneyMapPDF(elementRef.current, journeyMap)
+      const html2canvas = html2canvasModule.default
+      const jsPDF = jsPDFModule.jsPDF
+
+      console.log('Libraries loaded, capturing element...')
+
+      // Capture the element as canvas
+      const canvas = await html2canvas(elementRef.current, {
+        scale: 2,
+        useCORS: true,
+        logging: true,
+        backgroundColor: '#ffffff',
+        allowTaint: true,
+        foreignObjectRendering: false,
+      })
+
+      console.log('Canvas captured:', canvas.width, 'x', canvas.height)
+
+      // Calculate PDF dimensions (A4 landscape)
+      const imgWidth = 297 // A4 width in mm (landscape)
+      const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+      console.log('Creating PDF with dimensions:', imgWidth, 'x', imgHeight)
+
+      // Create PDF
+      const pdf = new jsPDF({
+        orientation: imgHeight > imgWidth ? 'portrait' : 'landscape',
+        unit: 'mm',
+        format: 'a4',
+      })
+
+      // Add image to PDF
+      const imgData = canvas.toDataURL('image/jpeg', 0.95)
+      pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight)
+
+      // Add metadata
+      pdf.setProperties({
+        title: `User Journey Map - ${journeyMap.title}`,
+        subject: journeyMap.description || 'User Journey Map',
+        author: 'HCI Hub',
+        creator: 'HCI Hub Journey Map Tool',
+      })
+
+      console.log('PDF created successfully')
+
+      // Open in new tab
+      const blob = pdf.output('blob')
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank')
+
+      // Cleanup after a delay
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
 
       toast({
         title: 'Success',
