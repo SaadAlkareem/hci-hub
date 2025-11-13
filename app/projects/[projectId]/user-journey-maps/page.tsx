@@ -86,7 +86,7 @@ export default function UserJourneyMapsPage() {
             </div>
           </DialogHeader>
           {selectedMap && (
-            <div className="flex-1 overflow-y-auto px-4 py-4" ref={visualRef}>
+            <div className="flex-1 overflow-y-auto px-4 py-4" ref={visualRef} data-journey-map-visual>
               {viewMode === 'visual' ? (
                 <UserJourneyMapVisualEditable
                   journeyMap={selectedMap}

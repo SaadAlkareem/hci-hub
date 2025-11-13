@@ -46,7 +46,43 @@ export function PDFExportButton({ journeyMap, elementRef, variant = 'outline', s
         logging: false,
         backgroundColor: '#ffffff',
         allowTaint: true,
-        foreignObjectRendering: false,
+        onclone: (clonedDoc) => {
+          // Fix unsupported lab() colors by forcing all elements to use computed RGB values
+          const clonedElement = clonedDoc.querySelector('[data-journey-map-visual]')
+          if (clonedElement) {
+            const originalElement = elementRef.current
+            if (originalElement) {
+              // Get all elements from both original and cloned DOMs
+              const originalElements = originalElement.querySelectorAll('*')
+              const clonedElements = clonedElement.querySelectorAll('*')
+
+              // Copy computed styles from original to cloned elements
+              originalElements.forEach((origEl, index) => {
+                if (index < clonedElements.length) {
+                  const clonedEl = clonedElements[index] as HTMLElement
+                  const computedStyle = window.getComputedStyle(origEl)
+
+                  // Override with computed RGB values to avoid lab() parsing
+                  if (computedStyle.color && computedStyle.color !== 'rgba(0, 0, 0, 0)') {
+                    clonedEl.style.color = computedStyle.color
+                  }
+                  if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+                    clonedEl.style.backgroundColor = computedStyle.backgroundColor
+                  }
+                  if (computedStyle.borderColor) {
+                    clonedEl.style.borderColor = computedStyle.borderColor
+                  }
+                  if (computedStyle.fill && computedStyle.fill !== 'none') {
+                    clonedEl.style.fill = computedStyle.fill
+                  }
+                  if (computedStyle.stroke && computedStyle.stroke !== 'none') {
+                    clonedEl.style.stroke = computedStyle.stroke
+                  }
+                }
+              })
+            }
+          }
+        },
       })
 
       // Calculate PDF dimensions (A4 landscape)
