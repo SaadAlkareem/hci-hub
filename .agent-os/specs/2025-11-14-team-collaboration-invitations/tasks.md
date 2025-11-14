@@ -81,16 +81,16 @@
   - [ ] 8.6 Update ProjectTeamPage to integrate invitation management and team display
   - [ ] 8.7 Verify all team display component tests pass
 
-- [ ] 9. Data Layer - React Query Hooks
-  - [ ] 9.1 Write tests for useInvitations custom hook
-  - [ ] 9.2 Create useInvitations hook for fetching email invitations with pagination
-  - [ ] 9.3 Write tests for useInvitationLinks custom hook
-  - [ ] 9.4 Create useInvitationLinks hook for fetching invitation links with caching
-  - [ ] 9.5 Write tests for useSendInvitation mutation hook
-  - [ ] 9.6 Create useSendInvitation mutation hook with optimistic updates and error handling
-  - [ ] 9.7 Create useAcceptInvitation, useDeclineInvitation, and useRedeemLink mutation hooks
-  - [ ] 9.8 Create useCancelInvitation, useUpdateLink, and useDeleteLink mutation hooks
-  - [ ] 9.9 Verify all data layer hooks work correctly with proper cache invalidation
+- [x] 9. Data Layer - React Query Hooks
+  - [x] 9.1 Write tests for useInvitations custom hook
+  - [x] 9.2 Create useInvitations hook for fetching email invitations with pagination
+  - [x] 9.3 Write tests for useInvitationLinks custom hook
+  - [x] 9.4 Create useInvitationLinks hook for fetching invitation links with caching
+  - [x] 9.5 Write tests for useSendInvitation mutation hook
+  - [x] 9.6 Create useSendInvitation mutation hook with optimistic updates and error handling
+  - [x] 9.7 Create useAcceptInvitation, useDeclineInvitation, and useRedeemLink mutation hooks
+  - [x] 9.8 Create useCancelInvitation, useUpdateLink, and useDeleteLink mutation hooks
+  - [x] 9.9 Verify all data layer hooks work correctly with proper cache invalidation
 
 - [ ] 10. Integration & User Flows
   - [ ] 10.1 Integrate invitation management into project settings/team page
