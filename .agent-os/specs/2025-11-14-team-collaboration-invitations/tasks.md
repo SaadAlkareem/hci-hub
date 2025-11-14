@@ -2,15 +2,15 @@
 
 ## Tasks
 
-- [ ] 1. Database Schema & Migration Setup
-  - [ ] 1.1 Create migration file for project_invitations table with all fields, constraints, and indexes
-  - [ ] 1.2 Create migration file for invitation_links table with all fields, constraints, and indexes
-  - [ ] 1.3 Add invited_by, invitation_source, and invitation_accepted_at columns to project_members table
-  - [ ] 1.4 Implement Row Level Security policies for project_invitations table
-  - [ ] 1.5 Implement Row Level Security policies for invitation_links table
-  - [ ] 1.6 Create triggers for updated_at timestamps on new tables
-  - [ ] 1.7 Test migration execution and verify all tables, indexes, and policies are created correctly
-  - [ ] 1.8 Create rollback migration script for safe revert if needed
+- [x] 1. Database Schema & Migration Setup
+  - [x] 1.1 Create migration file for project_invitations table with all fields, constraints, and indexes
+  - [x] 1.2 Create migration file for invitation_links table with all fields, constraints, and indexes
+  - [x] 1.3 Add invited_by, invitation_source, and invitation_accepted_at columns to project_members table
+  - [x] 1.4 Implement Row Level Security policies for project_invitations table
+  - [x] 1.5 Implement Row Level Security policies for invitation_links table
+  - [x] 1.6 Create triggers for updated_at timestamps on new tables
+  - [x] 1.7 Test migration execution and verify all tables, indexes, and policies are created correctly
+  - [x] 1.8 Create rollback migration script for safe revert if needed
 
 - [ ] 2. Email Service Integration & Templates
   - [ ] 2.1 Install Resend and React Email dependencies (resend, @react-email/components, @react-email/render)
