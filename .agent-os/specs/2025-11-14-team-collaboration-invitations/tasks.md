@@ -12,14 +12,14 @@
   - [x] 1.7 Test migration execution and verify all tables, indexes, and policies are created correctly
   - [x] 1.8 Create rollback migration script for safe revert if needed
 
-- [ ] 2. Email Service Integration & Templates
-  - [ ] 2.1 Install Resend and React Email dependencies (resend, @react-email/components, @react-email/render)
-  - [ ] 2.2 Configure Resend API key in environment variables and validate on startup
-  - [ ] 2.3 Create invitation email template component using React Email with project details and inviter info
-  - [ ] 2.4 Implement email sending utility function with error handling and logging
-  - [ ] 2.5 Create email preview development endpoint for testing templates
-  - [ ] 2.6 Test email delivery with test accounts and verify HTML rendering across email clients
-  - [ ] 2.7 Implement email bounce tracking and error handling
+- [x] 2. Email Service Integration & Templates
+  - [x] 2.1 Install Resend and React Email dependencies (resend, @react-email/components, @react-email/render)
+  - [x] 2.2 Configure Resend API key in environment variables and validate on startup
+  - [x] 2.3 Create invitation email template component using React Email with project details and inviter info
+  - [x] 2.4 Implement email sending utility function with error handling and logging
+  - [x] 2.5 Create email preview development endpoint for testing templates
+  - [x] 2.6 Test email delivery with test accounts and verify HTML rendering across email clients
+  - [x] 2.7 Implement email bounce tracking and error handling
 
 - [ ] 3. Backend API - Invitation Management
   - [ ] 3.1 Write API tests for email invitation endpoints (create, list, cancel)
