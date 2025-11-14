@@ -21,16 +21,16 @@
   - [x] 2.6 Test email delivery with test accounts and verify HTML rendering across email clients
   - [x] 2.7 Implement email bounce tracking and error handling
 
-- [ ] 3. Backend API - Invitation Management
-  - [ ] 3.1 Write API tests for email invitation endpoints (create, list, cancel)
-  - [ ] 3.2 Implement POST /api/projects/:projectId/invitations/email endpoint with validation and email sending
-  - [ ] 3.3 Implement GET /api/projects/:projectId/invitations/email endpoint with pagination and filtering
-  - [ ] 3.4 Implement PATCH /api/invitations/:invitationId/cancel endpoint with permission checks
-  - [ ] 3.5 Write API tests for invitation link endpoints (create, list, update, delete)
-  - [ ] 3.6 Implement POST /api/projects/:projectId/invitations/link endpoint with token generation
-  - [ ] 3.7 Implement GET /api/projects/:projectId/invitations/link endpoint with usage stats
-  - [ ] 3.8 Implement PATCH and DELETE endpoints for invitation link management
-  - [ ] 3.9 Verify all API tests pass and error handling works correctly
+- [x] 3. Backend API - Invitation Management
+  - [x] 3.1 Write API tests for email invitation endpoints (create, list, cancel)
+  - [x] 3.2 Implement POST /api/projects/:projectId/invitations/email endpoint with validation and email sending
+  - [x] 3.3 Implement GET /api/projects/:projectId/invitations/email endpoint with pagination and filtering
+  - [x] 3.4 Implement PATCH /api/invitations/:invitationId/cancel endpoint with permission checks
+  - [x] 3.5 Write API tests for invitation link endpoints (create, list, update, delete)
+  - [x] 3.6 Implement POST /api/projects/:projectId/invitations/link endpoint with token generation
+  - [x] 3.7 Implement GET /api/projects/:projectId/invitations/link endpoint with usage stats
+  - [x] 3.8 Implement PATCH and DELETE endpoints for invitation link management
+  - [x] 3.9 Verify all API tests pass and error handling works correctly
 
 - [ ] 4. Backend API - Invitation Acceptance
   - [ ] 4.1 Write API tests for invitation acceptance flow (get details, accept, decline, redeem)
