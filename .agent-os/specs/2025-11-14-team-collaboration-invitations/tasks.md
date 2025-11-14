@@ -32,15 +32,15 @@
   - [x] 3.8 Implement PATCH and DELETE endpoints for invitation link management
   - [x] 3.9 Verify all API tests pass and error handling works correctly
 
-- [ ] 4. Backend API - Invitation Acceptance
-  - [ ] 4.1 Write API tests for invitation acceptance flow (get details, accept, decline, redeem)
-  - [ ] 4.2 Implement GET /api/invites/:token endpoint for public invitation details
-  - [ ] 4.3 Implement GET /api/invitations/pending endpoint for user's pending invitations
-  - [ ] 4.4 Implement POST /api/invitations/:invitationId/accept endpoint with project_members creation
-  - [ ] 4.5 Implement POST /api/invitations/:invitationId/decline endpoint with status update
-  - [ ] 4.6 Implement POST /api/invites/:token/redeem endpoint for link-based joins
-  - [ ] 4.7 Add rate limiting middleware to all invitation endpoints
-  - [ ] 4.8 Verify all acceptance flow tests pass and edge cases are handled
+- [x] 4. Backend API - Invitation Acceptance
+  - [x] 4.1 Write API tests for invitation acceptance flow (get details, accept, decline, redeem)
+  - [x] 4.2 Implement GET /api/invites/:token endpoint for public invitation details
+  - [x] 4.3 Implement GET /api/invitations/pending endpoint for user's pending invitations
+  - [x] 4.4 Implement POST /api/invitations/:invitationId/accept endpoint with project_members creation
+  - [x] 4.5 Implement POST /api/invitations/:invitationId/decline endpoint with status update
+  - [x] 4.6 Implement POST /api/invites/:token/redeem endpoint for link-based joins
+  - [x] 4.7 Add rate limiting middleware to all invitation endpoints
+  - [x] 4.8 Verify all acceptance flow tests pass and edge cases are handled
 
 - [ ] 5. Frontend Components - Invitation Forms
   - [ ] 5.1 Write component tests for InviteByEmailForm component
