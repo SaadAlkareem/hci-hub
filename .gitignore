@@ -39,4 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.idea/workspace.xml
+
+# IDEs and editors
+/.idea/*
+!/.idea/.gitignore
+!/.idea/*.iml
+!/.idea/modules.xml
+!/.idea/vcs.xml
+!/.idea/inspectionProfiles/
