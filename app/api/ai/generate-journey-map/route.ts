@@ -1,0 +1,220 @@
+// File: app/api/ai/generate-journey-map/route.ts
+
+import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import type { JourneyStage } from '@/lib/types/database'
+
+/**
+ * @method POST
+ * @description Generate journey map stages using AI
+ */
+export async function POST(request: Request) {
+  try {
+    // 1. Authenticate user
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // 2. Get API key from environment
+    const apiKey = process.env.OPENAI_API_KEY
+    if (!apiKey) {
+      console.error('OPENAI_API_KEY is not set in environment variables')
+      return NextResponse.json(
+        { error: 'AI service not configured' },
+        { status: 500 }
+      )
+    }
+
+    // 3. Parse request body
+    const { prompt, model = 'gpt-4o' } = await request.json()
+
+    if (!prompt) {
+      return NextResponse.json(
+        { error: 'Prompt is required' },
+        { status: 400 }
+      )
+    }
+
+    console.log('🤖 Calling OpenAI API with model:', model)
+    console.log('📝 Prompt length:', prompt.length, 'characters')
+
+    // 4. Call OpenAI API
+    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are an expert UX researcher and designer. Generate detailed, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON.',
+          },
+          {
+            role: 'user',
+            content: prompt,
+          },
+        ],
+        temperature: 0.7,
+        max_tokens: 4000,
+      }),
+    })
+
+    if (!aiResponse.ok) {
+      const errorText = await aiResponse.text()
+      console.error('OpenAI API error:', errorText)
+      return NextResponse.json(
+        { error: 'AI service error', details: errorText },
+        { status: aiResponse.status }
+      )
+    }
+
+    const aiData = await aiResponse.json()
+    const aiContent = aiData.choices?.[0]?.message?.content
+
+    if (!aiContent) {
+      console.error('No content in AI response:', aiData)
+      return NextResponse.json(
+        { error: 'No response from AI' },
+        { status: 500 }
+      )
+    }
+
+    console.log('✅ AI Response received, length:', aiContent.length)
+
+    // 5. Parse the AI response
+    const stages = parseAIResponseToStages(aiContent)
+
+    if (!stages || stages.length === 0) {
+      console.error('Failed to parse stages from AI response')
+      return NextResponse.json(
+        {
+          error: 'Failed to parse AI response',
+          rawResponse: aiContent
+        },
+        { status: 500 }
+      )
+    }
+
+    console.log('✅ Parsed', stages.length, 'stages successfully')
+
+    // 6. Return parsed stages
+    return NextResponse.json({
+      stages,
+      rawResponse: aiContent,
+      model: aiData.model,
+      usage: aiData.usage,
+    })
+
+  } catch (error: unknown) {
+    console.error('Error in generate-journey-map API:', error)
+    return NextResponse.json(
+      {
+        error: 'Internal server error',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
+}
+
+/**
+ * AI Response Stage Interface
+ * Supports multiple naming conventions from different AI models
+ */
+interface AIStageResponse {
+  // Name variants
+  name?: string
+  stageName?: string
+  'Stage Name'?: string
+
+  // Description variants
+  description?: string
+  Description?: string
+
+  // Actions variants
+  actions?: string[]
+  Actions?: string[]
+
+  // Thoughts variants
+  thoughts?: string[]
+  Thoughts?: string[]
+
+  // Emotions variants
+  emotions?: number
+  Emotions?: number
+
+  // Pain Points variants
+  painPoints?: string[]
+  'Pain Points'?: string[]
+  painpoints?: string[]
+
+  // Touchpoints variants
+  touchpoints?: string[]
+  Touchpoints?: string[]
+}
+
+/**
+ * Parse AI response and extract journey stages
+ * Supports multiple naming conventions from different AI models
+ */
+function parseAIResponseToStages(aiContent: string): JourneyStage[] {
+  try {
+    // Try to find JSON in the response (handles markdown code blocks)
+    const jsonMatch = aiContent.match(/\[[\s\S]*\]/)
+
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]) as AIStageResponse[]
+
+      // Validate and transform the stages
+      return parsed.map((stage: AIStageResponse) => transformStage(stage))
+    }
+
+    // If no JSON found, try to parse as full JSON object
+    const fullParse = JSON.parse(aiContent) as AIStageResponse[]
+    if (Array.isArray(fullParse)) {
+      return fullParse.map((stage: AIStageResponse) => transformStage(stage))
+    }
+
+    console.error('Could not find valid JSON in AI response')
+    return []
+
+  } catch (error) {
+    console.error('Error parsing AI response:', error)
+    console.log('Raw AI content:', aiContent.substring(0, 500))
+    return []
+  }
+}
+
+/**
+ * Transform AI stage response to JourneyStage
+ * Handles multiple naming conventions (camelCase, PascalCase, "Spaced Words")
+ */
+function transformStage(stage: AIStageResponse): JourneyStage {
+  return {
+    name: stage.name || stage.stageName || stage['Stage Name'] || 'Unnamed Stage',
+    description: stage.description || stage.Description || '',
+    actions: Array.isArray(stage.actions || stage.Actions)
+      ? (stage.actions || stage.Actions || [])
+      : [],
+    thoughts: Array.isArray(stage.thoughts || stage.Thoughts)
+      ? (stage.thoughts || stage.Thoughts || [])
+      : [],
+    emotions: typeof (stage.emotions ?? stage.Emotions) === 'number'
+      ? Math.max(1, Math.min(5, stage.emotions ?? stage.Emotions ?? 3))
+      : 3,
+    painPoints: Array.isArray(stage.painPoints || stage['Pain Points'] || stage.painpoints)
+      ? (stage.painPoints || stage['Pain Points'] || stage.painpoints || [])
+      : [],
+    touchpoints: Array.isArray(stage.touchpoints || stage.Touchpoints)
+      ? (stage.touchpoints || stage.Touchpoints || [])
+      : [],
+  }
+}
