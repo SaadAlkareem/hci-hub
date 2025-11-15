@@ -38,9 +38,11 @@ export const createUserJourneyMapFormSchema = z.object({
   persona_id: z.string()
     .uuid('Invalid persona ID')
     .min(1, 'Persona selection is required'),
-  user_story_ids: z.array(z.string().uuid('Invalid user story ID'))
+  timeline: z.array(z.string().uuid('Invalid user story ID'))
     .min(1, 'At least one user story must be selected')
-    .max(20, 'Maximum 20 user stories allowed'),
+    .max(50, 'Maximum 50 user stories allowed in timeline'),
+  ai_optimize_timeline: z.boolean()
+    .default(false),
 })
 
 // Validation schema for creating a user journey map (with stages for API)
@@ -55,9 +57,11 @@ export const createUserJourneyMapSchema = z.object({
   persona_id: z.string()
     .uuid('Invalid persona ID')
     .min(1, 'Persona selection is required'),
-  user_story_ids: z.array(z.string().uuid('Invalid user story ID'))
+  timeline: z.array(z.string().uuid('Invalid user story ID'))
     .min(1, 'At least one user story must be selected')
-    .max(20, 'Maximum 20 user stories allowed'),
+    .max(50, 'Maximum 50 user stories allowed in timeline'),
+  ai_optimize_timeline: z.boolean()
+    .default(false),
   stages: z.array(journeyStageSchema)
     .min(1, 'At least one stage is required')
     .max(10, 'Maximum 10 stages allowed'),
@@ -72,6 +76,12 @@ export const updateUserJourneyMapSchema = z.object({
   description: z.string()
     .max(2000, 'Description must be 2000 characters or less')
     .nullable()
+    .optional(),
+  ai_optimize_timeline: z.boolean()
+    .optional(),
+  timeline: z.array(z.string().uuid('Invalid user story ID'))
+    .min(1, 'At least one user story must be selected')
+    .max(50, 'Maximum 50 user stories allowed in timeline')
     .optional(),
   stages: z.array(journeyStageSchema)
     .min(1, 'At least one stage is required')

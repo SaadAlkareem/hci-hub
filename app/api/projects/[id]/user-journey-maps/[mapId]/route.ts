@@ -44,7 +44,25 @@ export async function GET(
       return errorResponse('Failed to fetch user journey map', 500)
     }
 
-    return successResponse(journeyMap as UserJourneyMap)
+    // Fetch timeline entries
+    const { data: timelineEntries, error: timelineError } = await supabase
+      .from('user_journey_map_timeline')
+      .select('*')
+      .eq('journey_map_id', mapId)
+      .order('position', { ascending: true })
+
+    if (timelineError) {
+      console.error('Error fetching timeline:', timelineError)
+      return errorResponse('Failed to fetch timeline', 500)
+    }
+
+    // Combine journey map with timeline
+    const journeyMapWithTimeline = {
+      ...journeyMap,
+      timeline: timelineEntries || [],
+    }
+
+    return successResponse(journeyMapWithTimeline as UserJourneyMap)
   } catch (error) {
     console.error('Unexpected error in GET /api/projects/[id]/user-journey-maps/[mapId]:', error)
     return errorResponse('Internal server error', 500)
@@ -82,12 +100,12 @@ export async function PATCH(
       )
     }
 
-    const updates = parseResult.data
+    const { timeline, ...journeyMapUpdates } = parseResult.data
 
-    // Update user journey map (RLS policies will ensure user has access)
+    // Update user journey map fields (RLS policies will ensure user has access)
     const { data: journeyMap, error } = await supabase
       .from('user_journey_maps')
-      .update(updates)
+      .update(journeyMapUpdates)
       .eq('id', mapId)
       .eq('project_id', projectId)
       .select()
@@ -101,7 +119,50 @@ export async function PATCH(
       return errorResponse('Failed to update user journey map', 500)
     }
 
-    return successResponse(journeyMap as UserJourneyMap)
+    // Update timeline if provided
+    if (timeline && timeline.length > 0) {
+      // Delete existing timeline entries
+      const { error: deleteError } = await supabase
+        .from('user_journey_map_timeline')
+        .delete()
+        .eq('journey_map_id', mapId)
+
+      if (deleteError) {
+        console.error('Error deleting timeline entries:', deleteError)
+        return errorResponse('Failed to update timeline', 500)
+      }
+
+      // Insert new timeline entries
+      const timelineEntries = timeline.map((user_story_id, index) => ({
+        journey_map_id: mapId,
+        user_story_id,
+        position: index,
+      }))
+
+      const { error: insertError } = await supabase
+        .from('user_journey_map_timeline')
+        .insert(timelineEntries)
+
+      if (insertError) {
+        console.error('Error inserting timeline entries:', insertError)
+        return errorResponse('Failed to update timeline', 500)
+      }
+    }
+
+    // Fetch updated timeline
+    const { data: timelineEntries } = await supabase
+      .from('user_journey_map_timeline')
+      .select('*')
+      .eq('journey_map_id', mapId)
+      .order('position', { ascending: true })
+
+    // Combine journey map with timeline
+    const journeyMapWithTimeline = {
+      ...journeyMap,
+      timeline: timelineEntries || [],
+    }
+
+    return successResponse(journeyMapWithTimeline as UserJourneyMap)
   } catch (error) {
     console.error('Unexpected error in PATCH /api/projects/[id]/user-journey-maps/[mapId]:', error)
     return errorResponse('Internal server error', 500)

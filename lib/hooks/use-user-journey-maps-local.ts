@@ -86,7 +86,7 @@ export function useCreateUserJourneyMapLocal(projectId: string) {
         title: input.title,
         description: input.description ?? null,
         persona_id: input.persona_id,
-        user_story_ids: input.user_story_ids,
+        ai_optimize_timeline: input.ai_optimize_timeline,
         stages: input.stages,
         created_at: now,
         updated_at: now,

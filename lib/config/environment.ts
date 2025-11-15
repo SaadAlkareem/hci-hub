@@ -9,7 +9,7 @@
  * - true: Frontend mock data (no Supabase needed)
  * - false: Fetch from Supabase API
  */
-export const USE_MOCK_DATA = true
+export const USE_MOCK_DATA = false
 
 /**
  * Use AI API for Journey Map generation
@@ -23,7 +23,7 @@ export const USE_AI_API = true
  * - true: Store in browser LocalStorage (no Supabase needed)
  * - false: Store in Supabase database
  */
-export const USE_LOCAL_STORAGE = true
+export const USE_LOCAL_STORAGE = false
 
 /**
  * Legacy API_MODE for backwards compatibility

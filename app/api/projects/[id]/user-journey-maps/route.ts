@@ -36,33 +36,54 @@ export async function POST(
     )
   }
 
-  const { title, description, persona_id, user_story_ids, stages } = validation.data
+  const { title, description, persona_id, timeline, ai_optimize_timeline, stages } = validation.data
 
-  // 3. Prepare data for Supabase
+  // 3. Prepare data for Supabase (journey map)
   const journeyMapData = {
     project_id: projectId,
     created_by: user.id,
     title,
     description: description ?? null,
     persona_id,
-    user_story_ids,
+    ai_optimize_timeline: ai_optimize_timeline ?? false,
     stages,
   }
 
-  // 4. Query Supabase (insert)
-  const { data, error } = await supabase
+  // 4. Insert journey map
+  const { data: journeyMap, error: journeyMapError } = await supabase
     .from('user_journey_maps')
     .insert(journeyMapData)
     .select()
     .single()
 
-  if (error) {
-    console.error('Supabase error:', error.message)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  if (journeyMapError) {
+    console.error('Supabase error (journey map):', journeyMapError.message)
+    return NextResponse.json({ error: journeyMapError.message }, { status: 500 })
   }
 
-  // 5. Return JSON response
-  return NextResponse.json(data, { status: 201 })
+  // 5. Insert timeline entries
+  const timelineEntries = timeline.map((user_story_id, index) => ({
+    journey_map_id: journeyMap.id,
+    user_story_id,
+    position: index,
+  }))
+
+  const { error: timelineError } = await supabase
+    .from('user_journey_map_timeline')
+    .insert(timelineEntries)
+
+  if (timelineError) {
+    console.error('Supabase error (timeline):', timelineError.message)
+    // Rollback: delete the journey map
+    await supabase.from('user_journey_maps').delete().eq('id', journeyMap.id)
+    return NextResponse.json({ error: timelineError.message }, { status: 500 })
+  }
+
+  // 6. Return JSON response with timeline
+  return NextResponse.json(
+    { ...journeyMap, timeline: timelineEntries },
+    { status: 201 }
+  )
 }
 
 /**
@@ -90,9 +111,9 @@ export async function GET(
     return NextResponse.json({ error: 'Project ID is missing' }, { status: 400 })
   }
 
-  // 2. Query Supabase (select ALL)
+  // 2. Query Supabase (select ALL journey maps with timeline)
   try {
-    const { data, error } = await supabase
+    const { data: journeyMaps, error } = await supabase
       .from('user_journey_maps')
       .select('*')
       .eq('project_id', projectId)
@@ -106,8 +127,33 @@ export async function GET(
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    // 3. Return JSON response
-    return NextResponse.json(data)
+    // 3. Fetch timeline entries for all journey maps
+    if (!journeyMaps || journeyMaps.length === 0) {
+      return NextResponse.json([])
+    }
+
+    const journeyMapIds = journeyMaps.map(jm => jm.id)
+    const { data: timelineEntries, error: timelineError } = await supabase
+      .from('user_journey_map_timeline')
+      .select('*')
+      .in('journey_map_id', journeyMapIds)
+      .order('position', { ascending: true })
+
+    if (timelineError) {
+      console.error('Supabase error fetching timeline:', timelineError.message)
+      return NextResponse.json({ error: timelineError.message }, { status: 500 })
+    }
+
+    // 4. Combine journey maps with their timelines
+    const journeyMapsWithTimeline = journeyMaps.map(journeyMap => ({
+      ...journeyMap,
+      timeline: (timelineEntries || []).filter(
+        entry => entry.journey_map_id === journeyMap.id
+      ),
+    }))
+
+    // 5. Return JSON response
+    return NextResponse.json(journeyMapsWithTimeline)
 
   } catch (err: unknown) {
     console.error("Unexpected error in GET handler:", err)

@@ -71,7 +71,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       title: '',
       description: '',
       persona_id: '',
-      user_story_ids: [],
+      timeline: [],
+      ai_optimize_timeline: false,
     },
   })
 
@@ -97,9 +98,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         description: values.description || null,
         persona: selectedPersona,
         userStories: userStories,
-        timelineStoryIds: values.user_story_ids,
+        timelineStoryIds: values.timeline,
         selectedStages: selectedStages,
-        aiOptimizeTimeline: aiOptimizeTimeline,
+        aiOptimizeTimeline: values.ai_optimize_timeline,
       })
 
       console.log('✅ Prompt generated, length:', prompt.length)
@@ -178,7 +179,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         title: values.title,
         description: values.description || null,
         persona_id: values.persona_id,
-        user_story_ids: values.user_story_ids,
+        timeline: values.timeline,
+        ai_optimize_timeline: values.ai_optimize_timeline,
         stages,
       })
 
@@ -205,7 +207,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     personas.length > 0 &&
                     userStories.length > 0 &&
                     selectedStages.length > 0 &&
-                    form.watch('user_story_ids').length > 0
+                    form.watch('timeline').length > 0
 
   return (
     <>
@@ -294,7 +296,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
         <FormField
           control={form.control}
-          name="user_story_ids"
+          name="timeline"
           render={({ field }) => (
             <FormItem className="w-full max-w-full overflow-hidden">
               <FormLabel>User Story Journey *</FormLabel>
@@ -307,8 +309,11 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   selectedStoryIds={field.value}
                   onChange={field.onChange}
                   disabled={isLoading || userStories.length === 0}
-                  aiOptimizeTimeline={aiOptimizeTimeline}
-                  onAiOptimizeChange={setAiOptimizeTimeline}
+                  aiOptimizeTimeline={form.watch('ai_optimize_timeline')}
+                  onAiOptimizeChange={(value) => {
+                    form.setValue('ai_optimize_timeline', value)
+                    setAiOptimizeTimeline(value)
+                  }}
                 />
               </FormControl>
               {userStories.length === 0 && (

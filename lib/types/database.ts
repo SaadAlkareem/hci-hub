@@ -197,28 +197,56 @@ export interface JourneyStage {
   touchpoints: string[];
 }
 
-// Main User Journey Map interface
+// Main User Journey Map interface (matches database table)
 export interface UserJourneyMap {
   id: string;
   project_id: string;
   title: string;
   description: string | null;
-  persona_id: string; // Required: exactly 1 persona
-  user_story_ids: string[]; // Required: 1 to n user stories
+  persona_id: string; // Required: exactly 1 persona (FK to personas)
+  ai_optimize_timeline: boolean; // Whether AI was allowed to optimize timeline order
   stages: JourneyStage[];
   created_at: string;
   updated_at: string;
   created_by: string;
 }
 
+// User Journey Map Timeline entry (junction table)
+export interface UserJourneyMapTimeline {
+  id: string;
+  journey_map_id: string; // FK to user_journey_maps
+  user_story_id: string; // FK to user_stories
+  position: number; // Zero-based position in timeline
+  created_at: string;
+}
+
+// Extended User Journey Map with timeline (for UI display)
+export interface UserJourneyMapWithTimeline extends UserJourneyMap {
+  timeline: UserJourneyMapTimeline[];
+  // Optionally include the actual user stories for convenience
+  user_stories?: UserStory[];
+}
+
 // Data needed to create a new user journey map
-export type CreateUserJourneyMapData = Pick<
-  UserJourneyMap,
-  'title' | 'description' | 'persona_id' | 'user_story_ids' | 'stages'
->;
+export interface CreateUserJourneyMapData {
+  title: string;
+  description: string | null;
+  persona_id: string;
+  ai_optimize_timeline: boolean;
+  stages: JourneyStage[];
+  // Timeline is provided as an ordered array of user story IDs
+  timeline: string[]; // Array of user_story_ids in order
+}
 
 // Data needed to update a user journey map
-export type UpdateUserJourneyMapData = Partial<Omit<CreateUserJourneyMapData, 'persona_id' | 'user_story_ids'>>;
+export interface UpdateUserJourneyMapData {
+  title?: string;
+  description?: string | null;
+  ai_optimize_timeline?: boolean;
+  stages?: JourneyStage[];
+  // Timeline can be updated by providing a new ordered array
+  timeline?: string[]; // Array of user_story_ids in order
+}
 
 // --- End of User Journey Map Types ---
 
@@ -266,6 +294,11 @@ export type Database = {
         Row: UserJourneyMap;
         Insert: Omit<UserJourneyMap, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<UserJourneyMap, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>;
+      }
+      user_journey_map_timeline: {
+        Row: UserJourneyMapTimeline;
+        Insert: Omit<UserJourneyMapTimeline, 'id' | 'created_at'>;
+        Update: Partial<Omit<UserJourneyMapTimeline, 'id' | 'created_at' | 'journey_map_id'>>;
       }
     }
   }
