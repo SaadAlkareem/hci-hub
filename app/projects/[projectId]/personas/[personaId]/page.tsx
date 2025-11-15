@@ -554,7 +554,6 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
               label="Age"
               icon={Cake}
               field="age"
-              type="number"
               editablePersona={editablePersona}
               persona={persona}
               handleChange={handleChange} />

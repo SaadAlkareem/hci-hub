@@ -32,7 +32,7 @@ export default function MockupsTestPage({
     <div>
       <h1>Mockups Test Page</h1>
       <p>
-        Testing... Check the browser&apos;s developer console for results.
+        Testing... Check the browser's developer console for results.
       </p>
       {isLoading && <p>Loading...</p>}
       {/* Display API error message if it exists */}
