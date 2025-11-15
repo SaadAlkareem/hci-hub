@@ -50,7 +50,7 @@ interface UserJourneyMapFormProps {
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
   const { toast } = useToast()
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
-  const [aiPrompt, setAiPrompt] = useState<string>('')
+  const [aiPrompt] = useState<string>('')
   const [aiResponse, setAiResponse] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
   const [showResponseDialog, setShowResponseDialog] = useState(false)
@@ -63,7 +63,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
   // Fetch personas and user stories (environment-aware)
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
-  const { data: userStories = [], isLoading: userStoriesLoading } = useUserStories(projectId)
+  const { data: userStoriesData, isLoading: userStoriesLoading } = useUserStories(projectId)
+  const userStories = userStoriesData?.items ?? []
 
   const form = useForm<CreateUserJourneyMapFormInput>({
     resolver: zodResolver(createUserJourneyMapFormSchema),

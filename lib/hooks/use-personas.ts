@@ -12,7 +12,8 @@ const fetcher = async (url: string) => {
     const errorBody = await res.json()
     throw new Error(errorBody.error || 'Failed to fetch data')
   }
-  return res.json()
+  const json = await res.json()
+  return json.data
 }
 
 /**

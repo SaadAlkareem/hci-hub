@@ -187,7 +187,9 @@ export async function DELETE(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Delete user journey map (RLS policies will ensure user has access)
+    // Delete user journey map (timeline entries will be deleted automatically via CASCADE)
+    // Note: We don't delete timeline entries manually because there's a trigger that prevents
+    // deleting the last story from a timeline. CASCADE deletes bypass this trigger.
     const { error } = await supabase
       .from('user_journey_maps')
       .delete()

@@ -38,7 +38,14 @@ export default function EditableField({
         <input
           type={type}
           value={inputValue}
-          onChange={(e) => handleChange(field as string, e.target.value)}
+          onChange={(e) => {
+            const newValue = type === "number" && e.target.value !== ""
+              ? Number(e.target.value)
+              : e.target.value === "" && type === "number"
+              ? null
+              : e.target.value;
+            handleChange(field as string, newValue);
+          }}
           className="border p-1 w-full rounded"
         />
         <button
