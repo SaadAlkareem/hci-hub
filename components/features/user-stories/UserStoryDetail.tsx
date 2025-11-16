@@ -19,6 +19,8 @@ import { ArrowLeft, Edit, Trash2, Target, Calendar } from 'lucide-react'
 import { format } from 'date-fns'
 import type { UserStory } from '@/lib/types/database'
 import { UserStoryForm } from './UserStoryForm'
+import { DependencyList } from './DependencyList'
+import { useStoryDependencies, useUserStories } from '@/lib/hooks/use-user-stories'
 import { cn } from '@/lib/utils'
 
 interface UserStoryDetailProps {
@@ -41,6 +43,16 @@ export function UserStoryDetail({
   const router = useRouter()
   const [isEditMode, setIsEditMode] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+
+  // Fetch dependencies
+  const { data: dependenciesData, isLoading: isLoadingDependencies } = useStoryDependencies(
+    projectId,
+    story.id
+  )
+
+  // Fetch available stories for dependency selector
+  const { data: storiesData } = useUserStories(projectId)
+  const availableStories = storiesData?.items || []
 
   const handleBack = () => {
     router.push(`/projects/${projectId}/user-stories`)
@@ -69,6 +81,10 @@ export function UserStoryDetail({
     }
   }
 
+  const handleDependencyClick = (storyId: string) => {
+    router.push(`/projects/${projectId}/user-stories/${storyId}`)
+  }
+
   if (isEditMode) {
     return (
       <div className="space-y-6">
@@ -87,7 +103,9 @@ export function UserStoryDetail({
           </CardHeader>
           <CardContent>
             <UserStoryForm
+              projectId={projectId}
               defaultValues={story}
+              availableStories={availableStories}
               onSubmit={handleUpdate}
               isSubmitting={isUpdating}
               submitLabel="Save Changes"
@@ -221,6 +239,15 @@ export function UserStoryDetail({
           </div>
         </CardContent>
       </Card>
+
+      {/* Dependencies */}
+      <DependencyList
+        story={story}
+        outgoing={dependenciesData?.outgoing || []}
+        incoming={dependenciesData?.incoming || []}
+        isLoading={isLoadingDependencies}
+        onStoryClick={handleDependencyClick}
+      />
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

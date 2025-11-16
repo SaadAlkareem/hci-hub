@@ -25,7 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { AcceptanceCriteriaInput } from "./AcceptanceCriteriaInput"
-import type { UserStory } from "@/lib/types/database"
+import { DependencySelector } from "./DependencySelector"
+import type { UserStory, Dependency } from "@/lib/types/database"
 
 // Form schema combining create and update with client-side validation
 const userStoryFormSchema = z.object({
@@ -67,23 +68,33 @@ const userStoryFormSchema = z.object({
     },
     z.number()
       .int('Story points must be an integer')
-      .positive('Story points must be positive')
-      .max(100, 'Story points must be 100 or less')
+      .refine((val) => val === null || [1, 2, 3, 5, 8, 13].includes(val), {
+        message: 'Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)',
+      })
       .nullable()
   ),
+
+  dependencies: z.array(z.object({
+    story_id: z.string().uuid(),
+    type: z.enum(['blocks', 'requires', 'relates_to'])
+  })).default([]),
 })
 
 type UserStoryFormValues = z.infer<typeof userStoryFormSchema>
 
 interface UserStoryFormProps {
+  projectId: string
   defaultValues?: Partial<UserStory>
+  availableStories?: UserStory[]
   onSubmit: SubmitHandler<UserStoryFormValues>
   isSubmitting?: boolean
   submitLabel?: string
 }
 
 export function UserStoryForm({
+  projectId,
   defaultValues,
+  availableStories = [],
   onSubmit,
   isSubmitting = false,
   submitLabel = "Save User Story",
@@ -101,6 +112,9 @@ export function UserStoryForm({
       priority: (defaultValues?.priority || "medium") as UserStoryFormValues['priority'],
       status: (defaultValues?.status || "backlog") as UserStoryFormValues['status'],
       story_points: defaultValues?.story_points ?? null,
+      dependencies: Array.isArray(defaultValues?.dependencies)
+        ? defaultValues.dependencies
+        : [],
     },
   })
 
@@ -293,29 +307,63 @@ export function UserStoryForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Story Points</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="number"
-                      min="1"
-                      max="100"
-                      placeholder="Optional"
-                      disabled={isSubmitting}
-                      value={field.value ?? ""}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        field.onChange(value === "" ? null : value)
-                      }}
-                    />
-                  </FormControl>
+                  <Select
+                    onValueChange={(value) => field.onChange(value === 'none' ? null : Number(value))}
+                    value={field.value?.toString() ?? 'none'}
+                    disabled={isSubmitting}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select points" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">Not Estimated</SelectItem>
+                      <SelectItem value="1">1</SelectItem>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="5">5</SelectItem>
+                      <SelectItem value="8">8</SelectItem>
+                      <SelectItem value="13">13</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormDescription>
-                    Estimation (1-100)
+                    Fibonacci estimation (1, 2, 3, 5, 8, 13)
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
+        </div>
+
+        {/* Dependencies Section */}
+        <div className="space-y-4">
+          <div className="border-b pb-2">
+            <h3 className="text-lg font-semibold">Dependencies</h3>
+            <p className="text-sm text-muted-foreground">
+              Link this story to other stories it depends on or that depend on it
+            </p>
+          </div>
+
+          <FormField
+            control={form.control}
+            name="dependencies"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <DependencySelector
+                    currentStoryId={defaultValues?.id}
+                    availableStories={availableStories}
+                    value={field.value as Dependency[]}
+                    onChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
 
         {/* Submit Button */}

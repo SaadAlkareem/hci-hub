@@ -271,9 +271,11 @@ export function UserStoriesTable({
         const priority = row.getValue("priority") as UserStoryPriority | null;
         if (!priority) return <span className="text-muted-foreground">-</span>;
         return (
-          <Badge variant={priorityVariants[priority]} className="capitalize">
-            {priority}
-          </Badge>
+          <div className="text-center w-[64px]">
+            <Badge variant={priorityVariants[priority]} className="capitalize">
+              {priority}
+            </Badge>
+          </div>
         );
       },
     },
@@ -317,7 +319,7 @@ export function UserStoriesTable({
       },
       cell: ({ row }) => {
         const points = row.getValue("story_points") as number | null;
-        return <div className="text-center font-mono">{points ?? "-"}</div>;
+        return <div className="text-left pl-5 font-mono">{points ?? "-"}</div>;
       },
     },
     {
@@ -326,9 +328,11 @@ export function UserStoriesTable({
       cell: ({ row }) => {
         const method = row.original.generation_method;
         return (
-          <Badge variant="outline" className="capitalize text-xs">
-            {method === "ai_generated" ? "AI" : "Manual"}
-          </Badge>
+          <div className="text-center w-[64px]">
+            <Badge variant="outline" className="capitalize text-xs">
+              {method === "ai_generated" ? "AI" : "Manual"}
+            </Badge>
+          </div>
         );
       },
     },
