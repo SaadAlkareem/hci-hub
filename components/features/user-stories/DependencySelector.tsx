@@ -174,7 +174,7 @@ export function DependencySelector({
                 {filteredStories.map((story) => (
                   <CommandItem
                     key={story.id}
-                    value={story.id}
+                    value={`${story.title} ${story.user_role} ${story.action}`}
                     onSelect={() => handleAddDependency(story.id)}
                   >
                     <Check className={cn("mr-2 h-4 w-4", "opacity-0")} />
