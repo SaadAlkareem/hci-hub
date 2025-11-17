@@ -12,7 +12,7 @@ interface RouteContext {
 }
 
 const updatePersonaSchema = z.object({
-  photo_url: z.string().url('Invalid photo URL').optional().nullable(),
+  photo_url: z.string().optional().nullable(),
 
   name: z.string().min(1, 'Name is required'),
   role: z.string().optional().nullable(),

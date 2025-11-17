@@ -133,14 +133,16 @@ export default function PersonaDetailPage() {
   };
 
 
-  const tabs = ["Overview", "Personality", "Motivation"];
+  const tabs = ["Profile", "Overview", "Personality", "Motivation"];
   const renderTabContent = () => {
     switch (activeTab) {
       case 0:
-        return <OverviewTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
+        return <ProfileTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
       case 1:
-        return <PersonalityTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
+        return <OverviewTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
       case 2:
+        return <PersonalityTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
+      case 3:
         return <MotivationTab persona={persona} editablePersona={editablePersona} handleChange={handleChange} />;
       default:
         return null;
@@ -397,6 +399,120 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
     return response.json();
   }
 
+
+  function ProfileTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }){
+    if(!persona)return;
+
+    const [customUrl, setCustomURL] = useState<string>();
+    const [isValidImage, setIsValidImage] = useState<boolean>(true);
+
+    useEffect(() => {
+      if (!customUrl) {
+        setIsValidImage(false);
+        return;
+      }
+
+      const img = new Image();
+      img.src = customUrl;
+      img.onload = () => setIsValidImage(true);
+      img.onerror = () => setIsValidImage(false);
+    }, [customUrl]);
+
+    useEffect(() => {
+      if (!persona.photo_url.startsWith("/persona_default_images/")) {
+        setCustomURL(persona.photo_url);
+      } else {
+        setCustomURL(undefined);
+      }
+    }, [persona.photo_url]);
+
+    const defaultImages = [
+      "young_man_tone0",
+      "young_man_tone1",
+      "young_man_tone2",
+      "young_woman_tone0",
+      "young_woman_tone1",
+      "young_woman_tone2",
+      "adult_man_tone0",
+      "adult_man_tone1",
+      "adult_man_tone2",
+      "adult_woman_tone0",
+      "adult_woman_tone1",
+      "adult_woman_tone2",
+      "old_man_tone0",
+      "old_man_tone1",
+      "old_man_tone2",
+      "old_woman_tone0",
+      "old_woman_tone1",
+      "old_woman_tone2",
+    ];
+
+    const fallbackImage =
+    "https://img.freepik.com/vektoren-kostenlos/blauer-kreis-mit-weissem-benutzer_78370-4707.jpg?semt=ais_hybrid&w=740&q=80";
+
+    return <>
+      <div className="grid grid-cols-6 gap-4">
+  {defaultImages.map((img) => {
+    const url = `/persona_default_images/${img}.png`;
+
+    return (
+      <button
+        key={img}
+        onClick={() => handleChange("photo_url", url)}
+        className={`p-1 transition hover:opacity-80 rounded-full
+          ${editablePersona.photo_url === url ? "border-2 [border-color:#DC3C05]" : "border-2 border-transparent"}`}
+      >
+        <div className="aspect-square w-full rounded-full overflow-hidden">
+          <img
+            src={url}
+            alt={img}
+            className="w-full h-full object-cover rounded-full"
+          />
+        </div>
+      </button>
+    );
+  })}
+</div>
+
+
+<div className="flex items-center gap-4 pt-5">
+  <button
+    key={customUrl}
+    disabled={!isValidImage}
+    onClick={() => isValidImage && handleChange("photo_url", customUrl)}
+    className={`
+      p-1 transition rounded-full flex-shrink-0
+      ${isValidImage ? "hover:opacity-80 cursor-pointer" : "opacity-40 cursor-not-allowed"}
+      ${
+        editablePersona.photo_url === customUrl && isValidImage
+          ? "border-2 [border-color:#DC3C05]"
+          : "border-2 border-transparent"
+      }
+    `}
+    style={{ width: "calc((100% - 5 * 1rem) / 6)" }}
+  >
+    <div className="aspect-square rounded-full overflow-hidden">
+      <img
+        src={isValidImage && customUrl ? customUrl : fallbackImage}
+        alt="custom avatar"
+        className="w-full h-full object-cover rounded-full"
+      />
+    </div>
+  </button>
+
+  <input
+    type="text"
+    value={customUrl || ""}
+    onChange={(e) => setCustomURL(e.target.value)}
+    className="border p-2 w-full rounded"
+    placeholder="Custom URL"
+  />
+</div>
+
+
+    </>;
+  }
+
   function MotivationTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }){
     return <><div className="p-4">
       <label className="block mb-2">
@@ -431,7 +547,8 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
             )}
             className="border p-1 w-full" />
         </label>
-      </div><div className="p-4">
+      </div>
+      <div className="p-4">
         {[1, 2, 3].map((i) => (
           <label key={i} className="block mb-2">
             Skill {i} ({(editablePersona as any)[`skill_0${i}`] || 0}):
@@ -441,7 +558,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
               max={10}
               value={(editablePersona as any)[`skill_0${i}`] || 0}
               onChange={(e) => handleChange(`skill_0${i}`, Number(e.target.value))}
-              className="w-full" />
+              className="w-full accent-[#DC3C05]" />
           </label>
         ))}
       </div></>
@@ -449,7 +566,8 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
   
   function PersonalityTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any })
   {
-    return <><div className="w-full p-4">
+    return <>
+    <div className="w-full p-4">
       <label className="block mb-2">
         Buzzwords:
         <input
@@ -462,7 +580,8 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           className="border p-1 w-full" />
       </label>
 
-    </div><div className="p-4">
+    </div>
+    <div className="p-4">
         {[1, 2, 3, 4].map((i) => (
           <label key={i} className="block mb-2">
             Personality {i} ({(editablePersona as any)[`personality_0${i}`] || 0}):
@@ -472,30 +591,14 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
               max={100}
               value={(editablePersona as any)[`personality_0${i}`] || 0}
               onChange={(e) => handleChange(`personality_0${i}`, Number(e.target.value))}
-              className="w-full" />
+              className="w-full accent-[#DC3C05]" />
           </label>
         ))}
-      </div></>
+      </div>
+      </>
   }
   function OverviewTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }) {
-    return <><div className="w-full p-4">
-      <div className="p-4">
-        {persona?.photo_url && (
-          <img
-            src={persona.photo_url}
-            alt={`${persona.name}'s photo`}
-            className="w-32 h-32 object-cover rounded-full mb-4" />
-        )}
-      </div>
-      <label className="block mb-2">
-        Photo URL:
-        <input
-          type="text"
-          value={editablePersona.photo_url || ""}
-          onChange={(e) => handleChange("photo_url", e.target.value)}
-          className="border p-1 w-full" />
-      </label>
-    </div><div className="p-4">
+    return <><div className="p-4">
         <h1 className="text-lg font-bold">Bio</h1>
 
         <div className="flex w-full">
