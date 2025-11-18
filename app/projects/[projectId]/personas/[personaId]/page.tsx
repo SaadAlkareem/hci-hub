@@ -13,6 +13,10 @@ import EditableField from "@/components/personas/editable_field";
 import SaveToast from "@/components/ui/save-toast";
 
 import styles from '@/components/personas/persona_detail_page.module.css';
+import EditableDottedRating from "@/components/ui/editable-dotted-rating";
+import EditableProgressBar from "@/components/ui/editable-progress-bar";
+import BuzzwordEdit from "@/components/ui/buzzword-edit";
+import BulletTextEditor from "@/components/ui/bullet-text-editor";
 
 export default function PersonaDetailPage() {
   const params = useParams<{ projectId: string; personaId: string }>();
@@ -150,13 +154,10 @@ export default function PersonaDetailPage() {
   };
 
   return (
-    <div className="p-8">
-      <Button variant="ghost" onClick={() => router.back()}>
-        ← Back
-      </Button>
+      <div className="flex w-full p-16">
 
-      <div className="flex w-full h-full p-8">
         <div className="flex-1 p-5">
+        <div className="overflow-auto" style={{height: height * scale + "px"}}>
 
           {/* Tabs */}
           <div className="flex border-b border-gray-300 mb-4">
@@ -165,7 +166,7 @@ export default function PersonaDetailPage() {
                 key={index}
                 onClick={() => setActiveTab(index)}
                 className={`px-4 py-2 -mb-px border-b-2 font-medium ${activeTab === index
-                    ? "border-blue-500 text-blue-500"
+                    ? "border-[#DC3C05] text-[#DC3C05]"
                     : "border-transparent text-gray-600 hover:text-gray-800"
                   }`}
               >
@@ -176,35 +177,47 @@ export default function PersonaDetailPage() {
 
           <div className="flex-1 overflow-auto">{renderTabContent()}</div>
 
-          {/* <p className="text-muted-foreground">Persona ID: {params.personaId}</p> */}
-
-          <Button onClick={handlePrint} className="my-4">
-            Download PDF
-          </Button>
-
-          <Button
-            onClick={handleCopyToOriginal}
-            disabled={isUnchanged}
-            className={`my-4 ${isUnchanged
-              ? "bg-gray-400 text-white cursor-not-allowed"
-              : "bg-blue-500 text-white hover:bg-blue-600"
-              }`}
-          >
-            Save Changes
-          </Button>
-
-
           <SaveToast
             open={showToast}
             message="Persona saved"
             duration={3000}
             onClose={() => setShowToast(false)}
           />
+        </div>
+
+              <div className="flex justify-between items-center mt-4">
+        {/* Left-aligned back button */}
+        <Button variant="ghost" className="bg-[#DC3C05]" onClick={() => router.back()}>
+          ← Back
+        </Button>
+
+        {/* Right-aligned buttons */}
+        <div className="flex gap-2">
+          <Button onClick={handlePrint} className="bg-[#DC3C05] hover:bg-[#fb7b50]">
+            Download PDF
+          </Button>
+
+          <Button
+            onClick={handleCopyToOriginal}
+            disabled={isUnchanged}
+            className={`${
+              isUnchanged
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "bg-[#DC3C05] text-white hover:bg-[#fb7b50]"
+            }`}
+          >
+            Save Changes
+          </Button>
+        </div>
+      </div>
 
         </div>
+
+
         <div
           style={{
             width: width * scale + "px",
+            height: "0px"
           }}
         >
           <div
@@ -224,7 +237,7 @@ export default function PersonaDetailPage() {
           </div>
         </div>
       </div>
-    </div>
+
   );
 }
 
@@ -451,154 +464,181 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
     "https://img.freepik.com/vektoren-kostenlos/blauer-kreis-mit-weissem-benutzer_78370-4707.jpg?semt=ais_hybrid&w=740&q=80";
 
     return <>
-      <div className="grid grid-cols-6 gap-4">
-  {defaultImages.map((img) => {
-    const url = `/persona_default_images/${img}.png`;
+      <div className="h-full">
+        <div className="grid grid-cols-6 gap-4">
+          {defaultImages.map((img) => {
+            const url = `/persona_default_images/${img}.png`;
 
-    return (
-      <button
-        key={img}
-        onClick={() => handleChange("photo_url", url)}
-        className={`p-1 transition hover:opacity-80 rounded-full
+            return (
+              <button
+                key={img}
+                onClick={() => handleChange("photo_url", url)}
+                className={`p-1 transition hover:opacity-80 rounded-full
           ${editablePersona.photo_url === url ? "border-2 [border-color:#DC3C05]" : "border-2 border-transparent"}`}
-      >
-        <div className="aspect-square w-full rounded-full overflow-hidden">
-          <img
-            src={url}
-            alt={img}
-            className="w-full h-full object-cover rounded-full"
-          />
+              >
+                <div className="aspect-square w-full rounded-full overflow-hidden">
+                  <img
+                    src={url}
+                    alt={img}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </button>
-    );
-  })}
-</div>
 
 
-<div className="flex items-center gap-4 pt-5">
-  <button
-    key={customUrl}
-    disabled={!isValidImage}
-    onClick={() => isValidImage && handleChange("photo_url", customUrl)}
-    className={`
+        <div className="flex items-center gap-4 pt-5">
+          <button
+            key={customUrl}
+            disabled={!isValidImage}
+            onClick={() => isValidImage && handleChange("photo_url", customUrl)}
+            className={`
       p-1 transition rounded-full flex-shrink-0
       ${isValidImage ? "hover:opacity-80 cursor-pointer" : "opacity-40 cursor-not-allowed"}
-      ${
-        editablePersona.photo_url === customUrl && isValidImage
-          ? "border-2 [border-color:#DC3C05]"
-          : "border-2 border-transparent"
-      }
+      ${editablePersona.photo_url === customUrl && isValidImage
+                ? "border-2 [border-color:#DC3C05]"
+                : "border-2 border-transparent"
+              }
     `}
-    style={{ width: "calc((100% - 5 * 1rem) / 6)" }}
-  >
-    <div className="aspect-square rounded-full overflow-hidden">
-      <img
-        src={isValidImage && customUrl ? customUrl : fallbackImage}
-        alt="custom avatar"
-        className="w-full h-full object-cover rounded-full"
-      />
-    </div>
-  </button>
+            style={{ width: "calc((100% - 5 * 1rem) / 6)" }}
+          >
+            <div className="aspect-square rounded-full overflow-hidden">
+              <img
+                src={isValidImage && customUrl ? customUrl : fallbackImage}
+                alt="custom avatar"
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
+          </button>
 
-  <input
-    type="text"
-    value={customUrl || ""}
-    onChange={(e) => setCustomURL(e.target.value)}
-    className="border p-2 w-full rounded"
-    placeholder="Custom URL"
-  />
-</div>
+          <input
+            type="text"
+            value={customUrl || ""}
+            onChange={(e) => setCustomURL(e.target.value)}
+            className="border p-2 w-full rounded"
+            placeholder="Custom URL"
+          />
+        </div>
 
-
+      </div>
     </>;
   }
 
   function MotivationTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }){
-    return <><div className="p-4">
+    return <>
+    <div className="h-full">
+    <div className="p-4">
       <label className="block mb-2">
         Motivation:
-        <input
-          type="text"
+        <textarea
           value={editablePersona.motivation || ""}
           onChange={(e) => handleChange("motivation", e.target.value)}
-          className="border p-1 w-full" />
+          className="border w-full p-2 resize-none overflow-auto h-30"
+          maxLength={370}
+        />
       </label>
-    </div><div className="p-4">
+    </div>
+    <div className="p-4">
         <label className="block mb-2">
           Goals:
-          <input
-            type="text"
-            value={(editablePersona.goals || []).join(", ")}
-            onChange={(e) => handleChange(
-              "goals",
-              e.target.value.split(",").map((s) => s.trim())
-            )}
-            className="border p-1 w-full" />
-        </label>
-      </div><div className="p-4">
-        <label className="block mb-2">
-          Pain-Points:
-          <input
-            type="text"
-            value={(editablePersona.pain_points || []).join(", ")}
-            onChange={(e) => handleChange(
-              "pain_points",
-              e.target.value.split(",").map((s) => s.trim())
-            )}
-            className="border p-1 w-full" />
+          <BulletTextEditor
+          items={editablePersona.goals}
+          placeholder="Enter Goal"
+          handleChange={handleChange}
+          fieldKey="goals"
+        />
         </label>
       </div>
       <div className="p-4">
-        {[1, 2, 3].map((i) => (
-          <label key={i} className="block mb-2">
-            Skill {i} ({(editablePersona as any)[`skill_0${i}`] || 0}):
-            <input
-              type="range"
-              min={0}
-              max={10}
-              value={(editablePersona as any)[`skill_0${i}`] || 0}
-              onChange={(e) => handleChange(`skill_0${i}`, Number(e.target.value))}
-              className="w-full accent-[#DC3C05]" />
-          </label>
-        ))}
-      </div></>
-  }
-  
-  function PersonalityTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any })
-  {
-    return <>
-    <div className="w-full p-4">
-      <label className="block mb-2">
-        Buzzwords:
-        <input
-          type="text"
-          value={(editablePersona.buzzwords || []).join(", ")}
-          onChange={(e) => handleChange(
-            "buzzwords",
-            e.target.value.split(",").map((s) => s.trim())
-          )}
-          className="border p-1 w-full" />
-      </label>
-
-    </div>
-    <div className="p-4">
-        {[1, 2, 3, 4].map((i) => (
-          <label key={i} className="block mb-2">
-            Personality {i} ({(editablePersona as any)[`personality_0${i}`] || 0}):
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={(editablePersona as any)[`personality_0${i}`] || 0}
-              onChange={(e) => handleChange(`personality_0${i}`, Number(e.target.value))}
-              className="w-full accent-[#DC3C05]" />
-          </label>
-        ))}
+        <label className="block mb-2">
+          Pain-Points:
+          <BulletTextEditor
+          items={editablePersona.pain_points}
+          placeholder="Enter Pain-Point"
+          handleChange={handleChange}
+          fieldKey="pain_points"
+        />
+        </label>
+      </div>
       </div>
       </>
   }
-  function OverviewTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }) {
-    return <><div className="p-4">
+  
+function PersonalityTab({ persona, editablePersona, handleChange }: { persona: any, editablePersona: any, handleChange: any }) {
+  return <>
+  <div className="h-full">
+    <div className="w-full p-4">
+      <label className="block mb-2">
+        Buzzwords:
+        <BuzzwordEdit
+          buzzwords={editablePersona.buzzwords}
+          handleChange={handleChange}
+        />
+      </label>
+
+      <EditableProgressBar
+        progress={editablePersona.personality_01}
+        onChange={(e) => handleChange(`personality_01`, Number(e))}
+        leftLabel="Introvert"
+        rightLabel="Extrovert"
+      />
+
+      <EditableProgressBar
+        progress={editablePersona.personality_02}
+        onChange={(e) => handleChange(`personality_02`, Number(e))}
+        leftLabel="Introvert"
+        rightLabel="Extrovert"
+        style={{ paddingTop: "20px" }}
+      />
+
+      <EditableProgressBar
+        progress={editablePersona.personality_03}
+        onChange={(e) => handleChange(`personality_03`, Number(e))}
+        leftLabel="Introvert"
+        rightLabel="Extrovert"
+        style={{ paddingTop: "20px" }}
+      />
+
+      <EditableProgressBar
+        progress={editablePersona.personality_04}
+        onChange={(e) => handleChange(`personality_04`, Number(e))}
+        leftLabel="Introvert"
+        rightLabel="Extrovert"
+        style={{ paddingTop: "20px", paddingBottom: "50px" }}
+      />
+
+
+        <EditableDottedRating
+          value={editablePersona.skill_01}
+          onChange={(e) => handleChange(`skill_01`, Number(e))}
+          leftLabel="Introvert"
+          rightLabel="Extrovert"
+        />
+
+        <EditableDottedRating
+          value={editablePersona.skill_02}
+          onChange={(e) => handleChange(`skill_02`, Number(e))}
+          leftLabel="Introvert"
+          rightLabel="Extrovert"
+        />
+
+      <EditableDottedRating
+          value={editablePersona.skill_03}
+          onChange={(e) => handleChange(`skill_03`, Number(e))}
+          leftLabel="Introvert"
+          rightLabel="Extrovert"
+        />
+     
+    </div>
+    </div>
+  </>
+}
+function OverviewTab({ persona, editablePersona, handleChange }: { persona: any, editablePersona: any, handleChange: any }) {
+  return <>
+    <div className="flex-1 overflow-auto">
+      <div className="p-4">
         <h1 className="text-lg font-bold">Bio</h1>
 
         <div className="flex w-full">
@@ -699,5 +739,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
               handleChange={handleChange} />
           </div>
         </div>
-      </div></>
-  }
+      </div>
+    </div>
+  </>
+}
