@@ -7,9 +7,11 @@ interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
 }
 
-// Fixed size for A4 landscape - minimal padding to fit all content
-const EXPORT_WIDTH = 1400
-const EXPORT_HEIGHT = 1050
+// Fixed size for A4 landscape - optimized for 96 DPI with 2x scale
+// A4 landscape: 297mm x 210mm = 1122px x 794px at 96 DPI
+// Using slightly larger dimensions for better quality when scaled
+const EXPORT_WIDTH = 1500
+const EXPORT_HEIGHT = 1060
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
@@ -101,7 +103,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           <div style={{ display: 'grid', gridTemplateColumns: `200px repeat(${stages.length}, ${stageWidth}px)`, border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#ffffff' }}>
 
             {/* Header Row - Stage Names */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827', display: 'flex', alignItems: 'center' }}>
               Journey Stages
             </div>
             {stages.map((stage, index) => (
@@ -114,8 +116,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.emotions >= 4 ? '😊' : stage.emotions >= 3 ? '😐' : '😢'}
                   </span>
                 </div>
-                <h3 style={{ fontWeight: '700', fontSize: '13px', margin: '0 0 6px 0', color: '#111827', lineHeight: '1.4' }}>{stage.name}</h3>
-                <p style={{ fontSize: '11px', color: '#6b7280', margin: 0, lineHeight: '1.5', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{stage.description}</p>
+                <h3 style={{ fontWeight: '700', fontSize: '13px', margin: '0 0 6px 0', color: '#111827', lineHeight: '1.4', wordWrap: 'break-word' }}>{stage.name}</h3>
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: 0, lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{stage.description}</p>
               </div>
             ))}
 
@@ -128,7 +130,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151' }}>
+                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal', display: 'inline-flex', alignItems: 'center', lineHeight: '1.3' }}>
                         {touchpoint}
                       </span>
                     ))}
@@ -150,7 +152,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.actions.map((action, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#374151' }}>
                         <span style={{ color: '#3b82f6', fontWeight: '700' }}>•</span>
-                        <span style={{ lineHeight: '1.5' }}>{action}</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{action}</span>
                       </li>
                     ))}
                   </ul>
@@ -169,7 +171,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.thoughts.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.thoughts.map((thought, i) => (
-                      <li key={i} style={{ fontSize: '11px', fontStyle: 'italic', color: '#6b7280', lineHeight: '1.5' }}>
+                      <li key={i} style={{ fontSize: '11px', fontStyle: 'italic', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>
                         &ldquo;{thought}&rdquo;
                       </li>
                     ))}
@@ -191,7 +193,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.painPoints.map((pain, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#dc2626' }}>
                         <span>⚠</span>
-                        <span style={{ lineHeight: '1.5' }}>{pain}</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{pain}</span>
                       </li>
                     ))}
                   </ul>
@@ -245,26 +247,46 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       d={emotionCurvePath.path}
                       fill="none"
                       stroke="#3b82f6"
-                      strokeWidth="3"
+                      strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
-
-                  {/* Circle markers on curve points */}
-                  {emotionCurvePath.points.map((point, index) => (
-                    <circle
-                      key={index}
-                      cx={point.x}
-                      cy={point.y}
-                      r="2"
-                      fill="#ffffff"
-                      stroke={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
-                      strokeWidth="1.5"
-                    />
-                  ))}
                 </svg>
+
+                {/* Emoji markers as HTML overlays (not affected by SVG stretch) */}
+                {emotionCurvePath.points.map((point, index) => {
+                  const emotion = point.emotion
+                  // Map emotion value to emoji
+                  let emoji = '😊'
+                  if (emotion >= 4.5) emoji = '😊'
+                  else if (emotion >= 3.5) emoji = '🙂'
+                  else if (emotion >= 2.5) emoji = '😐'
+                  else if (emotion >= 1.5) emoji = '😕'
+                  else emoji = '😢'
+
+                  // Calculate pixel position
+                  const leftPercent = (point.x / emotionCurvePath.width) * 100
+                  const topPercent = (point.y / emotionCurvePath.height) * 100
+
+                  return (
+                    <div
+                      key={index}
+                      style={{
+                        position: 'absolute',
+                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
+                        top: `${topPercent}%`,
+                        transform: 'translate(-50%, -50%)',
+                        fontSize: '28px',
+                        lineHeight: 1,
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      {emoji}
+                    </div>
+                  )
+                })}
 
                 {/* Scale numbers (1-5) */}
                 {[1, 2, 3, 4, 5].map((level) => {
@@ -290,6 +312,22 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   )
                 })}
               </div>
+
+              {/* Emotion scale legend */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', marginTop: '12px', paddingLeft: '8px', paddingRight: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😢</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>1-2 Frustrated</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😐</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>3 Neutral</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😊</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>4-5 Satisfied</span>
+                </div>
+              </div>
             </div>
 
             {/* Opportunities Row */}
@@ -299,16 +337,16 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             {stages.map((stage, index) => (
               <div key={index} style={{ padding: '10px', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#f0fdf4' }}>
                 <div style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <p style={{ color: '#15803d', fontWeight: '500', margin: 0 }}>
+                  <p style={{ color: '#15803d', fontWeight: '500', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                     💡 Enhance {stage.name.toLowerCase()}
                   </p>
                   {stage.painPoints.length > 0 && (
-                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
                     </p>
                   )}
                   {stage.emotions < 4 && (
-                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                       Boost emotional satisfaction from {stage.emotions}/5
                     </p>
                   )}
