@@ -323,7 +323,7 @@ export function UserJourneyMapVisualEditable({
               </span>
             </div>
             {editedStages.map((stage, stageIndex) => (
-              <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-blue-50/30 dark:bg-blue-950/10">
+              <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
                   <Textarea
                     value={stage.thoughts.join('\n')}
@@ -579,7 +579,7 @@ export function UserJourneyMapVisualEditable({
               </span>
             </div>
             {editedStages.map((stage, index) => (
-              <div key={index} className="p-4 border-r last:border-r-0 bg-green-500/5">
+              <div key={index} className="p-4 border-r last:border-r-0 bg-background">
                 <div className="text-xs space-y-1.5">
                   <p className="text-green-700 dark:text-green-400 font-medium">
                     💡 Enhance {stage.name.toLowerCase()}
