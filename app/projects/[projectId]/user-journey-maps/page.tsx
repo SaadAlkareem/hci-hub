@@ -2,11 +2,10 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, LayoutGrid, List } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import {
   UserJourneyMapList,
   UserJourneyMapFormDialog,
-  UserJourneyMapDetail,
   UserJourneyMapVisualEditable,
 } from '@/components/features/user-journey-maps'
 import { PDFExportButton } from '@/components/features/user-journey-maps/PDFExportButton'
@@ -18,14 +17,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useParams } from 'next/navigation'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
   const projectId = params.projectId as string
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
-  const [viewMode, setViewMode] = useState<'visual' | 'detailed'>('visual')
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -62,41 +59,24 @@ export default function UserJourneyMapsPage() {
           <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0">
             <div className="flex items-center justify-between">
               <DialogTitle className="text-lg">Journey Map</DialogTitle>
-              <div className="flex items-center gap-2">
-                {selectedMap && (
-                  <PDFExportButton
-                    journeyMap={selectedMap}
-                    viewMode={viewMode}
-                    variant="outline"
-                    size="sm"
-                  />
-                )}
-                <ToggleGroup type="single" value={viewMode} onValueChange={(value) => value && setViewMode(value as 'visual' | 'detailed')}>
-                  <ToggleGroupItem value="visual" aria-label="Visual view" size="sm">
-                    <LayoutGrid className="h-4 w-4 mr-1" />
-                    Visual
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="detailed" aria-label="Detailed view" size="sm">
-                    <List className="h-4 w-4 mr-1" />
-                    Detailed
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </div>
+              {selectedMap && (
+                <PDFExportButton
+                  journeyMap={selectedMap}
+                  variant="outline"
+                  size="sm"
+                />
+              )}
             </div>
           </DialogHeader>
           {selectedMap && (
             <div className="flex-1 overflow-y-auto px-4 py-4" data-journey-map-visual>
-              {viewMode === 'visual' ? (
-                <UserJourneyMapVisualEditable
-                  journeyMap={selectedMap}
-                  projectId={projectId}
-                  onSaveComplete={() => {
-                    // Refresh the map or close dialog if needed
-                  }}
-                />
-              ) : (
-                <UserJourneyMapDetail journeyMap={selectedMap} />
-              )}
+              <UserJourneyMapVisualEditable
+                journeyMap={selectedMap}
+                projectId={projectId}
+                onSaveComplete={() => {
+                  // Refresh the map or close dialog if needed
+                }}
+              />
             </div>
           )}
         </DialogContent>
