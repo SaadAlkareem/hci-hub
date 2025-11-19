@@ -57,7 +57,7 @@ export default function UserJourneyMapsPage() {
       <Dialog open={!!selectedMap} onOpenChange={(open) => !open && setSelectedMap(null)}>
         <DialogContent className="max-w-[90vw] max-h-[85vh] p-0 flex flex-col gap-0">
           <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between pr-8">
               <DialogTitle className="text-lg">Journey Map</DialogTitle>
               {selectedMap && (
                 <PDFExportButton
