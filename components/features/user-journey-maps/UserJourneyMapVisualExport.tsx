@@ -116,8 +116,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.emotions >= 4 ? '😊' : stage.emotions >= 3 ? '😐' : '😢'}
                   </span>
                 </div>
-                <h3 style={{ fontWeight: '700', fontSize: '13px', margin: '0 0 6px 0', color: '#111827', lineHeight: '1.4' }}>{stage.name}</h3>
-                <p style={{ fontSize: '11px', color: '#6b7280', margin: 0, lineHeight: '1.5', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{stage.description}</p>
+                <h3 style={{ fontWeight: '700', fontSize: '13px', margin: '0 0 6px 0', color: '#111827', lineHeight: '1.4', wordWrap: 'break-word' }}>{stage.name}</h3>
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: 0, lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{stage.description}</p>
               </div>
             ))}
 
@@ -130,7 +130,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151' }}>
+                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal' }}>
                         {touchpoint}
                       </span>
                     ))}
@@ -152,7 +152,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.actions.map((action, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#374151' }}>
                         <span style={{ color: '#3b82f6', fontWeight: '700' }}>•</span>
-                        <span style={{ lineHeight: '1.5' }}>{action}</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{action}</span>
                       </li>
                     ))}
                   </ul>
@@ -171,7 +171,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.thoughts.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.thoughts.map((thought, i) => (
-                      <li key={i} style={{ fontSize: '11px', fontStyle: 'italic', color: '#6b7280', lineHeight: '1.5' }}>
+                      <li key={i} style={{ fontSize: '11px', fontStyle: 'italic', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>
                         &ldquo;{thought}&rdquo;
                       </li>
                     ))}
@@ -193,7 +193,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     {stage.painPoints.map((pain, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#dc2626' }}>
                         <span>⚠</span>
-                        <span style={{ lineHeight: '1.5' }}>{pain}</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{pain}</span>
                       </li>
                     ))}
                   </ul>
@@ -254,6 +254,20 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     />
                   )}
 
+                  {/* Circle markers on curve points */}
+                  {emotionCurvePath.points.map((point, index) => (
+                    <g key={index}>
+                      {/* Outer circle with emotion-based color */}
+                      <circle
+                        cx={point.x}
+                        cy={point.y}
+                        r="3"
+                        fill={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                      />
+                    </g>
+                  ))}
                 </svg>
 
                 {/* Emoji markers as HTML overlays */}
@@ -335,16 +349,16 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             {stages.map((stage, index) => (
               <div key={index} style={{ padding: '10px', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#f0fdf4' }}>
                 <div style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <p style={{ color: '#15803d', fontWeight: '500', margin: 0 }}>
+                  <p style={{ color: '#15803d', fontWeight: '500', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                     💡 Enhance {stage.name.toLowerCase()}
                   </p>
                   {stage.painPoints.length > 0 && (
-                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
                     </p>
                   )}
                   {stage.emotions < 4 && (
-                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
                       Boost emotional satisfaction from {stage.emotions}/5
                     </p>
                   )}
