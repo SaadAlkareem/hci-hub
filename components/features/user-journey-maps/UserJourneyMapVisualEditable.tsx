@@ -140,8 +140,11 @@ export function UserJourneyMapVisualEditable({
       return { x, y, emotion: stage.emotions }
     })
 
+    // Special case: single stage - draw a horizontal line across the chart
     if (stages.length === 1) {
-      return { path: `M ${points[0].x} ${points[0].y}`, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
+      const y = points[0].y
+      const path = `M ${paddingLeft} ${y} L ${width - paddingRight} ${y}`
+      return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
     }
 
     // Use cubic bezier curves for smoother lines
