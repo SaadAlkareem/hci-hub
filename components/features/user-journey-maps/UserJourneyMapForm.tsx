@@ -50,9 +50,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const { toast } = useToast()
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
   const [aiPrompt] = useState<string>('')
-  const [aiResponse, setAiResponse] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
-  const [showResponseDialog, setShowResponseDialog] = useState(false)
   const [aiOptimizeTimeline, setAiOptimizeTimeline] = useState(false)
 
   const createMutation = useCreateUserJourneyMap(projectId)
@@ -136,9 +134,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             const aiData = await aiResponse.json()
             console.log('✅ AI response received:', aiData)
 
-            // Store raw response for preview
-            setAiResponse(JSON.stringify(aiData, null, 2))
-
             stages = aiData.stages
 
             if (!stages || stages.length === 0) {
@@ -146,9 +141,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
               stages = getStagesByNames(selectedStages)
             } else {
               console.log(`✅ Generated ${stages.length} stages from AI`)
-
-              // Show AI response preview dialog
-              setShowResponseDialog(true)
             }
           }
         } catch (error) {
@@ -382,44 +374,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     title: 'Preview Complete',
                     description: 'You can now integrate this with your AI API',
                   })
-                }}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* AI Response Preview Dialog */}
-      <Dialog open={showResponseDialog} onOpenChange={setShowResponseDialog}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>AI Response Preview</DialogTitle>
-            <DialogDescription>
-              This is the raw response from the AI API, showing generated stages with all details.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="p-4 bg-muted rounded-md max-h-[60vh] overflow-y-auto">
-              <pre className="text-xs whitespace-pre-wrap font-mono">{aiResponse}</pre>
-            </div>
-            <div className="flex justify-end gap-3">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  navigator.clipboard.writeText(aiResponse)
-                  toast({
-                    title: 'Copied!',
-                    description: 'AI response copied to clipboard',
-                  })
-                }}
-              >
-                Copy to Clipboard
-              </Button>
-              <Button
-                onClick={() => {
-                  setShowResponseDialog(false)
                 }}
               >
                 Close
