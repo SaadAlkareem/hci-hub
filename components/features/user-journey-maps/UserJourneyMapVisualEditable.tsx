@@ -137,10 +137,10 @@ export function UserJourneyMapVisualEditable({
     const points = stages.map((stage, index) => {
       const x = stages.length === 1 ? width / 2 : paddingLeft + index * stepWidth
 
-      // Calculate base Y position with a subtle arc
-      // This creates a gentle parabolic curve from left to right
+      // Calculate base Y position with a visible arc
+      // This creates a parabolic curve from left to right
       const normalizedX = stages.length > 1 ? index / (stages.length - 1) : 0.5 // 0 to 1
-      const arcDepth = 5 // Depth of the arc in viewBox units
+      const arcDepth = 20 // Depth of the arc in viewBox units
       const baseArcY = arcDepth * Math.sin(normalizedX * Math.PI) // Sine wave creates a smooth arc
 
       // Calculate Y position based on emotion value
