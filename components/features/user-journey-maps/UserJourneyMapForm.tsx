@@ -61,6 +61,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const [showPromptDialog, setShowPromptDialog] = useState(false)
   const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
   const [currentProgress, setCurrentProgress] = useState(0)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const loadingIndicatorRef = useRef<HTMLDivElement>(null)
 
   const createMutation = useCreateUserJourneyMap(projectId)
@@ -114,6 +115,11 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   }
 
   const onSubmit = async (values: CreateUserJourneyMapFormInput) => {
+    // Prevent multiple submissions
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+
     try {
       // Initialize loading steps
       setLoadingSteps([
@@ -241,10 +247,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
       setSelectedStages([])
       setLoadingSteps([])
       setCurrentProgress(0)
+      setIsSubmitting(false)
       onSuccess?.()
     } catch (error) {
       setLoadingSteps([])
       setCurrentProgress(0)
+      setIsSubmitting(false)
       toast({
         title: 'Error',
         description: error instanceof Error ? error.message : 'Failed to create journey map',
@@ -253,7 +261,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     }
   }
 
-  const isLoading = createMutation.isPending || personasLoading || userStoriesLoading
+  const isLoading = createMutation.isPending || personasLoading || userStoriesLoading || isSubmitting
   const canSubmit = !isLoading &&
                     personas.length > 0 &&
                     userStories.length > 0 &&
