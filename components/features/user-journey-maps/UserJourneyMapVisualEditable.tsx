@@ -140,8 +140,11 @@ export function UserJourneyMapVisualEditable({
       return { x, y, emotion: stage.emotions }
     })
 
-    // Special case: single stage - draw a horizontal line across the chart
-    if (stages.length === 1) {
+    // Check if all points have the same Y value (flat line)
+    const allSameY = points.every(p => Math.abs(p.y - points[0].y) < 0.01)
+
+    // Special case: all emotions are the same - draw a simple horizontal line
+    if (allSameY) {
       const y = points[0].y
       const path = `M ${paddingLeft} ${y} L ${width - paddingRight} ${y}`
       return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
