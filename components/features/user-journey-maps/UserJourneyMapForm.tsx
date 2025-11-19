@@ -30,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useCreateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
+import { useCreateUserJourneyMap, useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { type StageName, getStagesByNames } from '@/lib/utils/journey-map-templates'
@@ -66,9 +66,10 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
   const createMutation = useCreateUserJourneyMap(projectId)
 
-  // Fetch personas and user stories (environment-aware)
+  // Fetch personas, user stories, and existing journey maps (environment-aware)
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
   const { data: userStoriesData, isLoading: userStoriesLoading } = useUserStories(projectId)
+  const { data: existingJourneyMaps = [], isLoading: journeyMapsLoading } = useUserJourneyMaps(projectId)
   const userStories = userStoriesData?.items ?? []
 
   // Auto-scroll to loading indicator when it appears
@@ -261,8 +262,16 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     }
   }
 
-  const isLoading = createMutation.isPending || personasLoading || userStoriesLoading || isSubmitting
+  const isLoading = createMutation.isPending || personasLoading || userStoriesLoading || journeyMapsLoading || isSubmitting
+
+  // Check if current title already exists
+  const currentTitle = form.watch('title')
+  const titleExists = existingJourneyMaps.some(
+    map => map.title.toLowerCase().trim() === currentTitle.toLowerCase().trim()
+  )
+
   const canSubmit = !isLoading &&
+                    !titleExists &&
                     personas.length > 0 &&
                     userStories.length > 0 &&
                     selectedStages.length > 0 &&
@@ -275,19 +284,37 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         <FormField
           control={form.control}
           name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title *</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="E.g., E-commerce Checkout Journey"
-                  {...field}
-                  disabled={isLoading}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          render={({ field }) => {
+            // Check if title already exists
+            const titleExists = existingJourneyMaps.some(
+              map => map.title.toLowerCase().trim() === field.value.toLowerCase().trim()
+            )
+
+            return (
+              <FormItem>
+                <FormLabel className={titleExists ? 'text-red-600 dark:text-red-500' : ''}>
+                  Title *
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="E.g., E-commerce Checkout Journey"
+                    {...field}
+                    disabled={isLoading}
+                    className={titleExists ? 'border-red-500 bg-red-50 dark:bg-red-950/20 focus-visible:ring-red-500 focus-visible:border-red-500' : ''}
+                  />
+                </FormControl>
+                {titleExists && (
+                  <p className="text-sm font-semibold text-red-600 dark:text-red-500 flex items-center gap-1.5 animate-in fade-in-0 slide-in-from-top-1 duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 flex-shrink-0">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                    </svg>
+                    A journey map with this title already exists in this project
+                  </p>
+                )}
+                <FormMessage />
+              </FormItem>
+            )
+          }}
         />
 
         <FormField

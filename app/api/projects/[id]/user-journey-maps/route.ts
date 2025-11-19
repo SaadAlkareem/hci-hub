@@ -38,18 +38,37 @@ export async function POST(
 
   const { title, description, persona_id, timeline, ai_optimize_timeline, stages } = validation.data
 
-  // 3. Prepare data for Supabase (journey map)
+  // 3. Check if a journey map with the same title already exists in this project
+  const { data: existingMaps, error: checkError } = await supabase
+    .from('user_journey_maps')
+    .select('id, title')
+    .eq('project_id', projectId)
+    .ilike('title', title.trim()) // Case-insensitive check
+
+  if (checkError) {
+    console.error('Error checking for duplicate titles:', checkError.message)
+    return NextResponse.json({ error: checkError.message }, { status: 500 })
+  }
+
+  if (existingMaps && existingMaps.length > 0) {
+    return NextResponse.json(
+      { error: 'A journey map with this title already exists in this project' },
+      { status: 409 } // 409 Conflict
+    )
+  }
+
+  // 4. Prepare data for Supabase (journey map)
   const journeyMapData = {
     project_id: projectId,
     created_by: user.id,
-    title,
+    title: title.trim(),
     description: description ?? null,
     persona_id,
     ai_optimize_timeline: ai_optimize_timeline ?? false,
     stages,
   }
 
-  // 4. Insert journey map
+  // 5. Insert journey map
   const { data: journeyMap, error: journeyMapError } = await supabase
     .from('user_journey_maps')
     .insert(journeyMapData)
@@ -61,7 +80,7 @@ export async function POST(
     return NextResponse.json({ error: journeyMapError.message }, { status: 500 })
   }
 
-  // 5. Insert timeline entries
+  // 6. Insert timeline entries
   const timelineEntries = timeline.map((user_story_id, index) => ({
     journey_map_id: journeyMap.id,
     user_story_id,
@@ -79,7 +98,7 @@ export async function POST(
     return NextResponse.json({ error: timelineError.message }, { status: 500 })
   }
 
-  // 6. Return JSON response with timeline
+  // 7. Return JSON response with timeline
   return NextResponse.json(
     { ...journeyMap, timeline: timelineEntries },
     { status: 201 }
