@@ -1,7 +1,7 @@
 'use client'
 
 import { UserJourneyMap } from '@/lib/types/database'
-import { forwardRef, useMemo } from 'react'
+import { forwardRef } from 'react'
 
 interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
@@ -16,48 +16,6 @@ const EXPORT_HEIGHT = 1060
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
     const stages = journeyMap.stages
-
-    // Calculate emotion curve path for SVG
-    const emotionCurvePath = useMemo(() => {
-      if (stages.length === 0) return { path: '', points: [], width: 100, height: 100 }
-
-      const width = 100
-      const height = 100
-      const paddingTop = 15
-      const paddingBottom = 10
-      const paddingLeft = 5
-      const paddingRight = 5
-
-      const availableWidth = width - paddingLeft - paddingRight
-      const availableHeight = height - paddingTop - paddingBottom
-      const stepWidth = stages.length > 1 ? availableWidth / (stages.length - 1) : 0
-
-      const points = stages.map((stage, index) => {
-        const x = stages.length === 1 ? width / 2 : paddingLeft + index * stepWidth
-        const y = paddingTop + availableHeight - ((stage.emotions - 1) / 4) * availableHeight
-        return { x, y, emotion: stage.emotions }
-      })
-
-      if (stages.length === 1) {
-        return { path: `M ${points[0].x} ${points[0].y}`, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
-      }
-
-      let path = `M ${points[0].x} ${points[0].y}`
-
-      for (let i = 0; i < points.length - 1; i++) {
-        const current = points[i]
-        const next = points[i + 1]
-        const tension = 0.3
-        const cp1x = current.x + (next.x - current.x) * tension
-        const cp1y = current.y
-        const cp2x = next.x - (next.x - current.x) * tension
-        const cp2y = next.y
-        path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${next.x} ${next.y}`
-      }
-
-      return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
-    }, [stages])
-
     const stageWidth = stages.length > 0 ? (EXPORT_WIDTH - 200) / stages.length : 300
 
     return (
@@ -203,132 +161,27 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               </div>
             ))}
 
-            {/* Emotional Curve Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '12px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
-              <span>📈 Emotional Curve</span>
+            {/* Emotion Row */}
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
+              <span>😊 Emotion</span>
             </div>
-            <div style={{ padding: '16px', gridColumn: `2 / ${stages.length + 2}`, position: 'relative' }}>
-              <div style={{ width: '100%', height: '150px', position: 'relative', paddingLeft: '24px' }}>
-                <svg
-                  viewBox={`0 0 ${emotionCurvePath.width} ${emotionCurvePath.height}`}
-                  style={{ position: 'absolute', left: '24px', right: 0, top: 0, bottom: 0, width: 'calc(100% - 24px)', height: '100%' }}
-                  preserveAspectRatio="none"
-                >
-                  {/* Grid lines */}
-                  {[1, 2, 3, 4, 5].map((level) => {
-                    const availableHeight = emotionCurvePath.height - emotionCurvePath.paddingTop - emotionCurvePath.paddingBottom
-                    const y = emotionCurvePath.paddingTop + availableHeight - ((level - 1) / 4) * availableHeight
-                    return (
-                      <line
-                        key={level}
-                        x1={emotionCurvePath.paddingLeft}
-                        y1={y}
-                        x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
-                        y2={y}
-                        stroke="#e5e7eb"
-                        strokeWidth="0.5"
-                        strokeDasharray="2,2"
-                      />
-                    )
-                  })}
+            {stages.map((stage, index) => {
+              let emoji = '😊'
+              if (stage.emotions >= 4.5) emoji = '😊'
+              else if (stage.emotions >= 3.5) emoji = '🙂'
+              else if (stage.emotions >= 2.5) emoji = '😐'
+              else if (stage.emotions >= 1.5) emoji = '😕'
+              else emoji = '😢'
 
-                  {/* Area under curve */}
-                  {stages.length > 0 && (
-                    <path
-                      d={`${emotionCurvePath.path} L ${emotionCurvePath.width - emotionCurvePath.paddingRight} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} L ${emotionCurvePath.paddingLeft} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} Z`}
-                      fill="#3b82f6"
-                      fillOpacity="0.1"
-                    />
-                  )}
-
-                  {/* Main emotion curve line */}
-                  {stages.length > 0 && (
-                    <path
-                      d={emotionCurvePath.path}
-                      fill="none"
-                      stroke="#3b82f6"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  )}
-                </svg>
-
-                {/* Emoji markers as HTML overlays (not affected by SVG stretch) */}
-                {emotionCurvePath.points.map((point, index) => {
-                  const emotion = point.emotion
-                  // Map emotion value to emoji
-                  let emoji = '😊'
-                  if (emotion >= 4.5) emoji = '😊'
-                  else if (emotion >= 3.5) emoji = '🙂'
-                  else if (emotion >= 2.5) emoji = '😐'
-                  else if (emotion >= 1.5) emoji = '😕'
-                  else emoji = '😢'
-
-                  // Calculate pixel position
-                  const leftPercent = (point.x / emotionCurvePath.width) * 100
-                  const topPercent = (point.y / emotionCurvePath.height) * 100
-
-                  return (
-                    <div
-                      key={index}
-                      style={{
-                        position: 'absolute',
-                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
-                        top: `${topPercent}%`,
-                        transform: 'translate(-50%, -50%)',
-                        fontSize: '28px',
-                        lineHeight: 1,
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      {emoji}
-                    </div>
-                  )
-                })}
-
-                {/* Scale numbers (1-5) */}
-                {[1, 2, 3, 4, 5].map((level) => {
-                  const availableHeight = emotionCurvePath.height - emotionCurvePath.paddingTop - emotionCurvePath.paddingBottom
-                  const y = emotionCurvePath.paddingTop + availableHeight - ((level - 1) / 4) * availableHeight
-                  const topPercent = (y / emotionCurvePath.height) * 100
-
-                  return (
-                    <div
-                      key={level}
-                      style={{
-                        position: 'absolute',
-                        left: 0,
-                        top: `${topPercent}%`,
-                        transform: 'translateY(-50%)',
-                        fontSize: '11px',
-                        fontWeight: '600',
-                        color: '#6b7280',
-                      }}
-                    >
-                      {level}
-                    </div>
-                  )
-                })}
-              </div>
-
-              {/* Emotion scale legend */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', marginTop: '12px', paddingLeft: '8px', paddingRight: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '16px' }}>😢</span>
-                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>1-2 Frustrated</span>
+              return (
+                <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '24px', lineHeight: 1 }}>{emoji}</span>
+                    <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>{stage.emotions}/5</span>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '16px' }}>😐</span>
-                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>3 Neutral</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '16px' }}>😊</span>
-                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>4-5 Satisfied</span>
-                </div>
-              </div>
-            </div>
+              )
+            })}
 
             {/* Opportunities Row */}
             <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
