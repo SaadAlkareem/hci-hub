@@ -265,16 +265,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.touchpoints.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { touchpoints: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter touchpoints (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.touchpoints.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5)
+                        updateStage(stageIndex, { touchpoints: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter touchpoints (one per line, max 5)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.touchpoints.length}/5 items</p>
+                  </div>
                 ) : stage.touchpoints.length > 0 ? (
                   <div className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
@@ -301,16 +304,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.actions.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { actions: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter actions (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.actions.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5)
+                        updateStage(stageIndex, { actions: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter actions (one per line, max 5)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.actions.length}/5 items</p>
+                  </div>
                 ) : stage.actions.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.actions.map((action, i) => (
@@ -336,16 +342,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.thoughts.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { thoughts: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter thoughts (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.thoughts.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5)
+                        updateStage(stageIndex, { thoughts: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter thoughts (one per line, max 5)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.thoughts.length}/5 items</p>
+                  </div>
                 ) : stage.thoughts.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.thoughts.map((thought, i) => (
@@ -370,16 +379,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-destructive/5">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.painPoints.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { painPoints: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter pain points (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.painPoints.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5)
+                        updateStage(stageIndex, { painPoints: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter pain points (one per line, max 5)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.painPoints.length}/5 items</p>
+                  </div>
                 ) : stage.painPoints.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.painPoints.map((pain, i) => (
