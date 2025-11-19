@@ -103,7 +103,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           <div style={{ display: 'grid', gridTemplateColumns: `200px repeat(${stages.length}, ${stageWidth}px)`, border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#ffffff' }}>
 
             {/* Header Row - Stage Names */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827', display: 'flex', alignItems: 'center' }}>
               Journey Stages
             </div>
             {stages.map((stage, index) => (
@@ -241,6 +241,19 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     />
                   )}
 
+                  {/* Circle markers on curve points */}
+                  {emotionCurvePath.points.map((point, index) => (
+                    <circle
+                      key={index}
+                      cx={point.x}
+                      cy={point.y}
+                      r="1.5"
+                      fill={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
+                      stroke="#ffffff"
+                      strokeWidth="1"
+                    />
+                  ))}
+
                   {/* Main emotion curve line */}
                   {stages.length > 0 && (
                     <path
@@ -253,21 +266,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
-
-                  {/* Circle markers on curve points */}
-                  {emotionCurvePath.points.map((point, index) => (
-                    <g key={index}>
-                      {/* Outer circle with emotion-based color */}
-                      <circle
-                        cx={point.x}
-                        cy={point.y}
-                        r="3"
-                        fill={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
-                        stroke="#ffffff"
-                        strokeWidth="1.5"
-                      />
-                    </g>
-                  ))}
                 </svg>
 
                 {/* Emoji markers as HTML overlays */}
