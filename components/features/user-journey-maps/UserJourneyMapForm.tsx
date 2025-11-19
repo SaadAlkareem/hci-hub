@@ -35,15 +35,23 @@ import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { type StageName, getStagesByNames } from '@/lib/utils/journey-map-templates'
 import { generateJourneyMapPrompt } from '@/lib/utils/ai-prompt-generator'
-import { isMockMode, USE_AI_API } from '@/lib/config/environment'
+import { USE_AI_API } from '@/lib/config/environment'
 import { useToast } from '@/hooks/use-toast'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
 import { StageSelector } from './StageSelector'
+import { Loader2, CheckCircle2 } from 'lucide-react'
+import { Progress } from '@/components/ui/progress'
 
 interface UserJourneyMapFormProps {
   projectId: string
   onSuccess?: () => void
+}
+
+interface LoadingStep {
+  message: string
+  progress: number
+  completed: boolean
 }
 
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
@@ -51,7 +59,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
   const [aiPrompt] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
-  const [aiOptimizeTimeline, setAiOptimizeTimeline] = useState(false)
+  const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
+  const [currentProgress, setCurrentProgress] = useState(0)
+  const loadingIndicatorRef = useRef<HTMLDivElement>(null)
 
   const createMutation = useCreateUserJourneyMap(projectId)
 
@@ -59,6 +69,19 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
   const { data: userStoriesData, isLoading: userStoriesLoading } = useUserStories(projectId)
   const userStories = userStoriesData?.items ?? []
+
+  // Auto-scroll to loading indicator when it appears
+  useEffect(() => {
+    if (loadingSteps.length > 0 && loadingIndicatorRef.current) {
+      // Small delay to ensure the element is rendered
+      setTimeout(() => {
+        loadingIndicatorRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        })
+      }, 100)
+    }
+  }, [loadingSteps.length])
 
   const form = useForm<CreateUserJourneyMapFormInput>({
     resolver: zodResolver(createUserJourneyMapFormSchema),
@@ -71,23 +94,52 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     },
   })
 
-  const onSubmit = async (values: CreateUserJourneyMapFormInput) => {
-    console.log('🚀 Form submitted with values:', values)
-    console.log('📊 Selected stages:', selectedStages)
-    console.log('🎭 Mock mode?', isMockMode())
+  // Helper function to update loading progress
+  const updateProgress = (stepIndex: number, message: string, progress: number) => {
+    setCurrentProgress(progress)
+    setLoadingSteps(prev => {
+      const newSteps = [...prev]
+      if (stepIndex > 0) {
+        // Mark previous steps as completed
+        for (let i = 0; i < stepIndex; i++) {
+          newSteps[i].completed = true
+        }
+      }
+      if (newSteps[stepIndex]) {
+        newSteps[stepIndex].message = message
+        newSteps[stepIndex].progress = progress
+      }
+      return newSteps
+    })
+  }
 
+  const onSubmit = async (values: CreateUserJourneyMapFormInput) => {
     try {
+      // Initialize loading steps
+      setLoadingSteps([
+        { message: 'Validating data...', progress: 0, completed: false },
+        { message: 'Generating AI prompt...', progress: 0, completed: false },
+        { message: 'Calling AI API...', progress: 0, completed: false },
+        { message: 'Processing stages...', progress: 0, completed: false },
+        { message: 'Creating journey map...', progress: 0, completed: false },
+      ])
+      setCurrentProgress(0)
+
+      // Step 1: Validate data
+      updateProgress(0, 'Validating data...', 10)
+      await new Promise(resolve => setTimeout(resolve, 300)) // Small delay for UX
+
       // Find the selected persona
       const selectedPersona = personas.find(p => p.id === values.persona_id)
-      console.log('👤 Selected persona:', selectedPersona)
 
       if (!selectedPersona) {
         throw new Error('Selected persona not found')
       }
 
-      // Generate AI prompt
-      console.log('🤖 Generating AI prompt...')
-      console.log('🤖 AI Optimize Timeline:', aiOptimizeTimeline)
+      // Step 2: Generate AI prompt
+      updateProgress(1, 'Generating AI prompt...', 25)
+      await new Promise(resolve => setTimeout(resolve, 300))
+
       const prompt = generateJourneyMapPrompt({
         title: values.title,
         description: values.description || null,
@@ -98,13 +150,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         aiOptimizeTimeline: values.ai_optimize_timeline,
       })
 
-      console.log('✅ Prompt generated, length:', prompt.length)
-
       let stages
 
       // Conditional AI API call based on config
       if (USE_AI_API) {
-        console.log('🤖 Calling AI API (USE_AI_API = true)...')
+        // Step 3: Call AI API
+        updateProgress(2, 'Calling AI API (this may take 10-30 seconds)...', 40)
 
         try {
           const aiResponse = await fetch('/api/ai/generate-journey-map', {
@@ -119,9 +170,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           })
 
           if (!aiResponse.ok) {
-            const errorData = await aiResponse.json()
-            console.warn('⚠️ AI API failed, falling back to templates:', errorData.error)
-
             // Fallback to templates
             stages = getStagesByNames(selectedStages)
 
@@ -132,19 +180,14 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             })
           } else {
             const aiData = await aiResponse.json()
-            console.log('✅ AI response received:', aiData)
 
             stages = aiData.stages
 
             if (!stages || stages.length === 0) {
-              console.warn('⚠️ AI returned empty stages, falling back to templates')
               stages = getStagesByNames(selectedStages)
-            } else {
-              console.log(`✅ Generated ${stages.length} stages from AI`)
             }
           }
-        } catch (error) {
-          console.error('❌ AI API error, falling back to templates:', error)
+        } catch {
           stages = getStagesByNames(selectedStages)
 
           toast({
@@ -153,16 +196,28 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             variant: 'default',
           })
         }
+
+        // Step 4: Process stages
+        updateProgress(3, 'Processing stages...', 75)
+        await new Promise(resolve => setTimeout(resolve, 300))
       } else {
         // Use template stages (no AI)
-        console.log('📋 Using template stages (USE_AI_API = false)')
+        updateProgress(2, 'Using template stages...', 50)
+        await new Promise(resolve => setTimeout(resolve, 300))
+
         stages = getStagesByNames(selectedStages)
 
         toast({
           title: 'Templates Mode',
           description: 'Using predefined stage templates.',
         })
+
+        updateProgress(3, 'Processing stages...', 75)
+        await new Promise(resolve => setTimeout(resolve, 300))
       }
+
+      // Step 5: Create journey map
+      updateProgress(4, 'Creating journey map in database...', 90)
 
       await createMutation.mutateAsync({
         title: values.title,
@@ -173,6 +228,10 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         stages,
       })
 
+      // Complete!
+      setCurrentProgress(100)
+      setLoadingSteps(prev => prev.map(step => ({ ...step, completed: true })))
+
       toast({
         title: 'Success!',
         description: 'User journey map created successfully.',
@@ -180,9 +239,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       form.reset()
       setSelectedStages([])
+      setLoadingSteps([])
+      setCurrentProgress(0)
       onSuccess?.()
     } catch (error) {
-      console.error('❌ Error in onSubmit:', error)
+      setLoadingSteps([])
+      setCurrentProgress(0)
       toast({
         title: 'Error',
         description: error instanceof Error ? error.message : 'Failed to create journey map',
@@ -301,7 +363,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   aiOptimizeTimeline={form.watch('ai_optimize_timeline')}
                   onAiOptimizeChange={(value) => {
                     form.setValue('ai_optimize_timeline', value)
-                    setAiOptimizeTimeline(value)
                   }}
                 />
               </FormControl>
@@ -326,17 +387,65 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             <Button
               type="submit"
               disabled={!canSubmit}
-              onClick={() => {
-                console.log('🔘 Button clicked!')
-                console.log('📋 canSubmit:', canSubmit)
-                console.log('📝 Form values:', form.getValues())
-                console.log('✅ Form valid?', form.formState.isValid)
-                console.log('❌ Form errors:', form.formState.errors)
-              }}
             >
-              {isLoading ? 'Creating...' : 'Create Journey Map'}
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isLoading ? 'Creating Journey Map...' : 'Create Journey Map'}
             </Button>
           </div>
+
+          {/* Loading Progress Indicator */}
+          {loadingSteps.length > 0 && (
+            <div
+              ref={loadingIndicatorRef}
+              className="mt-6 p-6 bg-muted/50 rounded-lg border border-border space-y-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-300"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  Creating Your Journey Map
+                </h4>
+                <span className="text-sm text-muted-foreground font-mono">
+                  {currentProgress}%
+                </span>
+              </div>
+
+              {/* Progress Bar */}
+              <Progress value={currentProgress} className="h-2" />
+
+              {/* Loading Steps */}
+              <div className="space-y-3 mt-4">
+                {loadingSteps.map((step, index) => (
+                  <div
+                    key={index}
+                    className={`flex items-start gap-3 transition-all duration-300 ${
+                      step.completed ? 'opacity-60' : 'opacity-100'
+                    }`}
+                  >
+                    {step.completed ? (
+                      <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                    ) : (
+                      <div className="h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin mt-0.5 flex-shrink-0" />
+                    )}
+                    <div className="flex-1">
+                      <p className={`text-sm ${step.completed ? 'text-muted-foreground line-through' : 'text-foreground font-medium'}`}>
+                        {step.message}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tips during AI call */}
+              {USE_AI_API && currentProgress >= 40 && currentProgress < 75 && (
+                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 rounded-md animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
+                  <p className="text-xs text-blue-700 dark:text-blue-400">
+                    💡 <strong>Tip:</strong> The AI is analyzing your persona and user stories to create personalized journey stages.
+                    This usually takes 10-30 seconds depending on complexity.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </form>
       </Form>
 
