@@ -518,7 +518,7 @@ export function UserJourneyMapVisualEditable({
                           x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
                           y2={y}
                           stroke="url(#lineGradient)"
-                          strokeWidth="0.25"
+                          strokeWidth="1.5"
                           strokeLinecap="round"
                           filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
                         />
