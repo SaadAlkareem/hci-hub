@@ -47,12 +47,23 @@ export function UserJourneyMapVisualEditable({
 
   // Save changes
   const handleSave = useCallback(() => {
+    // Clean up empty lines before saving
+    const cleanedStages = editedStages.map(stage => ({
+      ...stage,
+      touchpoints: stage.touchpoints.filter(item => item.trim() !== ''),
+      actions: stage.actions.filter(item => item.trim() !== ''),
+      thoughts: stage.thoughts.filter(item => item.trim() !== ''),
+      painPoints: stage.painPoints.filter(item => item.trim() !== ''),
+    }))
+
     updateJourneyMap({
       title: editedTitle,
       description: editedDescription,
-      stages: editedStages,
+      stages: cleanedStages,
     }, {
       onSuccess: () => {
+        // Update edited stages with cleaned data to remove empty lines from UI
+        setEditedStages(cleanedStages)
         toast({
           title: 'Success',
           description: 'Journey map updated successfully',
@@ -257,7 +268,7 @@ export function UserJourneyMapVisualEditable({
                   <Textarea
                     value={stage.touchpoints.join('\n')}
                     onChange={(e) => {
-                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      const items = e.target.value.split('\n')
                       updateStage(stageIndex, { touchpoints: items })
                     }}
                     className="text-xs min-h-[100px]"
@@ -293,7 +304,7 @@ export function UserJourneyMapVisualEditable({
                   <Textarea
                     value={stage.actions.join('\n')}
                     onChange={(e) => {
-                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      const items = e.target.value.split('\n')
                       updateStage(stageIndex, { actions: items })
                     }}
                     className="text-xs min-h-[100px]"
@@ -328,7 +339,7 @@ export function UserJourneyMapVisualEditable({
                   <Textarea
                     value={stage.thoughts.join('\n')}
                     onChange={(e) => {
-                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      const items = e.target.value.split('\n')
                       updateStage(stageIndex, { thoughts: items })
                     }}
                     className="text-xs min-h-[100px]"
@@ -362,7 +373,7 @@ export function UserJourneyMapVisualEditable({
                   <Textarea
                     value={stage.painPoints.join('\n')}
                     onChange={(e) => {
-                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      const items = e.target.value.split('\n')
                       updateStage(stageIndex, { painPoints: items })
                     }}
                     className="text-xs min-h-[100px]"
