@@ -126,11 +126,11 @@ For each journey stage, provide:
 
 1. **Stage Name:** [Stage name]
 2. **Description:** A personalized description based on ${persona.name}'s context
-3. **Actions:** 3-5 specific actions ${persona.name} would take in this stage (as array)
-4. **Thoughts:** 3-5 thoughts/questions ${persona.name} would have (as array)
-5. **Emotions:** A rating from 1-5 (1=very negative, 5=very positive) representing ${persona.name}'s emotional state
-6. **Pain Points:** 3-5 specific pain points ${persona.name} experiences (as array)
-7. **Touchpoints:** 3-5 touchpoints/channels ${persona.name} interacts with (as array)
+3. **Actions:** 3-5 specific actions ${persona.name} would take in this stage (as array, max 5 items, 50 chars each)
+4. **Thoughts:** 3-5 thoughts/questions ${persona.name} would have (as array, max 5 items, 50 chars each)
+5. **Emotions:** A decimal rating from 1.0-5.0 (e.g., 3.7, 4.2) representing ${persona.name}'s emotional state. Use decimals for precision (1.0=very negative, 5.0=very positive)
+6. **Pain Points:** 3-5 specific pain points ${persona.name} experiences (as array, max 5 items, 50 chars each)
+7. **Touchpoints:** 3-5 touchpoints/channels ${persona.name} interacts with (as array, max 5 items, 50 chars each)
 
 ---
 

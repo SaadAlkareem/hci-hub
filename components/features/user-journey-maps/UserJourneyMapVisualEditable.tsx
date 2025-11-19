@@ -422,43 +422,6 @@ export function UserJourneyMapVisualEditable({
               </div>
             ))}
 
-            {/* Emotions Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
-              <span className="flex items-center gap-2">
-                <span className="text-lg">😊</span>
-                Emotions
-              </span>
-            </div>
-            {editedStages.map((stage, stageIndex) => (
-              <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
-                {isEditing ? (
-                  <div className="space-y-2">
-                    <input
-                      type="range"
-                      min="1"
-                      max="5"
-                      step="0.1"
-                      value={stage.emotions}
-                      onChange={(e) => updateStage(stageIndex, { emotions: parseFloat(e.target.value) })}
-                      className="w-full"
-                    />
-                    <div className="text-xs text-muted-foreground text-center">
-                      {stage.emotions >= 4.5 ? '😊 Very Satisfied' :
-                       stage.emotions >= 3.5 ? '🙂 Satisfied' :
-                       stage.emotions >= 2.5 ? '😐 Neutral' :
-                       stage.emotions >= 1.5 ? '😕 Unsatisfied' :
-                       '😢 Very Frustrated'}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <EmotionIcon value={stage.emotions} />
-                    <span className="text-xs font-medium">{stage.emotions}/5</span>
-                  </div>
-                )}
-              </div>
-            ))}
-
             {/* Emotional Curve Row */}
             <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
@@ -548,7 +511,36 @@ export function UserJourneyMapVisualEditable({
                   const leftPercent = (point.x / emotionCurvePath.width) * 100
                   const topPercent = (point.y / emotionCurvePath.height) * 100
 
-                  return (
+                  return isEditing ? (
+                    <div
+                      key={index}
+                      className="absolute flex flex-col items-center gap-1"
+                      style={{
+                        left: `${leftPercent}%`,
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                    >
+                      <span className="text-2xl pointer-events-none">{emoji}</span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="5"
+                        step="0.1"
+                        value={editedStages[index].emotions}
+                        onChange={(e) => updateStage(index, { emotions: parseFloat(e.target.value) })}
+                        className="vertical-slider"
+                        style={{
+                          writingMode: 'vertical-lr',
+                          direction: 'rtl',
+                          height: '120px',
+                          width: '20px',
+                          cursor: 'pointer',
+                        }}
+                      />
+                      <span className="text-xs font-medium text-muted-foreground">{editedStages[index].emotions.toFixed(1)}</span>
+                    </div>
+                  ) : (
                     <div
                       key={index}
                       className="absolute pointer-events-none"
