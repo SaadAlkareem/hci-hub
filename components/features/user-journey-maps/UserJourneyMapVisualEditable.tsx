@@ -504,42 +504,18 @@ export function UserJourneyMapVisualEditable({
                   )}
 
                   {/* Main emotion curve line */}
-                  {editedStages.length > 0 && (() => {
-                    // Check if line is flat (all emotions equal)
-                    const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
-
-                    if (allSameY) {
-                      // For flat lines: use line with vectorEffect (same as curved lines)
-                      const y = emotionCurvePath.points[0].y
-                      return (
-                        <line
-                          x1={emotionCurvePath.paddingLeft}
-                          y1={y}
-                          x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
-                          y2={y}
-                          stroke="url(#lineGradient)"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          vectorEffect="non-scaling-stroke"
-                          filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
-                        />
-                      )
-                    }
-
-                    // Normal curved line
-                    return (
-                      <path
-                        d={emotionCurvePath.path}
-                        fill="none"
-                        stroke="url(#lineGradient)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        vectorEffect="non-scaling-stroke"
-                        filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
-                      />
-                    )
-                  })()}
+                  {editedStages.length > 0 && (
+                    <path
+                      d={emotionCurvePath.path}
+                      fill="none"
+                      stroke="url(#lineGradient)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                      filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
+                    />
+                  )}
                 </svg>
 
                 {/* Emoji markers */}
