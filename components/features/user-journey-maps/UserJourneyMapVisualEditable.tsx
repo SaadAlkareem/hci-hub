@@ -495,27 +495,63 @@ export function UserJourneyMapVisualEditable({
                   })}
 
                   {/* Area under curve */}
-                  {editedStages.length > 0 && (
-                    <path
-                      d={`${emotionCurvePath.path} L ${emotionCurvePath.width - emotionCurvePath.paddingRight} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} L ${emotionCurvePath.paddingLeft} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} Z`}
-                      fill="url(#lineGradient)"
-                      fillOpacity="0.1"
-                    />
-                  )}
+                  {editedStages.length > 0 && (() => {
+                    const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
+                    if (allSameY) {
+                      // For flat lines, create a small area with fixed height
+                      const y = emotionCurvePath.points[0].y
+                      const areaHeight = 2
+                      return (
+                        <rect
+                          x={emotionCurvePath.paddingLeft}
+                          y={y}
+                          width={emotionCurvePath.width - emotionCurvePath.paddingLeft - emotionCurvePath.paddingRight}
+                          height={areaHeight}
+                          fill="url(#lineGradient)"
+                          fillOpacity="0.1"
+                        />
+                      )
+                    }
+                    return (
+                      <path
+                        d={`${emotionCurvePath.path} L ${emotionCurvePath.width - emotionCurvePath.paddingRight} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} L ${emotionCurvePath.paddingLeft} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} Z`}
+                        fill="url(#lineGradient)"
+                        fillOpacity="0.1"
+                      />
+                    )
+                  })()}
 
                   {/* Main emotion curve line */}
-                  {editedStages.length > 0 && (
-                    <path
-                      d={emotionCurvePath.path}
-                      fill="none"
-                      stroke="url(#lineGradient)"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                      filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
-                    />
-                  )}
+                  {editedStages.length > 0 && (() => {
+                    const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
+                    if (allSameY) {
+                      // For flat lines, use <line> element which renders better
+                      const y = emotionCurvePath.points[0].y
+                      return (
+                        <line
+                          x1={emotionCurvePath.paddingLeft}
+                          y1={y}
+                          x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
+                          y2={y}
+                          stroke="url(#lineGradient)"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      )
+                    }
+                    return (
+                      <path
+                        d={emotionCurvePath.path}
+                        fill="none"
+                        stroke="url(#lineGradient)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                        filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
+                      />
+                    )
+                  })()}
                 </svg>
 
                 {/* Emoji markers */}
