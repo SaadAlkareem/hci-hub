@@ -134,21 +134,20 @@ export function UserJourneyMapVisualEditable({
     const availableHeight = height - paddingTop - paddingBottom
     const stepWidth = stages.length > 1 ? availableWidth / (stages.length - 1) : 0
 
-    const points = stages.map((stage, index) => {
-      const x = stages.length === 1 ? width / 2 : paddingLeft + index * stepWidth
+    // Check if all emotions are the same - if yes, nudge first one slightly to avoid flat line rendering issues
+    const allSameEmotion = stages.length > 1 && stages.every(s => s.emotions === stages[0].emotions)
+    const adjustedStages = allSameEmotion
+      ? stages.map((stage, index) => ({
+          ...stage,
+          emotions: index === 0 ? stage.emotions + 0.001 : stage.emotions
+        }))
+      : stages
+
+    const points = adjustedStages.map((stage, index) => {
+      const x = adjustedStages.length === 1 ? width / 2 : paddingLeft + index * stepWidth
       const y = paddingTop + availableHeight - ((stage.emotions - 1) / 4) * availableHeight
       return { x, y, emotion: stage.emotions }
     })
-
-    // Check if all points have the same Y value (flat line)
-    const allSameY = points.every(p => Math.abs(p.y - points[0].y) < 0.01)
-
-    // Special case: all emotions are the same - draw a simple horizontal line
-    if (allSameY) {
-      const y = points[0].y
-      const path = `M ${paddingLeft} ${y} L ${width - paddingRight} ${y}`
-      return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
-    }
 
     // Use cubic bezier curves for smoother lines
     let path = `M ${points[0].x} ${points[0].y}`
@@ -443,11 +442,28 @@ export function UserJourneyMapVisualEditable({
             ))}
 
             {/* Emotional Curve Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
-              <span className="flex items-center gap-2">
-                <span className="text-lg">📈</span>
-                Emotional Curve
-              </span>
+            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm sticky left-0 z-10 flex flex-col justify-center">
+              <div className="space-y-3 mt-15">
+                <span className="flex items-center gap-2">
+                  <span className="text-lg">📈</span>
+                  Emotional Curve
+                </span>
+                {/* Emotion scale legend */}
+                <div className="flex flex-col gap-2 items-center">
+                  <div className="flex items-center gap-1.5">
+                    <Smile className="h-3 w-3 text-green-500" />
+                    <span className="text-xs text-muted-foreground">4-5 Satisfied</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Meh className="h-3 w-3 text-yellow-500" />
+                    <span className="text-xs text-muted-foreground">3 Neutral</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Frown className="h-3 w-3 text-red-500" />
+                    <span className="text-xs text-muted-foreground">1-2 Frustrated</span>
+                  </div>
+                </div>
+              </div>
             </div>
             <div
               className="p-6 border-b border-r-0 relative"
@@ -608,28 +624,6 @@ export function UserJourneyMapVisualEditable({
                     </div>
                   )
                 })}
-              </div>
-
-              {/* Emotion scale legend */}
-              <div className="flex items-center justify-between mt-4 px-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Frown className="h-4 w-4 text-red-500" />
-                    <span className="text-xs font-medium text-muted-foreground">1-2 Frustrated</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Meh className="h-4 w-4 text-yellow-500" />
-                    <span className="text-xs font-medium text-muted-foreground">3 Neutral</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Smile className="h-4 w-4 text-green-500" />
-                    <span className="text-xs font-medium text-muted-foreground">4-5 Satisfied</span>
-                  </div>
-                </div>
               </div>
             </div>
 
