@@ -174,10 +174,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               else emoji = '😢'
 
               return (
-                <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '24px', lineHeight: 1 }}>{emoji}</span>
-                    <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>{stage.emotions}/5</span>
+                    <span style={{ fontSize: '24px', lineHeight: '1.2', display: 'inline-flex', alignItems: 'center' }}>{emoji}</span>
+                    <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151', lineHeight: '1.2' }}>{stage.emotions}/5</span>
                   </div>
                 </div>
               )
