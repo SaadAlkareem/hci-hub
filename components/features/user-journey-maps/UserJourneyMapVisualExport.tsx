@@ -254,49 +254,31 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     />
                   )}
 
-                  {/* Circle markers on curve points - drawn after line so they're visible */}
-                  {emotionCurvePath.points.map((point, index) => (
-                    <circle
-                      key={index}
-                      cx={point.x}
-                      cy={point.y}
-                      r="1.5"
-                      fill={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
-                      stroke="#ffffff"
-                      strokeWidth="1.2"
-                    />
-                  ))}
+                  {/* Emoji markers on curve points */}
+                  {emotionCurvePath.points.map((point, index) => {
+                    const emotion = point.emotion
+                    let emoji = '😊'
+                    if (emotion >= 4.5) emoji = '😊'
+                    else if (emotion >= 3.5) emoji = '🙂'
+                    else if (emotion >= 2.5) emoji = '😐'
+                    else if (emotion >= 1.5) emoji = '😕'
+                    else emoji = '😢'
+
+                    return (
+                      <text
+                        key={index}
+                        x={point.x}
+                        y={point.y}
+                        fontSize="12"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        {emoji}
+                      </text>
+                    )
+                  })}
                 </svg>
-
-                {/* Emoji markers as HTML overlays */}
-                {emotionCurvePath.points.map((point, index) => {
-                  const emotion = point.emotion
-                  let emoji = '😊'
-                  if (emotion >= 4.5) emoji = '😊'
-                  else if (emotion >= 3.5) emoji = '🙂'
-                  else if (emotion >= 2.5) emoji = '😐'
-                  else if (emotion >= 1.5) emoji = '😕'
-                  else emoji = '😢'
-
-                  const leftPercent = (point.x / emotionCurvePath.width) * 100
-                  const topPercent = (point.y / emotionCurvePath.height) * 100
-
-                  return (
-                    <div
-                      key={index}
-                      style={{
-                        position: 'absolute',
-                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
-                        top: `${topPercent}%`,
-                        transform: 'translate(-50%, -50%)',
-                        fontSize: '22px',
-                        lineHeight: 1,
-                      }}
-                    >
-                      {emoji}
-                    </div>
-                  )
-                })}
 
                 {/* Scale numbers (1-5) */}
                 {[1, 2, 3, 4, 5].map((level) => {
