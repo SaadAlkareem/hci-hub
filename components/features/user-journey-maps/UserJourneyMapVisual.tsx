@@ -267,65 +267,27 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
                   })}
 
                   {/* Area under curve */}
-                  {stages.length > 0 && (() => {
-                    const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
-                    if (allSameY) {
-                      // For flat lines, create a larger area to make it visible
-                      const y = emotionCurvePath.points[0].y
-                      const areaHeight = 8
-                      return (
-                        <rect
-                          x={emotionCurvePath.paddingLeft}
-                          y={y - areaHeight/2}
-                          width={emotionCurvePath.width - emotionCurvePath.paddingLeft - emotionCurvePath.paddingRight}
-                          height={areaHeight}
-                          fill="url(#lineGradient)"
-                          fillOpacity="0.15"
-                        />
-                      )
-                    }
-                    return (
-                      <path
-                        d={`${emotionCurvePath.path} L ${emotionCurvePath.width - emotionCurvePath.paddingRight} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} L ${emotionCurvePath.paddingLeft} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} Z`}
-                        fill="url(#lineGradient)"
-                        fillOpacity="0.1"
-                      />
-                    )
-                  })()}
+                  {stages.length > 0 && (
+                    <path
+                      d={`${emotionCurvePath.path} L ${emotionCurvePath.width - emotionCurvePath.paddingRight} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} L ${emotionCurvePath.paddingLeft} ${emotionCurvePath.height - emotionCurvePath.paddingBottom} Z`}
+                      fill="url(#lineGradient)"
+                      fillOpacity="0.1"
+                    />
+                  )}
 
                   {/* Main emotion curve line */}
-                  {stages.length > 0 && (() => {
-                    const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
-                    if (allSameY) {
-                      // For flat lines, use much larger strokeWidth to compensate for Y-axis compression with preserveAspectRatio="none"
-                      const y = emotionCurvePath.points[0].y
-                      return (
-                        <line
-                          x1={emotionCurvePath.paddingLeft}
-                          y1={y}
-                          x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
-                          y2={y}
-                          stroke="url(#lineGradient)"
-                          strokeWidth="10"
-                          strokeLinecap="round"
-                          opacity="1"
-                          style={{ mixBlendMode: 'normal' }}
-                        />
-                      )
-                    }
-                    return (
-                      <path
-                        d={emotionCurvePath.path}
-                        fill="none"
-                        stroke="url(#lineGradient)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        vectorEffect="non-scaling-stroke"
-                        filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
-                      />
-                    )
-                  })()}
+                  {stages.length > 0 && (
+                    <path
+                      d={emotionCurvePath.path}
+                      fill="none"
+                      stroke="url(#lineGradient)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                      filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
+                    />
+                  )}
                 </svg>
 
                 {/* Emoji markers as HTML overlays (not affected by SVG stretch) */}
