@@ -521,21 +521,16 @@ export function UserJourneyMapVisualEditable({
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="range"
-                        min="1"
-                        max="5"
-                        step="0.1"
-                        value={stage.emotions}
-                        onChange={(e) => updateStage(stageIndex, { emotions: parseFloat(e.target.value) })}
-                        className="flex-1"
-                      />
-                      <Badge variant="outline" className="w-14 text-center">
-                        {stage.emotions.toFixed(1)}
-                      </Badge>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
+                    <input
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="0.1"
+                      value={stage.emotions}
+                      onChange={(e) => updateStage(stageIndex, { emotions: parseFloat(e.target.value) })}
+                      className="w-full"
+                    />
+                    <div className="text-xs text-muted-foreground text-center">
                       {stage.emotions >= 4 ? '😊 Satisfied' : stage.emotions >= 3 ? '😐 Neutral' : '😢 Frustrated'}
                     </div>
                   </div>
