@@ -5,17 +5,15 @@ import { Button } from '@/components/ui/button'
 import { FileDown } from 'lucide-react'
 import { UserJourneyMap } from '@/lib/types/database'
 import { UserJourneyMapVisualExport } from './UserJourneyMapVisualExport'
-import { UserJourneyMapDetailedExport } from './UserJourneyMapDetailedExport'
 import { useToast } from '@/hooks/use-toast'
 
 interface PDFExportButtonProps {
   journeyMap: UserJourneyMap
-  viewMode: 'visual' | 'detailed'
   variant?: 'outline' | 'default' | 'ghost'
   size?: 'default' | 'sm' | 'lg' | 'icon'
 }
 
-export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
+export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
   const [isExporting, setIsExporting] = useState(false)
   const [showExportContainer, setShowExportContainer] = useState(false)
   const exportRef = useRef<HTMLDivElement>(null)
@@ -53,14 +51,13 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         allowTaint: false,
       })
 
-      // A4 dimensions in mm (portrait for detailed, landscape for visual)
-      const isPortrait = viewMode === 'detailed'
-      const pdfWidth = isPortrait ? 210 : 297
-      const pdfHeight = isPortrait ? 297 : 210
+      // A4 dimensions in mm (landscape for visual)
+      const pdfWidth = 297
+      const pdfHeight = 210
 
       // Create PDF
       const pdf = new jsPDF({
-        orientation: isPortrait ? 'portrait' : 'landscape',
+        orientation: 'landscape',
         unit: 'mm',
         format: 'a4',
       })
@@ -76,34 +73,11 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         const yOffset = (pdfHeight - imgHeight) / 2
         pdf.addImage(imgData, 'JPEG', 0, yOffset, imgWidth, imgHeight)
       } else {
-        // Content exceeds one page - scale to fit or use multiple pages
-        // For detailed view with many stages, allow multiple pages
-        if (viewMode === 'detailed') {
-          // Multi-page: split content across pages
-          const pagesNeeded = Math.ceil(imgHeight / pdfHeight)
-
-          for (let page = 0; page < pagesNeeded; page++) {
-            if (page > 0) {
-              pdf.addPage()
-            }
-
-            // Add image slice for this page
-            pdf.addImage(
-              imgData,
-              'JPEG',
-              0,
-              -(page * pdfHeight),
-              imgWidth,
-              imgHeight
-            )
-          }
-        } else {
-          // Visual view: fit to single page by scaling down
-          const scaledWidth = (canvas.width * pdfHeight) / canvas.height
-          const scaledHeight = pdfHeight
-          const xOffset = (pdfWidth - scaledWidth) / 2
-          pdf.addImage(imgData, 'JPEG', xOffset, 0, scaledWidth, scaledHeight)
-        }
+        // Visual view: fit to single page by scaling down
+        const scaledWidth = (canvas.width * pdfHeight) / canvas.height
+        const scaledHeight = pdfHeight
+        const xOffset = (pdfWidth - scaledWidth) / 2
+        pdf.addImage(imgData, 'JPEG', xOffset, 0, scaledWidth, scaledHeight)
       }
 
       // Add metadata
@@ -131,8 +105,7 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
         })
       } else {
         // If popup blocked, offer download as fallback
-        const viewSuffix = viewMode === 'visual' ? 'visual' : 'detailed'
-        const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${viewSuffix}_journey_map.pdf`
+        const fileName = `${journeyMap.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_journey_map.pdf`
         pdf.save(fileName)
 
         toast({
@@ -151,7 +124,7 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
       setIsExporting(false)
       setShowExportContainer(false)
     }
-  }, [isExporting, journeyMap, viewMode, toast])
+  }, [isExporting, journeyMap, toast])
 
   return (
     <>
@@ -166,8 +139,7 @@ export function PDFExportButton({ journeyMap, viewMode, variant = 'outline', siz
       </Button>
 
       {/* Hidden export container */}
-      {showExportContainer && viewMode === 'visual' && <UserJourneyMapVisualExport ref={exportRef} journeyMap={journeyMap} />}
-      {showExportContainer && viewMode === 'detailed' && <UserJourneyMapDetailedExport ref={exportRef} journeyMap={journeyMap} />}
+      {showExportContainer && <UserJourneyMapVisualExport ref={exportRef} journeyMap={journeyMap} />}
     </>
   )
 }

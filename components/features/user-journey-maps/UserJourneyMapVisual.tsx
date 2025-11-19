@@ -41,8 +41,14 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       return { x, y, emotion: stage.emotions }
     })
 
-    if (stages.length === 1) {
-      return { path: `M ${points[0].x} ${points[0].y}`, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
+    // Check if all points have the same Y value (flat line)
+    const allSameY = points.every(p => Math.abs(p.y - points[0].y) < 0.01)
+
+    // Special case: all emotions are the same - draw a simple horizontal line
+    if (allSameY) {
+      const y = points[0].y
+      const path = `M ${paddingLeft} ${y} L ${width - paddingRight} ${y}`
+      return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
     }
 
     // Use cubic bezier curves for smoother lines
@@ -376,11 +382,6 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
                   {stage.painPoints.length > 0 && (
                     <p className="text-muted-foreground leading-relaxed">
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
-                    </p>
-                  )}
-                  {stage.emotions < 4 && (
-                    <p className="text-muted-foreground leading-relaxed">
-                      Boost emotional satisfaction from {stage.emotions}/5
                     </p>
                   )}
                 </div>

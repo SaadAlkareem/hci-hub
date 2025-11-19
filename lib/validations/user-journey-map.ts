@@ -15,7 +15,6 @@ export const journeyStageSchema = z.object({
     .min(0, 'Thoughts must be an array')
     .default([]),
   emotions: z.number()
-    .int()
     .min(1, 'Emotions must be between 1 and 5')
     .max(5, 'Emotions must be between 1 and 5'),
   painPoints: z.array(z.string())
