@@ -34,6 +34,7 @@ export function UserJourneyMapVisualEditable({
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
   const [editedStages, setEditedStages] = useState<JourneyStage[]>(journeyMap.stages)
+  const [draggedStageIndex, setDraggedStageIndex] = useState<number | null>(null)
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
@@ -59,6 +60,19 @@ export function UserJourneyMapVisualEditable({
       return newStages
     })
   }, [])
+
+  // Handle emoji drag to update emotions
+  const handleEmojiDrag = useCallback((stageIndex: number, clientY: number, containerRect: DOMRect) => {
+    const relativeY = clientY - containerRect.top
+    const containerHeight = containerRect.height
+
+    // Calculate emotion value based on Y position (inverted: top = 5, bottom = 1)
+    const emotionValue = 5 - ((relativeY / containerHeight) * 4)
+    const clampedEmotion = Math.max(1, Math.min(5, emotionValue))
+    const roundedEmotion = Math.round(clampedEmotion * 10) / 10 // Round to 1 decimal
+
+    updateStage(stageIndex, { emotions: roundedEmotion })
+  }, [updateStage])
 
   // Save changes
   const handleSave = useCallback(() => {
@@ -514,31 +528,43 @@ export function UserJourneyMapVisualEditable({
                   return isEditing ? (
                     <div
                       key={index}
-                      className="absolute flex flex-col items-center gap-1"
+                      className="absolute flex flex-col items-center gap-2 select-none"
                       style={{
                         left: `${leftPercent}%`,
-                        top: '50%',
+                        top: `${topPercent}%`,
                         transform: 'translate(-50%, -50%)',
+                        cursor: draggedStageIndex === index ? 'grabbing' : 'grab',
+                        transition: draggedStageIndex === index ? 'none' : 'top 0.2s ease-out',
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        setDraggedStageIndex(index)
+                        const container = e.currentTarget.parentElement
+                        if (container) {
+                          const rect = container.getBoundingClientRect()
+                          handleEmojiDrag(index, e.clientY, rect)
+
+                          const handleMouseMove = (moveEvent: MouseEvent) => {
+                            handleEmojiDrag(index, moveEvent.clientY, rect)
+                          }
+
+                          const handleMouseUp = () => {
+                            setDraggedStageIndex(null)
+                            document.removeEventListener('mousemove', handleMouseMove)
+                            document.removeEventListener('mouseup', handleMouseUp)
+                          }
+
+                          document.addEventListener('mousemove', handleMouseMove)
+                          document.addEventListener('mouseup', handleMouseUp)
+                        }
                       }}
                     >
-                      <span className="text-2xl pointer-events-none">{emoji}</span>
-                      <input
-                        type="range"
-                        min="1"
-                        max="5"
-                        step="0.1"
-                        value={editedStages[index].emotions}
-                        onChange={(e) => updateStage(index, { emotions: parseFloat(e.target.value) })}
-                        className="vertical-slider"
-                        style={{
-                          writingMode: 'vertical-lr',
-                          direction: 'rtl',
-                          height: '120px',
-                          width: '20px',
-                          cursor: 'pointer',
-                        }}
-                      />
-                      <span className="text-xs font-medium text-muted-foreground">{editedStages[index].emotions.toFixed(1)}</span>
+                      <span className="text-3xl pointer-events-none" style={{ filter: draggedStageIndex === index ? 'brightness(1.2) drop-shadow(0 4px 8px rgba(0,0,0,0.2))' : 'none' }}>
+                        {emoji}
+                      </span>
+                      <span className="text-xs font-bold text-primary bg-background/90 px-2 py-0.5 rounded-full border border-primary/20">
+                        {editedStages[index].emotions.toFixed(1)}
+                      </span>
                     </div>
                   ) : (
                     <div
