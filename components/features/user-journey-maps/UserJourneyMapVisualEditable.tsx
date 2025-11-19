@@ -498,17 +498,17 @@ export function UserJourneyMapVisualEditable({
                   {editedStages.length > 0 && (() => {
                     const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
                     if (allSameY) {
-                      // For flat lines, create a small area with fixed height
+                      // For flat lines, create a larger area to make it visible
                       const y = emotionCurvePath.points[0].y
-                      const areaHeight = 2
+                      const areaHeight = 8
                       return (
                         <rect
                           x={emotionCurvePath.paddingLeft}
-                          y={y}
+                          y={y - areaHeight/2}
                           width={emotionCurvePath.width - emotionCurvePath.paddingLeft - emotionCurvePath.paddingRight}
                           height={areaHeight}
                           fill="url(#lineGradient)"
-                          fillOpacity="0.1"
+                          fillOpacity="0.15"
                         />
                       )
                     }
@@ -525,7 +525,7 @@ export function UserJourneyMapVisualEditable({
                   {editedStages.length > 0 && (() => {
                     const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
                     if (allSameY) {
-                      // For flat lines, use <line> element which renders better
+                      // For flat lines, use much larger strokeWidth to compensate for Y-axis compression with preserveAspectRatio="none"
                       const y = emotionCurvePath.points[0].y
                       return (
                         <line
@@ -534,8 +534,10 @@ export function UserJourneyMapVisualEditable({
                           x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
                           y2={y}
                           stroke="url(#lineGradient)"
-                          strokeWidth="3"
+                          strokeWidth="10"
                           strokeLinecap="round"
+                          opacity="1"
+                          style={{ mixBlendMode: 'normal' }}
                         />
                       )
                     }
