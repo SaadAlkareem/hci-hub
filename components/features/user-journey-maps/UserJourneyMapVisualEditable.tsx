@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
 
@@ -15,6 +15,7 @@ interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
   projectId: string
   onSaveComplete?: () => void
+  onJourneyMapChange?: (journeyMap: UserJourneyMap) => void
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -26,7 +27,8 @@ function EmotionIcon({ value }: { value: number }) {
 export function UserJourneyMapVisualEditable({
   journeyMap,
   projectId,
-  onSaveComplete
+  onSaveComplete,
+  onJourneyMapChange
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
@@ -35,6 +37,19 @@ export function UserJourneyMapVisualEditable({
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
+
+  // Create a current journey map with edited values for live preview
+  const currentJourneyMap = useMemo(() => ({
+    ...journeyMap,
+    title: editedTitle,
+    description: editedDescription,
+    stages: editedStages,
+  }), [journeyMap, editedTitle, editedDescription, editedStages])
+
+  // Notify parent component when journey map changes
+  useEffect(() => {
+    onJourneyMapChange?.(currentJourneyMap)
+  }, [currentJourneyMap, onJourneyMapChange])
 
   // Update a specific stage field
   const updateStage = useCallback((stageIndex: number, updates: Partial<JourneyStage>) => {
@@ -269,11 +284,11 @@ export function UserJourneyMapVisualEditable({
                     <Textarea
                       value={stage.touchpoints.join('\n')}
                       onChange={(e) => {
-                        const items = e.target.value.split('\n').slice(0, 5)
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
                         updateStage(stageIndex, { touchpoints: items })
                       }}
                       className="text-xs min-h-[100px]"
-                      placeholder="Enter touchpoints (one per line, max 5)"
+                      placeholder="Enter touchpoints (one per line, max 5, 50 chars each)"
                       rows={5}
                     />
                     <p className="text-xs text-muted-foreground">{stage.touchpoints.length}/5 items</p>
@@ -308,11 +323,11 @@ export function UserJourneyMapVisualEditable({
                     <Textarea
                       value={stage.actions.join('\n')}
                       onChange={(e) => {
-                        const items = e.target.value.split('\n').slice(0, 5)
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
                         updateStage(stageIndex, { actions: items })
                       }}
                       className="text-xs min-h-[100px]"
-                      placeholder="Enter actions (one per line, max 5)"
+                      placeholder="Enter actions (one per line, max 5, 50 chars each)"
                       rows={5}
                     />
                     <p className="text-xs text-muted-foreground">{stage.actions.length}/5 items</p>
@@ -346,11 +361,11 @@ export function UserJourneyMapVisualEditable({
                     <Textarea
                       value={stage.thoughts.join('\n')}
                       onChange={(e) => {
-                        const items = e.target.value.split('\n').slice(0, 5)
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
                         updateStage(stageIndex, { thoughts: items })
                       }}
                       className="text-xs min-h-[100px]"
-                      placeholder="Enter thoughts (one per line, max 5)"
+                      placeholder="Enter thoughts (one per line, max 5, 50 chars each)"
                       rows={5}
                     />
                     <p className="text-xs text-muted-foreground">{stage.thoughts.length}/5 items</p>
@@ -383,11 +398,11 @@ export function UserJourneyMapVisualEditable({
                     <Textarea
                       value={stage.painPoints.join('\n')}
                       onChange={(e) => {
-                        const items = e.target.value.split('\n').slice(0, 5)
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
                         updateStage(stageIndex, { painPoints: items })
                       }}
                       className="text-xs min-h-[100px]"
-                      placeholder="Enter pain points (one per line, max 5)"
+                      placeholder="Enter pain points (one per line, max 5, 50 chars each)"
                       rows={5}
                     />
                     <p className="text-xs text-muted-foreground">{stage.painPoints.length}/5 items</p>

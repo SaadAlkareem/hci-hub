@@ -23,6 +23,7 @@ export default function UserJourneyMapsPage() {
   const projectId = params.projectId as string
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
+  const [currentJourneyMap, setCurrentJourneyMap] = useState<UserJourneyMap | null>(null)
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -54,14 +55,19 @@ export default function UserJourneyMapsPage() {
       />
 
       {/* Detail Dialog - Centered Modal */}
-      <Dialog open={!!selectedMap} onOpenChange={(open) => !open && setSelectedMap(null)}>
+      <Dialog open={!!selectedMap} onOpenChange={(open) => {
+        if (!open) {
+          setSelectedMap(null)
+          setCurrentJourneyMap(null)
+        }
+      }}>
         <DialogContent className="max-w-[90vw] max-h-[85vh] p-0 flex flex-col gap-0">
           <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0">
             <div className="flex items-center justify-between pr-8">
               <DialogTitle className="text-lg">Journey Map</DialogTitle>
-              {selectedMap && (
+              {(currentJourneyMap || selectedMap) && (
                 <PDFExportButton
-                  journeyMap={selectedMap}
+                  journeyMap={currentJourneyMap || selectedMap!}
                   variant="outline"
                   size="sm"
                 />
@@ -76,6 +82,7 @@ export default function UserJourneyMapsPage() {
                 onSaveComplete={() => {
                   // Refresh the map or close dialog if needed
                 }}
+                onJourneyMapChange={(updatedMap) => setCurrentJourneyMap(updatedMap)}
               />
             </div>
           )}
