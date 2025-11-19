@@ -146,8 +146,8 @@ export function UserJourneyMapVisualEditable({
       // Calculate Y position based on emotion value
       const emotionY = paddingTop + availableHeight - ((stage.emotions - 1) / 4) * availableHeight
 
-      // Combine base arc with emotion offset
-      const y = emotionY + baseArcY
+      // Combine base arc with emotion offset (subtract to curve upward)
+      const y = emotionY - baseArcY
 
       return { x, y, emotion: stage.emotions }
     })

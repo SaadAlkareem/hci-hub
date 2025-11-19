@@ -46,8 +46,8 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       // Calculate Y position based on emotion value (invert Y because SVG coordinates go from top to bottom)
       const emotionY = paddingTop + availableHeight - ((stage.emotions - 1) / 4) * availableHeight
 
-      // Combine base arc with emotion offset
-      const y = emotionY + baseArcY
+      // Combine base arc with emotion offset (subtract to curve upward)
+      const y = emotionY - baseArcY
 
       return { x, y, emotion: stage.emotions }
     })
