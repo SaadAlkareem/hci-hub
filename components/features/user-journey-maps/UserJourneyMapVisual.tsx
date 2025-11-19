@@ -281,19 +281,19 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
                     const allSameY = emotionCurvePath.points.every(p => Math.abs(p.y - emotionCurvePath.points[0].y) < 0.01)
 
                     if (allSameY) {
-                      // For flat lines: use rect instead of path to ensure visibility
+                      // For flat lines: use line without vectorEffect so it stretches with aspect ratio
                       const y = emotionCurvePath.points[0].y
                       return (
-                        <>
-                          <rect
-                            x={emotionCurvePath.paddingLeft}
-                            y={y - 1.5}
-                            width={emotionCurvePath.width - emotionCurvePath.paddingLeft - emotionCurvePath.paddingRight}
-                            height={3}
-                            fill="url(#lineGradient)"
-                            rx={1.5}
-                          />
-                        </>
+                        <line
+                          x1={emotionCurvePath.paddingLeft}
+                          y1={y}
+                          x2={emotionCurvePath.width - emotionCurvePath.paddingRight}
+                          y2={y}
+                          stroke="url(#lineGradient)"
+                          strokeWidth="0.25"
+                          strokeLinecap="round"
+                          filter="drop-shadow(0 1px 2px rgba(0,0,0,0.08))"
+                        />
                       )
                     }
 
