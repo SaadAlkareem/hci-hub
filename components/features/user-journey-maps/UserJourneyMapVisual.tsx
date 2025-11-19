@@ -378,11 +378,6 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
                     </p>
                   )}
-                  {stage.emotions < 4 && (
-                    <p className="text-muted-foreground leading-relaxed">
-                      Boost emotional satisfaction from {stage.emotions}/5
-                    </p>
-                  )}
                 </div>
               </div>
             ))}
