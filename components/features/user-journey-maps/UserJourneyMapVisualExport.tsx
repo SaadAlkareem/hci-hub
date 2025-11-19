@@ -253,32 +253,40 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
-
-                  {/* Emoji markers on curve points */}
-                  {emotionCurvePath.points.map((point, index) => {
-                    const emotion = point.emotion
-                    let emoji = '😊'
-                    if (emotion >= 4.5) emoji = '😊'
-                    else if (emotion >= 3.5) emoji = '🙂'
-                    else if (emotion >= 2.5) emoji = '😐'
-                    else if (emotion >= 1.5) emoji = '😕'
-                    else emoji = '😢'
-
-                    return (
-                      <text
-                        key={index}
-                        x={point.x}
-                        y={point.y}
-                        fontSize="12"
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        style={{ pointerEvents: 'none' }}
-                      >
-                        {emoji}
-                      </text>
-                    )
-                  })}
                 </svg>
+
+                {/* Emoji markers as HTML overlays (not affected by SVG stretch) */}
+                {emotionCurvePath.points.map((point, index) => {
+                  const emotion = point.emotion
+                  // Map emotion value to emoji
+                  let emoji = '😊'
+                  if (emotion >= 4.5) emoji = '😊'
+                  else if (emotion >= 3.5) emoji = '🙂'
+                  else if (emotion >= 2.5) emoji = '😐'
+                  else if (emotion >= 1.5) emoji = '😕'
+                  else emoji = '😢'
+
+                  // Calculate pixel position
+                  const leftPercent = (point.x / emotionCurvePath.width) * 100
+                  const topPercent = (point.y / emotionCurvePath.height) * 100
+
+                  return (
+                    <div
+                      key={index}
+                      style={{
+                        position: 'absolute',
+                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
+                        top: `${topPercent}%`,
+                        transform: 'translate(-50%, -50%)',
+                        fontSize: '28px',
+                        lineHeight: 1,
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      {emoji}
+                    </div>
+                  )
+                })}
 
                 {/* Scale numbers (1-5) */}
                 {[1, 2, 3, 4, 5].map((level) => {
