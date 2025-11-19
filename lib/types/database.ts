@@ -182,6 +182,41 @@ export type CreateMockupData = Pick<
 // (Action Item 4) Data needed to update a mockup (all fields optional)
 export type UpdateMockupData = Partial<CreateMockupData>;
 
+// --- Wireframes (Phase 2) ---
+
+export interface Wireframe {
+  id: string
+  project_id: string
+  title: string
+  description: string | null
+  type: 'upload' | 'figma'
+  file_type: 'image' | 'pdf' | 'figma'
+  file_path: string | null
+  figma_url: string | null
+  figma_embed_url: string | null
+  version: number
+  user_story_id: string | null
+  user_id: string
+  created_at: string
+  updated_at: string
+}
+
+export type CreateWireframeData = {
+  title: string
+  description?: string
+  type: 'upload' | 'figma'
+  file?: File
+  figma_url?: string
+  version?: number
+  user_story_id?: string
+}
+
+export type UpdateWireframeData = {
+  title?: string
+  description?: string
+  user_story_id?: string
+}
+
 // --- End of Mockup Types ---
 
 // --- User Journey Map Types ---
@@ -289,6 +324,12 @@ export type Database = {
         Row: Mockup;
         Insert: Omit<Mockup, 'id' | 'created_at' | 'figma_embed_url'>;
         Update: Partial<Omit<Mockup, 'id' | 'created_at' | 'project_id' | 'creator_id' | 'figma_embed_url'>>;
+      },
+      
+      wireframes: {
+        Row: Wireframe
+        Insert: Omit<Wireframe, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<Wireframe, 'id' | 'user_id' | 'project_id'>>
       }
       user_journey_maps: {
         Row: UserJourneyMap;
