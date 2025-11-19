@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
 
@@ -15,6 +15,7 @@ interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
   projectId: string
   onSaveComplete?: () => void
+  onJourneyMapChange?: (journeyMap: UserJourneyMap) => void
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -26,15 +27,30 @@ function EmotionIcon({ value }: { value: number }) {
 export function UserJourneyMapVisualEditable({
   journeyMap,
   projectId,
-  onSaveComplete
+  onSaveComplete,
+  onJourneyMapChange
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
   const [editedStages, setEditedStages] = useState<JourneyStage[]>(journeyMap.stages)
+  const [draggedStageIndex, setDraggedStageIndex] = useState<number | null>(null)
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
+
+  // Create a current journey map with edited values for live preview
+  const currentJourneyMap = useMemo(() => ({
+    ...journeyMap,
+    title: editedTitle,
+    description: editedDescription,
+    stages: editedStages,
+  }), [journeyMap, editedTitle, editedDescription, editedStages])
+
+  // Notify parent component when journey map changes
+  useEffect(() => {
+    onJourneyMapChange?.(currentJourneyMap)
+  }, [currentJourneyMap, onJourneyMapChange])
 
   // Update a specific stage field
   const updateStage = useCallback((stageIndex: number, updates: Partial<JourneyStage>) => {
@@ -44,6 +60,19 @@ export function UserJourneyMapVisualEditable({
       return newStages
     })
   }, [])
+
+  // Handle emoji drag to update emotions
+  const handleEmojiDrag = useCallback((stageIndex: number, clientY: number, containerRect: DOMRect) => {
+    const relativeY = clientY - containerRect.top
+    const containerHeight = containerRect.height
+
+    // Calculate emotion value based on Y position (inverted: top = 5, bottom = 1)
+    const emotionValue = 5 - ((relativeY / containerHeight) * 4)
+    const clampedEmotion = Math.max(1, Math.min(5, emotionValue))
+    const roundedEmotion = Math.round(clampedEmotion * 10) / 10 // Round to 1 decimal
+
+    updateStage(stageIndex, { emotions: roundedEmotion })
+  }, [updateStage])
 
   // Save changes
   const handleSave = useCallback(() => {
@@ -111,8 +140,14 @@ export function UserJourneyMapVisualEditable({
       return { x, y, emotion: stage.emotions }
     })
 
-    if (stages.length === 1) {
-      return { path: `M ${points[0].x} ${points[0].y}`, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
+    // Check if all points have the same Y value (flat line)
+    const allSameY = points.every(p => Math.abs(p.y - points[0].y) < 0.01)
+
+    // Special case: all emotions are the same - draw a simple horizontal line
+    if (allSameY) {
+      const y = points[0].y
+      const path = `M ${paddingLeft} ${y} L ${width - paddingRight} ${y}`
+      return { path, points, width, height, paddingLeft, paddingRight, paddingTop, paddingBottom }
     }
 
     // Use cubic bezier curves for smoother lines
@@ -265,16 +300,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.touchpoints.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { touchpoints: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter touchpoints (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.touchpoints.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
+                        updateStage(stageIndex, { touchpoints: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter touchpoints (one per line, max 5, 50 chars each)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.touchpoints.length}/5 items</p>
+                  </div>
                 ) : stage.touchpoints.length > 0 ? (
                   <div className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
@@ -301,16 +339,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.actions.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { actions: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter actions (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.actions.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
+                        updateStage(stageIndex, { actions: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter actions (one per line, max 5, 50 chars each)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.actions.length}/5 items</p>
+                  </div>
                 ) : stage.actions.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.actions.map((action, i) => (
@@ -336,16 +377,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.thoughts.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { thoughts: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter thoughts (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.thoughts.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
+                        updateStage(stageIndex, { thoughts: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter thoughts (one per line, max 5, 50 chars each)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.thoughts.length}/5 items</p>
+                  </div>
                 ) : stage.thoughts.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.thoughts.map((thought, i) => (
@@ -370,16 +414,19 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-destructive/5">
                 {isEditing ? (
-                  <Textarea
-                    value={stage.painPoints.join('\n')}
-                    onChange={(e) => {
-                      const items = e.target.value.split('\n')
-                      updateStage(stageIndex, { painPoints: items })
-                    }}
-                    className="text-xs min-h-[100px]"
-                    placeholder="Enter pain points (one per line)"
-                    rows={5}
-                  />
+                  <div className="space-y-1">
+                    <Textarea
+                      value={stage.painPoints.join('\n')}
+                      onChange={(e) => {
+                        const items = e.target.value.split('\n').slice(0, 5).map(item => item.slice(0, 50))
+                        updateStage(stageIndex, { painPoints: items })
+                      }}
+                      className="text-xs min-h-[100px]"
+                      placeholder="Enter pain points (one per line, max 5, 50 chars each)"
+                      rows={5}
+                    />
+                    <p className="text-xs text-muted-foreground">{stage.painPoints.length}/5 items</p>
+                  </div>
                 ) : stage.painPoints.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.painPoints.map((pain, i) => (
@@ -391,43 +438,6 @@ export function UserJourneyMapVisualEditable({
                   </ul>
                 ) : (
                   <span className="text-xs text-muted-foreground italic">No pain points</span>
-                )}
-              </div>
-            ))}
-
-            {/* Emotions Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
-              <span className="flex items-center gap-2">
-                <span className="text-lg">😊</span>
-                Emotions
-              </span>
-            </div>
-            {editedStages.map((stage, stageIndex) => (
-              <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
-                {isEditing ? (
-                  <div className="space-y-2">
-                    <input
-                      type="range"
-                      min="1"
-                      max="5"
-                      step="0.1"
-                      value={stage.emotions}
-                      onChange={(e) => updateStage(stageIndex, { emotions: parseFloat(e.target.value) })}
-                      className="w-full"
-                    />
-                    <div className="text-xs text-muted-foreground text-center">
-                      {stage.emotions >= 4.5 ? '😊 Very Satisfied' :
-                       stage.emotions >= 3.5 ? '🙂 Satisfied' :
-                       stage.emotions >= 2.5 ? '😐 Neutral' :
-                       stage.emotions >= 1.5 ? '😕 Unsatisfied' :
-                       '😢 Very Frustrated'}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <EmotionIcon value={stage.emotions} />
-                    <span className="text-xs font-medium">{stage.emotions}/5</span>
-                  </div>
                 )}
               </div>
             ))}
@@ -521,7 +531,48 @@ export function UserJourneyMapVisualEditable({
                   const leftPercent = (point.x / emotionCurvePath.width) * 100
                   const topPercent = (point.y / emotionCurvePath.height) * 100
 
-                  return (
+                  return isEditing ? (
+                    <div
+                      key={index}
+                      className="absolute flex flex-col items-center gap-2 select-none"
+                      style={{
+                        left: `${leftPercent}%`,
+                        top: `${topPercent}%`,
+                        transform: 'translate(-50%, -50%)',
+                        cursor: draggedStageIndex === index ? 'grabbing' : 'grab',
+                        transition: draggedStageIndex === index ? 'none' : 'top 0.2s ease-out',
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        setDraggedStageIndex(index)
+                        const container = e.currentTarget.parentElement
+                        if (container) {
+                          const rect = container.getBoundingClientRect()
+                          handleEmojiDrag(index, e.clientY, rect)
+
+                          const handleMouseMove = (moveEvent: MouseEvent) => {
+                            handleEmojiDrag(index, moveEvent.clientY, rect)
+                          }
+
+                          const handleMouseUp = () => {
+                            setDraggedStageIndex(null)
+                            document.removeEventListener('mousemove', handleMouseMove)
+                            document.removeEventListener('mouseup', handleMouseUp)
+                          }
+
+                          document.addEventListener('mousemove', handleMouseMove)
+                          document.addEventListener('mouseup', handleMouseUp)
+                        }
+                      }}
+                    >
+                      <span className="text-3xl pointer-events-none" style={{ filter: draggedStageIndex === index ? 'brightness(1.2) drop-shadow(0 4px 8px rgba(0,0,0,0.2))' : 'none' }}>
+                        {emoji}
+                      </span>
+                      <span className="text-xs font-bold text-primary bg-background/90 px-2 py-0.5 rounded-full border border-primary/20">
+                        {editedStages[index].emotions.toFixed(1)}
+                      </span>
+                    </div>
+                  ) : (
                     <div
                       key={index}
                       className="absolute pointer-events-none"
@@ -598,11 +649,6 @@ export function UserJourneyMapVisualEditable({
                   {stage.painPoints.length > 0 && (
                     <p className="text-muted-foreground leading-relaxed">
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
-                    </p>
-                  )}
-                  {stage.emotions < 4 && (
-                    <p className="text-muted-foreground leading-relaxed">
-                      Boost emotional satisfaction from {stage.emotions.toFixed(1)}/5
                     </p>
                   )}
                 </div>

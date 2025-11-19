@@ -55,7 +55,7 @@ export async function POST(request: Request) {
         messages: [
           {
             role: 'system',
-            content: 'You are an expert UX researcher and designer. Generate detailed, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON.',
+            content: 'You are an expert UX researcher and designer. Generate detailed, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON. IMPORTANT: Use decimal numbers (floats) for emotion ratings (e.g., 3.7, 4.2) for precise emotional states, not integers.',
           },
           {
             role: 'user',
@@ -208,8 +208,8 @@ function transformStage(stage: AIStageResponse): JourneyStage {
       ? (stage.thoughts || stage.Thoughts || [])
       : [],
     emotions: typeof (stage.emotions ?? stage.Emotions) === 'number'
-      ? Math.max(1, Math.min(5, stage.emotions ?? stage.Emotions ?? 3))
-      : 3,
+      ? parseFloat(Math.max(1, Math.min(5, stage.emotions ?? stage.Emotions ?? 3)).toFixed(1))
+      : 3.0,
     painPoints: Array.isArray(stage.painPoints || stage['Pain Points'] || stage.painpoints)
       ? (stage.painPoints || stage['Pain Points'] || stage.painpoints || [])
       : [],

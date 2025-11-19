@@ -195,11 +195,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
                     </p>
                   )}
-                  {stage.emotions < 4 && (
-                    <p style={{ color: '#6b7280', lineHeight: '1.5', margin: 0, wordWrap: 'break-word', whiteSpace: 'normal' }}>
-                      Boost emotional satisfaction from {stage.emotions}/5
-                    </p>
-                  )}
                 </div>
               </div>
             ))}
