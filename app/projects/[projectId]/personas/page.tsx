@@ -228,29 +228,32 @@ export default function PersonasPage() {
 
         {/* EXISTING PERSONAS */}
         {personas.map((persona) => (
-          <div
-            key={persona.id}
-            className="relative p-4 border rounded-lg cursor-pointer transition flex items-center space-x-4"
+  <div
+    key={persona.id}
+    className="relative p-2 pr-14 border rounded-lg cursor-pointer transition flex items-center space-x-2"
+  >
+    {/* Dropdown button (top-right corner) */}
+    <div className="absolute top-2 right-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="h-8 w-8 flex items-center justify-center border-gray-300 rounded-lg focus:outline-none">
+            <MoreVertical className="h-4 w-4 text-gray-100" />
+            <span className="sr-only">Open menu</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="bg-black border border-gray-700 rounded-lg"
+        >
+          <DropdownMenuItem
+            onClick={() => handleDelete(persona.id)}
+            className="text-white hover:bg-gray-800 rounded-lg p-2"
           >
-            {/* Dropdown button (top-right corner) */}
-            <div className="absolute top-2 right-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="h-8 w-8 flex items-center justify-center border-gray-300 rounded-lg focus:outline-none">
-                    <MoreVertical className="h-4 w-4 text-gray-100" />
-                    <span className="sr-only">Open menu</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-black border border-gray-700 rounded-lg">
-                  <DropdownMenuItem
-                    onClick={() => handleDelete(persona.id)}
-                    className="text-white hover:bg-gray-800 rounded-lg p-2"
-                  >
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
 
     {/* Persona image */}
     {persona.photo_url && (
@@ -264,10 +267,11 @@ export default function PersonasPage() {
     {/* Persona info */}
     <div onClick={() => handlePersonaClick(persona)}>
       <h2 className="font-bold text-lg">{persona.name}</h2>
-      <p className="text-muted-foreground text-sm">{persona.created_at}</p>
+      <p className="text-muted-foreground text-sm">{persona.role}{persona.age && `, ${persona.age}`}</p>
     </div>
   </div>
 ))}
+
 
       </div>
 
@@ -325,11 +329,22 @@ async function createNewPersona(projectId: string, name: string, role: string) {
 }
 
 async function createGeneratedPersona(projectId: string, persona: any) {
+  let agePrefix = "young";
+  if(persona.age < 30){
+    agePrefix = "young";
+  }else if(persona.age > 60){
+    agePrefix = "old";
+  }else{
+    agePrefix = "adult";
+  }
+
+  let genderPrefix = persona.gender == "Male" ? "man" : "woman";
+
   const res = await fetch(`/api/projects/${projectId}/personas`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      photo_url: "",
+      photo_url: `/persona_default_images/${agePrefix}_${genderPrefix}_${persona.skin_tone}.png`,
       name: persona.name,
       role: persona.role,
       age: persona.age,

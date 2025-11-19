@@ -4,7 +4,6 @@ import React, { useState } from "react";
 interface EditableDottedRatingProps {
   value: number;
   leftLabel: string;
-  rightLabel: string;
   onChange: (newValue: number) => void;
   className?: string;
 }
@@ -12,7 +11,6 @@ interface EditableDottedRatingProps {
 export default function EditableDottedRating({
   value,
   leftLabel,
-  rightLabel,
   onChange,
   className,
 }: EditableDottedRatingProps) {
@@ -26,7 +24,6 @@ export default function EditableDottedRating({
       <div className="w-full mb-2 font-sans">
         <div className="flex justify-between text-xs font-medium mb-2">
           <span>{leftLabel}</span>
-          <span>{rightLabel}</span>
         </div>
 
         <div className="flex justify-between gap-5 w-full">

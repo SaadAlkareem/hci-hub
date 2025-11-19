@@ -3,7 +3,6 @@ import React from "react";
 interface DottedRatingProps {
   progress: number; // 0–10
   leftLabel: string;
-  rightLabel: string;
   width?: string;
   height?: string;
   style?: React.CSSProperties;
@@ -12,7 +11,6 @@ interface DottedRatingProps {
 export default function DottedRating({
   progress,
   leftLabel,
-  rightLabel,
   width = "100%",
   height = "16px",
   style,
@@ -41,7 +39,7 @@ export default function DottedRating({
           }}
         >
           <span>{leftLabel}</span>
-          <span>{rightLabel}</span>
+          {/* <span>{rightLabel}</span> */}
         </div>
 
         {/* Dots row */}

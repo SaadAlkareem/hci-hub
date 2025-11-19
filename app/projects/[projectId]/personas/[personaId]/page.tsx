@@ -156,7 +156,7 @@ export default function PersonaDetailPage() {
   return (
       <div className="flex w-full p-16">
 
-        <div className="flex-1 p-5">
+        <div className="flex-1 p-5 pr-16">
         <div className="overflow-auto" style={{height: height * scale + "px"}}>
 
           {/* Tabs */}
@@ -340,7 +340,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_01} leftLabel="Introvert" rightLabel="Extrovert" height="12px"/>
           <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_02} leftLabel="Thinking" rightLabel="Feeling" height="12px"/>
           <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_03} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
-          <ProgressBar progress={persona.personality_04} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
+          <ProgressBar progress={persona.personality_04} leftLabel="Independent" rightLabel="Team player" height="12px"/>
 
         </div>
 
@@ -385,9 +385,9 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
           </div>
   
           <h2 className={styles.unitMedium}>Technical Skills</h2>
-          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_01} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
-          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_02} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
-          <DottedRating progress={persona.skill_03} leftLabel="Introvert" rightLabel="Extrovert" height="20px" />
+          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_01} leftLabel="Domain Knowledge" height="20px" />
+          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_02} leftLabel="Technology Proficiency" height="20px" />
+          <DottedRating progress={persona.skill_03} leftLabel="Adaptability" height="20px" />
 
         </div>
       </div>
@@ -588,24 +588,24 @@ function PersonalityTab({ persona, editablePersona, handleChange }: { persona: a
       <EditableProgressBar
         progress={editablePersona.personality_02}
         onChange={(e) => handleChange(`personality_02`, Number(e))}
-        leftLabel="Introvert"
-        rightLabel="Extrovert"
+        leftLabel="Thinking"
+        rightLabel="Feeling"
         style={{ paddingTop: "20px" }}
       />
 
       <EditableProgressBar
         progress={editablePersona.personality_03}
         onChange={(e) => handleChange(`personality_03`, Number(e))}
-        leftLabel="Introvert"
-        rightLabel="Extrovert"
+        leftLabel="Intuitive"
+        rightLabel="Observant"
         style={{ paddingTop: "20px" }}
       />
 
       <EditableProgressBar
         progress={editablePersona.personality_04}
         onChange={(e) => handleChange(`personality_04`, Number(e))}
-        leftLabel="Introvert"
-        rightLabel="Extrovert"
+        leftLabel="Independent"
+        rightLabel="Team player"
         style={{ paddingTop: "20px", paddingBottom: "50px" }}
       />
 
@@ -613,22 +613,19 @@ function PersonalityTab({ persona, editablePersona, handleChange }: { persona: a
         <EditableDottedRating
           value={editablePersona.skill_01}
           onChange={(e) => handleChange(`skill_01`, Number(e))}
-          leftLabel="Introvert"
-          rightLabel="Extrovert"
+          leftLabel="Domain Knowledge"
         />
 
         <EditableDottedRating
           value={editablePersona.skill_02}
           onChange={(e) => handleChange(`skill_02`, Number(e))}
-          leftLabel="Introvert"
-          rightLabel="Extrovert"
+          leftLabel="Technology Proficiency"
         />
 
       <EditableDottedRating
           value={editablePersona.skill_03}
           onChange={(e) => handleChange(`skill_03`, Number(e))}
-          leftLabel="Introvert"
-          rightLabel="Extrovert"
+          leftLabel="Adaptability"
         />
      
     </div>
