@@ -43,29 +43,35 @@ export async function POST(request: Request) {
     console.log('🤖 Calling OpenAI API with model:', model)
     console.log('📝 Prompt length:', prompt.length, 'characters')
 
-    // 4. Call OpenAI API
-    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are an expert UX researcher and designer. Generate detailed, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON. IMPORTANT: Use decimal numbers (floats) for emotion ratings (e.g., 3.7, 4.2) for precise emotional states, not integers.',
-          },
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        temperature: 0.7,
-        max_tokens: 4000,
-      }),
-    })
+    // 4. Call OpenAI API with timeout
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 30000) // 30 second timeout
+
+    try {
+      const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an expert UX researcher and designer. Generate concise, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON. IMPORTANT: Use decimal numbers (floats) for emotion ratings (e.g., 3.7, 4.2) for precise emotional states, not integers. Keep responses concise.',
+            },
+            {
+              role: 'user',
+              content: prompt,
+            },
+          ],
+          temperature: 0.7,
+          max_tokens: 2000, // Reduced from 4000 for faster response
+        }),
+        signal: controller.signal,
+      })
+      clearTimeout(timeoutId)
 
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text()
@@ -112,6 +118,21 @@ export async function POST(request: Request) {
       model: aiData.model,
       usage: aiData.usage,
     })
+
+    } catch (fetchError: unknown) {
+      clearTimeout(timeoutId)
+
+      // Handle timeout
+      if (fetchError instanceof Error && fetchError.name === 'AbortError') {
+        console.error('OpenAI API timeout after 30 seconds')
+        return NextResponse.json(
+          { error: 'AI request timeout. Please try again.' },
+          { status: 504 }
+        )
+      }
+
+      throw fetchError // Re-throw other errors
+    }
 
   } catch (error: unknown) {
     console.error('Error in generate-journey-map API:', error)

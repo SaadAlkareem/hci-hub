@@ -10,6 +10,7 @@ import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
+import { useDebounce } from '@/lib/hooks/use-debounce'
 
 interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
@@ -47,10 +48,15 @@ export function UserJourneyMapVisualEditable({
     stages: editedStages,
   }), [journeyMap, editedTitle, editedDescription, editedStages])
 
-  // Notify parent component when journey map changes
+  // Debounce the journey map changes to reduce re-renders
+  const debouncedJourneyMap = useDebounce(currentJourneyMap, 300)
+
+  // Notify parent component when journey map changes (debounced)
   useEffect(() => {
-    onJourneyMapChange?.(currentJourneyMap)
-  }, [currentJourneyMap, onJourneyMapChange])
+    if (onJourneyMapChange) {
+      onJourneyMapChange(debouncedJourneyMap)
+    }
+  }, [debouncedJourneyMap, onJourneyMapChange])
 
   // Update a specific stage field
   const updateStage = useCallback((stageIndex: number, updates: Partial<JourneyStage>) => {
