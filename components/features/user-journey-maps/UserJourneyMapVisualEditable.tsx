@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
 import { useState, useMemo, useCallback } from 'react'
-import { useUpdateUserJourneyMapLocal } from '@/lib/hooks/use-user-journey-maps-local'
+import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
 
 interface UserJourneyMapVisualEditableProps {
@@ -33,7 +33,7 @@ export function UserJourneyMapVisualEditable({
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
   const [editedStages, setEditedStages] = useState<JourneyStage[]>(journeyMap.stages)
 
-  const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMapLocal(projectId)
+  const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
 
   // Update a specific stage field
@@ -45,62 +45,12 @@ export function UserJourneyMapVisualEditable({
     })
   }, [])
 
-  // Update array item in a stage
-  const updateArrayItem = useCallback((
-    stageIndex: number,
-    arrayKey: keyof Pick<JourneyStage, 'actions' | 'thoughts' | 'painPoints' | 'touchpoints'>,
-    itemIndex: number,
-    newValue: string
-  ) => {
-    setEditedStages(prev => {
-      const newStages = [...prev]
-      const stage = { ...newStages[stageIndex] }
-      const array = [...stage[arrayKey]]
-      array[itemIndex] = newValue
-      stage[arrayKey] = array
-      newStages[stageIndex] = stage
-      return newStages
-    })
-  }, [])
-
-  // Add array item to a stage
-  const addArrayItem = useCallback((
-    stageIndex: number,
-    arrayKey: keyof Pick<JourneyStage, 'actions' | 'thoughts' | 'painPoints' | 'touchpoints'>
-  ) => {
-    setEditedStages(prev => {
-      const newStages = [...prev]
-      const stage = { ...newStages[stageIndex] }
-      stage[arrayKey] = [...stage[arrayKey], '']
-      newStages[stageIndex] = stage
-      return newStages
-    })
-  }, [])
-
-  // Remove array item from a stage
-  const removeArrayItem = useCallback((
-    stageIndex: number,
-    arrayKey: keyof Pick<JourneyStage, 'actions' | 'thoughts' | 'painPoints' | 'touchpoints'>,
-    itemIndex: number
-  ) => {
-    setEditedStages(prev => {
-      const newStages = [...prev]
-      const stage = { ...newStages[stageIndex] }
-      stage[arrayKey] = stage[arrayKey].filter((_, i) => i !== itemIndex)
-      newStages[stageIndex] = stage
-      return newStages
-    })
-  }, [])
-
   // Save changes
   const handleSave = useCallback(() => {
     updateJourneyMap({
-      id: journeyMap.id,
-      updates: {
-        title: editedTitle,
-        description: editedDescription,
-        stages: editedStages,
-      }
+      title: editedTitle,
+      description: editedDescription,
+      stages: editedStages,
     }, {
       onSuccess: () => {
         toast({
@@ -118,7 +68,7 @@ export function UserJourneyMapVisualEditable({
         })
       }
     })
-  }, [editedTitle, editedDescription, editedStages, journeyMap.id, updateJourneyMap, toast, onSaveComplete])
+  }, [editedTitle, editedDescription, editedStages, updateJourneyMap, toast, onSaveComplete])
 
   // Cancel editing
   const handleCancel = useCallback(() => {
