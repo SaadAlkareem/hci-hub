@@ -67,11 +67,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             {stages.map((stage, index) => (
               <div key={index} style={{ backgroundColor: '#eff6ff', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <span style={{ padding: '2px 8px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280' }}>
+                  <span style={{ padding: '4px 8px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
                     Stage {index + 1}
-                  </span>
-                  <span style={{ fontSize: '16px' }}>
-                    {stage.emotions >= 4 ? '😊' : stage.emotions >= 3 ? '😐' : '😢'}
                   </span>
                 </div>
                 <h3 style={{ fontWeight: '700', fontSize: '13px', margin: '0 0 6px 0', color: '#111827', lineHeight: '1.4', wordWrap: 'break-word' }}>{stage.name}</h3>
@@ -88,7 +85,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal', display: 'inline-flex', alignItems: 'center', lineHeight: '1.3' }}>
+                      <span key={i} style={{ padding: '5px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
                         {touchpoint}
                       </span>
                     ))}
