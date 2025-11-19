@@ -7,9 +7,11 @@ interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
 }
 
-// Fixed size for A4 landscape - minimal padding to fit all content
-const EXPORT_WIDTH = 1400
-const EXPORT_HEIGHT = 1050
+// Fixed size for A4 landscape - optimized for 96 DPI with 2x scale
+// A4 landscape: 297mm x 210mm = 1122px x 794px at 96 DPI
+// Using slightly larger dimensions for better quality when scaled
+const EXPORT_WIDTH = 1500
+const EXPORT_HEIGHT = 1060
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
@@ -252,19 +254,37 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     />
                   )}
 
-                  {/* Circle markers on curve points */}
-                  {emotionCurvePath.points.map((point, index) => (
-                    <circle
-                      key={index}
-                      cx={point.x}
-                      cy={point.y}
-                      r="2"
-                      fill="#ffffff"
-                      stroke={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
-                      strokeWidth="1.5"
-                    />
-                  ))}
                 </svg>
+
+                {/* Emoji markers as HTML overlays */}
+                {emotionCurvePath.points.map((point, index) => {
+                  const emotion = point.emotion
+                  let emoji = '😊'
+                  if (emotion >= 4.5) emoji = '😊'
+                  else if (emotion >= 3.5) emoji = '🙂'
+                  else if (emotion >= 2.5) emoji = '😐'
+                  else if (emotion >= 1.5) emoji = '😕'
+                  else emoji = '😢'
+
+                  const leftPercent = (point.x / emotionCurvePath.width) * 100
+                  const topPercent = (point.y / emotionCurvePath.height) * 100
+
+                  return (
+                    <div
+                      key={index}
+                      style={{
+                        position: 'absolute',
+                        left: `calc(24px + ${leftPercent}% * (100% - 24px) / 100)`,
+                        top: `${topPercent}%`,
+                        transform: 'translate(-50%, -50%)',
+                        fontSize: '22px',
+                        lineHeight: 1,
+                      }}
+                    >
+                      {emoji}
+                    </div>
+                  )
+                })}
 
                 {/* Scale numbers (1-5) */}
                 {[1, 2, 3, 4, 5].map((level) => {
@@ -289,6 +309,22 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     </div>
                   )
                 })}
+              </div>
+
+              {/* Emotion scale legend */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', marginTop: '12px', paddingLeft: '8px', paddingRight: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😢</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>1-2 Frustrated</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😐</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>3 Neutral</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '16px' }}>😊</span>
+                  <span style={{ fontSize: '10px', fontWeight: '500', color: '#6b7280' }}>4-5 Satisfied</span>
+                </div>
               </div>
             </div>
 

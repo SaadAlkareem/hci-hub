@@ -1,6 +1,6 @@
 'use client'
 
-import { UserJourneyMap, JourneyStage } from '@/lib/types/database'
+import { UserJourneyMap } from '@/lib/types/database'
 import { forwardRef } from 'react'
 
 interface UserJourneyMapDetailedExportProps {
@@ -8,8 +8,9 @@ interface UserJourneyMapDetailedExportProps {
 }
 
 // Fixed width for portrait A4, dynamic height
+// A4 portrait: 210mm x 297mm = 794px x 1122px at 96 DPI
 const EXPORT_WIDTH = 210 * 3.78 // 210mm in pixels at 96dpi (~794px)
-const EXPORT_HEIGHT_PER_STAGE = 180 // Height per stage in portrait mode
+const EXPORT_HEIGHT_PER_STAGE = 160 // Height per stage in portrait mode (optimized for fit)
 
 export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourneyMapDetailedExportProps>(
   ({ journeyMap }, ref) => {
