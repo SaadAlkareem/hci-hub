@@ -6,7 +6,7 @@ import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Smile, Frown, Meh, Save, X, Plus, Trash2, Edit2 } from 'lucide-react'
+import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
 import { useState, useMemo, useCallback } from 'react'
 import { useUpdateUserJourneyMapLocal } from '@/lib/hooks/use-user-journey-maps-local'
 import { useToast } from '@/hooks/use-toast'
@@ -304,35 +304,16 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <div className="space-y-2">
-                    {stage.touchpoints.map((touchpoint, itemIndex) => (
-                      <div key={itemIndex} className="flex gap-1">
-                        <Input
-                          value={touchpoint}
-                          onChange={(e) => updateArrayItem(stageIndex, 'touchpoints', itemIndex, e.target.value)}
-                          className="text-xs h-7"
-                          placeholder="Touchpoint"
-                        />
-                        <Button
-                          onClick={() => removeArrayItem(stageIndex, 'touchpoints', itemIndex)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      onClick={() => addArrayItem(stageIndex, 'touchpoints')}
-                      variant="outline"
-                      size="sm"
-                      className="w-full h-7 text-xs"
-                    >
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Touchpoint
-                    </Button>
-                  </div>
+                  <Textarea
+                    value={stage.touchpoints.join('\n')}
+                    onChange={(e) => {
+                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      updateStage(stageIndex, { touchpoints: items })
+                    }}
+                    className="text-xs min-h-[100px]"
+                    placeholder="Enter touchpoints (one per line)"
+                    rows={5}
+                  />
                 ) : stage.touchpoints.length > 0 ? (
                   <div className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
@@ -359,35 +340,16 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-background">
                 {isEditing ? (
-                  <div className="space-y-2">
-                    {stage.actions.map((action, itemIndex) => (
-                      <div key={itemIndex} className="flex gap-1">
-                        <Input
-                          value={action}
-                          onChange={(e) => updateArrayItem(stageIndex, 'actions', itemIndex, e.target.value)}
-                          className="text-xs h-7"
-                          placeholder="Action"
-                        />
-                        <Button
-                          onClick={() => removeArrayItem(stageIndex, 'actions', itemIndex)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      onClick={() => addArrayItem(stageIndex, 'actions')}
-                      variant="outline"
-                      size="sm"
-                      className="w-full h-7 text-xs"
-                    >
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Action
-                    </Button>
-                  </div>
+                  <Textarea
+                    value={stage.actions.join('\n')}
+                    onChange={(e) => {
+                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      updateStage(stageIndex, { actions: items })
+                    }}
+                    className="text-xs min-h-[100px]"
+                    placeholder="Enter actions (one per line)"
+                    rows={5}
+                  />
                 ) : stage.actions.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.actions.map((action, i) => (
@@ -413,35 +375,16 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-blue-50/30 dark:bg-blue-950/10">
                 {isEditing ? (
-                  <div className="space-y-2">
-                    {stage.thoughts.map((thought, itemIndex) => (
-                      <div key={itemIndex} className="flex gap-1">
-                        <Input
-                          value={thought}
-                          onChange={(e) => updateArrayItem(stageIndex, 'thoughts', itemIndex, e.target.value)}
-                          className="text-xs h-7"
-                          placeholder="Thought"
-                        />
-                        <Button
-                          onClick={() => removeArrayItem(stageIndex, 'thoughts', itemIndex)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      onClick={() => addArrayItem(stageIndex, 'thoughts')}
-                      variant="outline"
-                      size="sm"
-                      className="w-full h-7 text-xs"
-                    >
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Thought
-                    </Button>
-                  </div>
+                  <Textarea
+                    value={stage.thoughts.join('\n')}
+                    onChange={(e) => {
+                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      updateStage(stageIndex, { thoughts: items })
+                    }}
+                    className="text-xs min-h-[100px]"
+                    placeholder="Enter thoughts (one per line)"
+                    rows={5}
+                  />
                 ) : stage.thoughts.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.thoughts.map((thought, i) => (
@@ -466,35 +409,16 @@ export function UserJourneyMapVisualEditable({
             {editedStages.map((stage, stageIndex) => (
               <div key={stageIndex} className="p-4 border-b border-r last:border-r-0 bg-destructive/5">
                 {isEditing ? (
-                  <div className="space-y-2">
-                    {stage.painPoints.map((painPoint, itemIndex) => (
-                      <div key={itemIndex} className="flex gap-1">
-                        <Input
-                          value={painPoint}
-                          onChange={(e) => updateArrayItem(stageIndex, 'painPoints', itemIndex, e.target.value)}
-                          className="text-xs h-7"
-                          placeholder="Pain point"
-                        />
-                        <Button
-                          onClick={() => removeArrayItem(stageIndex, 'painPoints', itemIndex)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      onClick={() => addArrayItem(stageIndex, 'painPoints')}
-                      variant="outline"
-                      size="sm"
-                      className="w-full h-7 text-xs"
-                    >
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Pain Point
-                    </Button>
-                  </div>
+                  <Textarea
+                    value={stage.painPoints.join('\n')}
+                    onChange={(e) => {
+                      const items = e.target.value.split('\n').filter(item => item.trim() !== '')
+                      updateStage(stageIndex, { painPoints: items })
+                    }}
+                    className="text-xs min-h-[100px]"
+                    placeholder="Enter pain points (one per line)"
+                    rows={5}
+                  />
                 ) : stage.painPoints.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.painPoints.map((pain, i) => (
