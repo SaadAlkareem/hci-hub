@@ -130,7 +130,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal' }}>
+                      <span key={i} style={{ padding: '4px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal', display: 'inline-flex', alignItems: 'center', lineHeight: '1.3' }}>
                         {touchpoint}
                       </span>
                     ))}
@@ -241,7 +241,20 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     />
                   )}
 
-                  {/* Circle markers on curve points */}
+                  {/* Main emotion curve line */}
+                  {stages.length > 0 && (
+                    <path
+                      d={emotionCurvePath.path}
+                      fill="none"
+                      stroke="#3b82f6"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
+
+                  {/* Circle markers on curve points - drawn after line so they're visible */}
                   {emotionCurvePath.points.map((point, index) => (
                     <circle
                       key={index}
@@ -250,22 +263,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       r="1.5"
                       fill={point.emotion >= 4 ? '#22c55e' : point.emotion >= 3 ? '#eab308' : '#ef4444'}
                       stroke="#ffffff"
-                      strokeWidth="1"
+                      strokeWidth="1.2"
                     />
                   ))}
-
-                  {/* Main emotion curve line */}
-                  {stages.length > 0 && (
-                    <path
-                      d={emotionCurvePath.path}
-                      fill="none"
-                      stroke="#3b82f6"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  )}
                 </svg>
 
                 {/* Emoji markers as HTML overlays */}

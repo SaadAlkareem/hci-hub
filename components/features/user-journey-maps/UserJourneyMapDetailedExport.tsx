@@ -124,7 +124,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Touchpoints</h5>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                         {stage.touchpoints.map((touchpoint, i) => (
-                          <span key={i} style={{ padding: '3px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151', wordWrap: 'break-word' }}>
+                          <span key={i} style={{ padding: '3px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151', wordWrap: 'break-word', display: 'inline-flex', alignItems: 'center', lineHeight: '1.3' }}>
                             {touchpoint}
                           </span>
                         ))}
