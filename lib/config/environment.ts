@@ -19,13 +19,6 @@ export const USE_MOCK_DATA = false
 export const USE_AI_API = true
 
 /**
- * Use LocalStorage for Journey Maps persistence
- * - true: Store in browser LocalStorage (no Supabase needed)
- * - false: Store in Supabase database
- */
-export const USE_LOCAL_STORAGE = false
-
-/**
  * Legacy API_MODE for backwards compatibility
  */
 export const API_MODE: 'mock' | 'production' = USE_MOCK_DATA ? 'mock' : 'production'
