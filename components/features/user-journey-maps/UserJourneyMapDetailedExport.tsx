@@ -1,6 +1,6 @@
 'use client'
 
-import { UserJourneyMap, JourneyStage } from '@/lib/types/database'
+import { UserJourneyMap } from '@/lib/types/database'
 import { forwardRef } from 'react'
 
 interface UserJourneyMapDetailedExportProps {
@@ -8,8 +8,9 @@ interface UserJourneyMapDetailedExportProps {
 }
 
 // Fixed width for portrait A4, dynamic height
+// A4 portrait: 210mm x 297mm = 794px x 1122px at 96 DPI
 const EXPORT_WIDTH = 210 * 3.78 // 210mm in pixels at 96dpi (~794px)
-const EXPORT_HEIGHT_PER_STAGE = 180 // Height per stage in portrait mode
+const EXPORT_HEIGHT_PER_STAGE = 160 // Height per stage in portrait mode (optimized for fit)
 
 export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourneyMapDetailedExportProps>(
   ({ journeyMap }, ref) => {
@@ -66,15 +67,12 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                   <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                        <span style={{ padding: '2px 6px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '3px', fontSize: '10px', color: '#6b7280' }}>
+                        <span style={{ padding: '4px 6px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '3px', fontSize: '10px', color: '#6b7280', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
                           Stage {index + 1}
                         </span>
-                        <span style={{ fontSize: '14px' }}>
-                          {stage.emotions >= 4 ? '😊' : stage.emotions >= 3 ? '😐' : '😢'}
-                        </span>
                       </div>
-                      <h4 style={{ fontSize: '13px', fontWeight: '600', margin: '0 0 3px 0', color: '#111827' }}>{stage.name}</h4>
-                      <p style={{ fontSize: '10px', color: '#6b7280', margin: 0, lineHeight: '1.4' }}>{stage.description}</p>
+                      <h4 style={{ fontSize: '13px', fontWeight: '600', margin: '0 0 3px 0', color: '#111827', wordWrap: 'break-word' }}>{stage.name}</h4>
+                      <p style={{ fontSize: '10px', color: '#6b7280', margin: 0, lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{stage.description}</p>
                     </div>
                   </div>
                 </div>
@@ -87,7 +85,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Actions</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.actions.map((action, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.4' }}>{action}</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{action}</li>
                         ))}
                       </ul>
                     </div>
@@ -99,7 +97,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Thoughts</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.thoughts.map((thought, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', fontStyle: 'italic', lineHeight: '1.4' }}>&ldquo;{thought}&rdquo;</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', fontStyle: 'italic', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>&ldquo;{thought}&rdquo;</li>
                         ))}
                       </ul>
                     </div>
@@ -108,10 +106,10 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                   {/* Pain Points */}
                   {stage.painPoints.length > 0 && (
                     <div>
-                      <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#dc2626' }}>Pain Points</h5>
+                      <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Pain Points</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.painPoints.map((pain, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.4' }}>{pain}</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#dc2626', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{pain}</li>
                         ))}
                       </ul>
                     </div>
@@ -123,7 +121,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Touchpoints</h5>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                         {stage.touchpoints.map((touchpoint, i) => (
-                          <span key={i} style={{ padding: '3px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151' }}>
+                          <span key={i} style={{ padding: '4px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151', wordWrap: 'break-word', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
                             {touchpoint}
                           </span>
                         ))}

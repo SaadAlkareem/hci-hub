@@ -31,12 +31,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useCreateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
-import { useCreateUserJourneyMapLocal } from '@/lib/hooks/use-user-journey-maps-local'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { type StageName, getStagesByNames } from '@/lib/utils/journey-map-templates'
 import { generateJourneyMapPrompt } from '@/lib/utils/ai-prompt-generator'
-import {isMockMode, USE_AI_API, USE_LOCAL_STORAGE} from '@/lib/config/environment'
+import { isMockMode, USE_AI_API } from '@/lib/config/environment'
 import { useToast } from '@/hooks/use-toast'
 import { useState } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
@@ -56,10 +55,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
   const [showResponseDialog, setShowResponseDialog] = useState(false)
   const [aiOptimizeTimeline, setAiOptimizeTimeline] = useState(false)
 
-  // Use LocalStorage or Supabase based on config
-  const createMutationSupabase = useCreateUserJourneyMap(projectId)
-  const createMutationLocal = useCreateUserJourneyMapLocal(projectId)
-  const createMutation = USE_LOCAL_STORAGE ? createMutationLocal : createMutationSupabase
+  const createMutation = useCreateUserJourneyMap(projectId)
 
   // Fetch personas and user stories (environment-aware)
   const { data: personas = [], isLoading: personasLoading } = usePersonas(projectId)
