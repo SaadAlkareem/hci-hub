@@ -405,7 +405,11 @@ export function UserJourneyMapVisualEditable({
                       className="w-full"
                     />
                     <div className="text-xs text-muted-foreground text-center">
-                      {stage.emotions >= 4 ? '😊 Satisfied' : stage.emotions >= 3 ? '😐 Neutral' : '😢 Frustrated'}
+                      {stage.emotions >= 4.5 ? '😊 Very Satisfied' :
+                       stage.emotions >= 3.5 ? '🙂 Satisfied' :
+                       stage.emotions >= 2.5 ? '😐 Neutral' :
+                       stage.emotions >= 1.5 ? '😕 Unsatisfied' :
+                       '😢 Very Frustrated'}
                     </div>
                   </div>
                 ) : (
