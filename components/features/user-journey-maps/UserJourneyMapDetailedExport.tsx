@@ -109,10 +109,10 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                   {/* Pain Points */}
                   {stage.painPoints.length > 0 && (
                     <div>
-                      <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#dc2626' }}>Pain Points</h5>
+                      <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Pain Points</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.painPoints.map((pain, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{pain}</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#dc2626', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{pain}</li>
                         ))}
                       </ul>
                     </div>

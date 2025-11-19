@@ -125,7 +125,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               <span>💭 Thoughts</span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#eff6ff' }}>
+              <div key={index} style={{ padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
                 {stage.thoughts.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.thoughts.map((thought, i) => (
@@ -141,7 +141,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
 
             {/* Pain Points Row */}
-            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#dc2626', display: 'flex', alignItems: 'center' }}>
+            <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '500', fontSize: '12px', color: '#374151', display: 'flex', alignItems: 'center' }}>
               <span>⚠️ Pain Points</span>
             </div>
             {stages.map((stage, index) => (
@@ -149,9 +149,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.painPoints.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.painPoints.map((pain, i) => (
-                      <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#dc2626' }}>
-                        <span>⚠</span>
-                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{pain}</span>
+                      <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px' }}>
+                        <span style={{ color: '#dc2626' }}>⚠</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1, color: '#dc2626' }}>{pain}</span>
                       </li>
                     ))}
                   </ul>
