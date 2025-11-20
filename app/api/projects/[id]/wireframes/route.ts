@@ -1,4 +1,4 @@
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { 
@@ -8,17 +8,44 @@ import {
 } from '@/lib/utils/upload'
 import { convertFigmaUrlToEmbed } from '@/lib/utils/figma'
 
-// GET: ワイヤーフレーム一覧の取得
+// ヘルパー関数: Supabaseクライアント作成
+async function createClient() {
+  const cookieStore = await cookies()
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            )
+          } catch {
+            // Server Componentからの呼び出しなどでsetできない場合は無視
+          }
+        },
+      },
+    }
+  )
+}
+
+// GET: 一覧取得
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } } // ★ここを [id] に合わせる
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createRouteHandlerClient({ cookies })
+  const { id } = await params
+  const supabase = await createClient()
   
   const { data, error } = await supabase
     .from('wireframes')
     .select('*')
-    .eq('project_id', params.id) // ★ここも params.id
+    .eq('project_id', id)
     .order('created_at', { ascending: false })
 
   if (error) {
@@ -28,13 +55,15 @@ export async function GET(
   return NextResponse.json(data)
 }
 
-// POST: 新規作成（アップロードまたはFigma）
+// POST: 新規作成 (ここがエラーの原因でした)
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } } // ★ここを [id] に合わせる
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createRouteHandlerClient({ cookies })
+  const { id } = await params
+  const supabase = await createClient()
 
+  // 1. ログイン確認
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -74,8 +103,7 @@ export async function POST(
 
       file_type = file.type === 'application/pdf' ? 'pdf' : 'image'
 
-      // ★ params.id を使う
-      const path = generateWireframeFilePath(params.id, file.name)
+      const path = generateWireframeFilePath(id, file.name)
 
       const { error: uploadError } = await supabase
         .storage
@@ -106,7 +134,7 @@ export async function POST(
     const { data, error } = await supabase
       .from('wireframes')
       .insert({
-        project_id: params.id, // ★ここも params.id
+        project_id: id,
         title,
         description,
         type,

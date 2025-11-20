@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Button } from '@/components/ui/button'
 
@@ -50,7 +50,11 @@ export function ProjectSidebar() {
       href: `/projects/${projectId}/mockups`,
       icon: Figma, // Step 1でインポートしたアイコン
     },
-    // ↑↑↑ ここまでを追加 ↑↑↑
+    {
+      name: 'Wireframes',
+      href: `/projects/${projectId}/wireframes`,
+      icon: Layers,
+    },
   ]
 
   return (
