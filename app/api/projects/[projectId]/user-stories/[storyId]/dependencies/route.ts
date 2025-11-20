@@ -4,7 +4,7 @@ import { successResponse, errorResponse } from '@/lib/utils/api'
 import type { UserStory, Dependency } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string; storyId: string }>
+  params: Promise<{ projectId: string; storyId: string }>
 }
 
 interface DependencyResponse {
@@ -32,7 +32,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, storyId } = await context.params
+    const { projectId, storyId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication

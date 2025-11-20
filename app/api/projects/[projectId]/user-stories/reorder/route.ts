@@ -5,7 +5,7 @@ import { reorderUserStoriesSchema } from '@/lib/validations/user-story'
 import type { UserStory } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 /**
@@ -20,7 +20,7 @@ export async function PATCH(
   context: RouteContext
 ) {
   try {
-    const { id: projectId } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication

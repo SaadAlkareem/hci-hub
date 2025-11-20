@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { successResponse, errorResponse } from '@/lib/utils/api'
 
 type RouteContext = {
-  params: Promise<{ id: string; userId: string }>
+  params: Promise<{ projectId: string; userId: string }>
 }
 
 /**
@@ -15,7 +15,7 @@ export async function DELETE(
   context: RouteContext
 ) {
   try {
-    const { id, userId } = await context.params
+    const { projectId, userId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -28,7 +28,7 @@ export async function DELETE(
     const { data: project, error: projectError } = await supabase
       .from('projects')
       .select('user_id')
-      .eq('id', id)
+      .eq('id', projectId)
       .single()
 
     if (projectError) {
@@ -48,7 +48,7 @@ export async function DELETE(
     const { error } = await supabase
       .from('project_members')
       .delete()
-      .eq('project_id', id)
+      .eq('project_id', projectId)
       .eq('user_id', userId)
 
     if (error) {

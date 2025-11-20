@@ -5,10 +5,10 @@ import { errorResponse, successResponse } from '@/lib/utils/api'
 import z from 'zod'
 
 interface RouteContext {
-  params: {
-    id: string
+  params: Promise<{
+    projectId: string
     personaId: string
-  }
+  }>
 }
 
 const updatePersonaSchema = z.object({
@@ -52,7 +52,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, personaId } = await context.params
+    const { projectId, personaId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -91,7 +91,7 @@ export async function DELETE(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, personaId } = await context.params
+    const { projectId, personaId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -133,7 +133,7 @@ export async function PUT(
   context: RouteContext
 ) {
   try {
-    const { id, personaId } = await context.params
+    const { projectId, personaId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -165,7 +165,7 @@ export async function PUT(
         updated_at: new Date().toISOString(),
       })
       .eq('id', personaId)
-      .eq('project_id', id)
+      .eq('project_id', projectId)
       .select()
       .single()
 

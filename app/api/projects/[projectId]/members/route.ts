@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { ProjectMember } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 const addMemberSchema = z.object({
@@ -22,7 +22,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -35,7 +35,7 @@ export async function GET(
     const { data: members, error } = await supabase
       .from('project_members')
       .select('*, profiles(*)')
-      .eq('project_id', id)
+      .eq('project_id', projectId)
 
     if (error) {
       console.error('Error fetching project members:', error)
@@ -70,7 +70,7 @@ export async function POST(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -98,7 +98,7 @@ export async function POST(
     const { data: project, error: projectError } = await supabase
       .from('projects')
       .select('user_id')
-      .eq('id', id)
+      .eq('id', projectId)
       .single()
 
     if (projectError) {
@@ -113,7 +113,7 @@ export async function POST(
     const { data: member, error } = await supabase
       .from('project_members')
       .insert({
-        project_id: id,
+        project_id: projectId,
         user_id,
         role,
       })

@@ -5,7 +5,7 @@ import { successResponse, errorResponse } from '@/lib/utils/api'
 import type { Persona } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 const createPersonaSchema = z.object({
@@ -49,7 +49,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -62,7 +62,7 @@ export async function GET(
     const { data: personas, error } = await supabase
       .from('personas')
       .select('*')
-      .eq('project_id', id)
+      .eq('project_id', projectId)
       .order('created_at', { ascending: true })
 
     if (error) {
@@ -86,7 +86,7 @@ export async function POST(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -115,7 +115,7 @@ export async function POST(
       .from('personas')
       .insert({
         ...personaData,
-        project_id: id,
+        project_id: projectId,
         created_by: user.id,
       })
       .select()

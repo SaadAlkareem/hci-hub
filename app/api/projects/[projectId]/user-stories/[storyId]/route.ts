@@ -5,7 +5,7 @@ import { updateUserStorySchema, type UpdateUserStoryInput } from '@/lib/validati
 import type { UserStory } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string; storyId: string }>
+  params: Promise<{ projectId: string; storyId: string }>
 }
 
 /**
@@ -17,7 +17,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, storyId } = await context.params
+    const { projectId, storyId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -58,7 +58,7 @@ export async function PATCH(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, storyId } = await context.params
+    const { projectId, storyId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -145,7 +145,7 @@ export async function DELETE(
   context: RouteContext
 ) {
   try {
-    const { id: projectId, storyId } = await context.params
+    const { projectId, storyId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication

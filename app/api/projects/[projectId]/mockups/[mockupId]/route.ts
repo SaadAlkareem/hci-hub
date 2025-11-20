@@ -26,7 +26,7 @@ const updateSchema = z.object({
  */
 export async function GET(
   request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  { params }: { params: { projectId: string; mockupId: string } } // "id" と "mockupId"
 ) {
   const supabase = await createClient(); // await を確認
   const {
@@ -42,7 +42,7 @@ export async function GET(
     .from('mockups')
     .select('*')
     .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id) // "id" で絞り込み
+    .eq('project_id', params.projectId) // "id" で絞り込み
     .single(); // 1件だけ取得
 
   if (error) {
@@ -61,7 +61,7 @@ export async function GET(
  */
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  { params }: { params: { projectId: string; mockupId: string } } // "id" と "mockupId"
 ) {
   const supabase = await createClient(); // await を確認
   const {
@@ -108,7 +108,7 @@ export async function PATCH(
     .from('mockups')
     .update(updateData)
     .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id) // "id" で絞り込み
+    .eq('project_id', params.projectId) // "id" で絞り込み
     .select()
     .single();
 
@@ -125,7 +125,7 @@ export async function PATCH(
  */
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string; mockupId: string } } // "id" と "mockupId"
+  { params }: { params: { projectId: string; mockupId: string } } // "id" と "mockupId"
 ) {
   const supabase = await createClient(); // await を確認
   const {
@@ -141,7 +141,7 @@ export async function DELETE(
     .from('mockups')
     .delete()
     .eq('id', params.mockupId) // "mockupId" で絞り込み
-    .eq('project_id', params.id); // "id" で絞り込み
+    .eq('project_id', params.projectId); // "id" で絞り込み
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

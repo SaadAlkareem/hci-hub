@@ -26,7 +26,7 @@ const createSchema = z.object({
  */
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } } // "id" を受け取る
+  { params }: { params: { projectId: string } } // "id" を受け取る
 ) {
   // 1. Authenticate user
   const supabase = await createClient(); // await を確認
@@ -63,7 +63,7 @@ export async function POST(
 
   // 4. Prepare data for Supabase
   const mockupData = {
-    project_id: params.id, // "params.id" を使う
+    project_id: params.projectId,
     creator_id: user.id,
     title,
     description,
@@ -95,7 +95,7 @@ export async function POST(
 export async function GET(
   request: Request,
   // params の型を Promise<...> にする必要があるかもしれないが、まずは await を試す
-  { params }: { params: { id: string } } 
+  { params }: { params: { projectId: string } } 
 ) {
   // 1. Authenticate user
   const supabase = await createClient();
@@ -112,9 +112,7 @@ export async function GET(
   // const projectId = resolvedParams.id;
   // ↑↑↑ params を直接使うのが正しいはずだが、エラー回避のため試す ↑↑↑
   
-  // ---- もし上記 await params がエラーになる場合、元に戻す ----
-   const projectId = params.id; // params.id を直接使う (Next.jsの標準的な使い方)
-  // --------------------------------------------------------
+  const projectId = params.projectId;
 
   if (!projectId) {
      return NextResponse.json({ error: 'Project ID is missing' }, { status: 400 });

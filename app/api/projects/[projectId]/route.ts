@@ -5,7 +5,7 @@ import { updateProjectSchema } from '@/lib/validations/project'
 import type { Project, ProjectWithMembers } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 /**
@@ -17,7 +17,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -33,7 +33,7 @@ export async function GET(
     const query = supabase
       .from('projects')
       .select(includeMembers ? '*, project_members(*, profiles(*))' : '*')
-      .eq('id', id)
+      .eq('id', projectId)
       .single()
 
     const { data: project, error } = await query
@@ -85,7 +85,7 @@ export async function PATCH(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -113,7 +113,7 @@ export async function PATCH(
     const { data: project, error } = await supabase
       .from('projects')
       .update(updates)
-      .eq('id', id)
+      .eq('id', projectId)
       .select()
       .single()
 
@@ -141,7 +141,7 @@ export async function DELETE(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -154,14 +154,14 @@ export async function DELETE(
     const { error } = await supabase
       .from('projects')
       .delete()
-      .eq('id', id)
+      .eq('id', projectId)
 
     if (error) {
       console.error('Error deleting project:', error)
       return errorResponse('Failed to delete project or access denied', 500)
     }
 
-    return successResponse({ success: true, id })
+    return successResponse({ success: true, id: projectId })
   } catch (error) {
     console.error('Unexpected error in DELETE /api/projects/[id]:', error)
     return errorResponse('Internal server error', 500)

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { Project, PhaseStatus } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 const updatePhaseSchema = z.object({
@@ -27,7 +27,7 @@ export async function PATCH(
   context: RouteContext
 ) {
   try {
-    const { id } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -55,7 +55,7 @@ export async function PATCH(
     const { data: project, error: fetchError } = await supabase
       .from('projects')
       .select('phase_status, current_phase')
-      .eq('id', id)
+      .eq('id', projectId)
       .single()
 
     if (fetchError) {
@@ -86,7 +86,7 @@ export async function PATCH(
     const { data: updatedProject, error } = await supabase
       .from('projects')
       .update(updates)
-      .eq('id', id)
+      .eq('id', projectId)
       .select()
       .single()
 

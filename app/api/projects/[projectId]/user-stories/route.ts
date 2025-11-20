@@ -9,7 +9,7 @@ import {
 import type { UserStory, PaginatedResponse } from '@/lib/types/database'
 
 type RouteContext = {
-  params: Promise<{ id: string }>
+  params: Promise<{ projectId: string }>
 }
 
 /**
@@ -21,7 +21,7 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const { id: projectId } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
@@ -102,7 +102,7 @@ export async function POST(
   context: RouteContext
 ) {
   try {
-    const { id: projectId } = await context.params
+    const { projectId } = await context.params
     const supabase = await createClient()
 
     // Verify authentication
