@@ -26,6 +26,7 @@ export type PhaseStatus = {
 }
 
 export type MemberRole = 'owner' | 'editor' | 'viewer' | 'member'
+export type InvitationSource = 'email' | 'link' | 'direct'
 
 export interface Project {
   id: string
@@ -47,10 +48,14 @@ export interface ProjectMember {
   joined_at: string
   created_at: string
   updated_at: string
+  invited_by?: string | null
+  invitation_source?: InvitationSource | null
+  invitation_accepted_at?: string | null
 }
 
 export interface ProjectMemberWithProfile extends ProjectMember {
   profile: Profile
+  inviter_profile?: Profile | null
 }
 
 export interface ProjectWithMembers extends Project {

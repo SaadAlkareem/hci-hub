@@ -31,11 +31,16 @@ export async function GET(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Fetch members with profile information
+    // Fetch members with profile information and inviter profile
     const { data: members, error } = await supabase
       .from('project_members')
-      .select('*, profiles(*)')
+      .select(`
+        *,
+        profiles(*),
+        inviter:invited_by(*)
+      `)
       .eq('project_id', projectId)
+      .order('created_at', { ascending: true })
 
     if (error) {
       console.error('Error fetching project members:', error)
@@ -51,7 +56,11 @@ export async function GET(
       joined_at: pm.joined_at,
       created_at: pm.created_at,
       updated_at: pm.updated_at,
+      invited_by: pm.invited_by,
+      invitation_source: pm.invitation_source,
+      invitation_accepted_at: pm.invitation_accepted_at,
       profile: pm.profiles,
+      inviter_profile: pm.inviter || null,
     }))
 
     return successResponse({ members: membersWithProfiles })

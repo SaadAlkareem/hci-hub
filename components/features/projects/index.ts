@@ -6,6 +6,7 @@ export { ProjectForm } from './ProjectForm'
 export { ProjectFormDialog } from './ProjectFormDialog'
 export { MemberSelector } from './MemberSelector'
 export { PhaseStatusUpdater } from './PhaseStatusUpdater'
+export { TeamMembersList } from './team-members-list'
 
 export type { ProjectFormValues } from './ProjectForm'
 export type { SelectedMember } from './MemberSelector'
