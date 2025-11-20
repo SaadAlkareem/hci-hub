@@ -4,7 +4,7 @@ import { UserJourneyMap } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Trash2, Eye } from 'lucide-react'
+import { Trash2, Eye, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -88,9 +88,15 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="secondary">{journeyMap.stages.length} stages</Badge>
               <Badge className={emotionColor}>{emotionLabel} Journey</Badge>
+              {journeyMap.ai_optimize_timeline && (
+                <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  AI Optimized
+                </Badge>
+              )}
             </div>
 
             {/* Preview of stage names */}

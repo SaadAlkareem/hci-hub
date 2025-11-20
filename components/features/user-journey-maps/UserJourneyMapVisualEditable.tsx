@@ -1,16 +1,19 @@
 'use client'
 
-import { UserJourneyMap, JourneyStage } from '@/lib/types/database'
+import { UserJourneyMap, JourneyStage, UserJourneyMapWithTimeline } from '@/lib/types/database'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Smile, Frown, Meh, Save, X, Edit2 } from 'lucide-react'
+import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles } from 'lucide-react'
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
+import { usePersonas } from '@/lib/hooks/use-personas'
+import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { useToast } from '@/hooks/use-toast'
 import { useDebounce } from '@/lib/hooks/use-debounce'
+import Image from 'next/image'
 
 interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
@@ -39,6 +42,27 @@ export function UserJourneyMapVisualEditable({
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
+
+  // Fetch persona and user stories
+  const { data: personas = [] } = usePersonas(projectId)
+  const { data: userStoriesData } = useUserStories(projectId)
+
+  // Get the persona for this journey map
+  const persona = personas.find(p => p.id === journeyMap.persona_id)
+
+  // Get user stories from timeline (if timeline exists)
+  const journeyMapWithTimeline = journeyMap as UserJourneyMapWithTimeline
+  const timelineUserStories = useMemo(() => {
+    const userStories = userStoriesData?.items ?? []
+    if (!journeyMapWithTimeline.timeline || journeyMapWithTimeline.timeline.length === 0) {
+      return []
+    }
+    // Sort by position and get the stories
+    const sortedTimeline = [...journeyMapWithTimeline.timeline].sort((a, b) => a.position - b.position)
+    return sortedTimeline
+      .map(entry => userStories.find(story => story.id === entry.user_story_id))
+      .filter(Boolean) as typeof userStories
+  }, [journeyMapWithTimeline.timeline, userStoriesData?.items])
 
   // Create a current journey map with edited values for live preview
   const currentJourneyMap = useMemo(() => ({
@@ -211,6 +235,12 @@ export function UserJourneyMapVisualEditable({
           )}
           <div className="flex gap-2 mt-3">
             <Badge variant="secondary">{editedStages.length} stages</Badge>
+            {journeyMap.ai_optimize_timeline && (
+              <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
+                <Sparkles className="h-3 w-3 mr-1" />
+                AI Optimized
+              </Badge>
+            )}
             <Badge variant="outline">
               Created {new Date(journeyMap.created_at).toLocaleDateString()}
             </Badge>
@@ -246,6 +276,101 @@ export function UserJourneyMapVisualEditable({
               <Edit2 className="h-4 w-4 mr-2" />
               Edit
             </Button>
+          )}
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* Persona and User Stories Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg border">
+        {/* Persona Card */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold mb-3">
+            <User className="h-4 w-4 text-primary" />
+            <span>Persona</span>
+          </div>
+          {persona ? (
+            <div className="space-y-2 p-3 bg-background rounded-md border">
+              <div className="flex items-start gap-3">
+                {persona.photo_url && (
+                  <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0">
+                    <Image
+                      src={persona.photo_url}
+                      alt={persona.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-sm">{persona.name}</h4>
+                  {persona.role && (
+                    <p className="text-xs text-muted-foreground">{persona.role}</p>
+                  )}
+                  {persona.age && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {persona.age} Jahre {persona.location && `• ${persona.location}`}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {persona.goals && persona.goals.length > 0 && (
+                <div className="mt-2 pt-2 border-t">
+                  <p className="text-xs font-medium mb-1">Ziele:</p>
+                  <ul className="space-y-0.5">
+                    {persona.goals.slice(0, 2).map((goal, idx) => (
+                      <li key={idx} className="text-xs text-muted-foreground flex items-start gap-1">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span className="line-clamp-1">{goal}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic">Persona nicht gefunden</p>
+          )}
+        </div>
+
+        {/* User Stories Timeline */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold mb-3">
+            <List className="h-4 w-4 text-primary" />
+            <span>User Story Timeline</span>
+            {timelineUserStories.length > 0 && (
+              <Badge variant="secondary" className="ml-1">
+                {timelineUserStories.length}
+              </Badge>
+            )}
+          </div>
+          {timelineUserStories.length > 0 ? (
+            <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2">
+              {timelineUserStories.map((story, idx) => (
+                <div key={`timeline-story-${idx}-${story.id}`} className="p-2 bg-background rounded-md border text-xs">
+                  <div className="flex items-start gap-2">
+                    <Badge variant="outline" className="text-xs shrink-0">
+                      {idx + 1}
+                    </Badge>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium line-clamp-1">{story.title}</p>
+                      <p className="text-muted-foreground mt-0.5 line-clamp-2">
+                        Als <span className="font-medium">{story.user_role}</span> möchte ich{' '}
+                        <span className="font-medium">{story.action}</span>
+                        {story.benefit && (
+                          <>, um <span className="font-medium">{story.benefit}</span></>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic">
+              Keine User Stories in der Timeline
+            </p>
           )}
         </div>
       </div>

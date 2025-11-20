@@ -47,10 +47,12 @@ function SortableStoryItem({
   item,
   story,
   onRemove,
+  disabled,
 }: {
   item: TimelineItem
   story: UserStory
   onRemove: () => void
+  disabled?: boolean
 }) {
   const {
     attributes,
@@ -59,7 +61,7 @@ function SortableStoryItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id })
+  } = useSortable({ id: item.id, disabled })
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -77,7 +79,8 @@ function SortableStoryItem({
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing touch-none"
+        className={disabled ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing touch-none"}
+        disabled={disabled}
       >
         <GripVertical className="h-4 w-4 text-muted-foreground" />
       </button>
@@ -90,7 +93,8 @@ function SortableStoryItem({
       <button
         type="button"
         onClick={onRemove}
-        className="text-destructive hover:text-destructive/80"
+        className="text-destructive hover:text-destructive/80 disabled:opacity-50 disabled:cursor-not-allowed"
+        disabled={disabled}
       >
         <X className="h-4 w-4" />
       </button>
@@ -234,6 +238,7 @@ export function UserStoryTimeline({
                       item={item}
                       story={story}
                       onRemove={() => handleRemoveStory(item.id)}
+                      disabled={disabled}
                     />
                   )
                 })}
