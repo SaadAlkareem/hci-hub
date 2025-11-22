@@ -75,8 +75,9 @@ const userStoryFormSchema = z.object({
     },
     z.number()
       .int('Story points must be an integer')
-      .positive('Story points must be positive')
-      .max(100, 'Story points must be 100 or less')
+      .refine((val) => val === null || [1, 2, 3, 5, 8, 13].includes(val), {
+        message: 'Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)',
+      })
       .nullable()
   ),
 
@@ -484,23 +485,28 @@ export function UserStoryFormEnhanced({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Story Points</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="number"
-                      min="1"
-                      max="100"
-                      placeholder="Optional"
-                      disabled={isSubmitting}
-                      value={field.value ?? ''}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        field.onChange(value === '' ? null : value)
-                      }}
-                    />
-                  </FormControl>
+                  <Select
+                    onValueChange={(value) => field.onChange(value === 'none' ? null : Number(value))}
+                    value={field.value?.toString() ?? 'none'}
+                    disabled={isSubmitting}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select points" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">Not Estimated</SelectItem>
+                      <SelectItem value="1">1</SelectItem>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="5">5</SelectItem>
+                      <SelectItem value="8">8</SelectItem>
+                      <SelectItem value="13">13</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormDescription>
-                    Estimation (1-100)
+                    Fibonacci estimation (1, 2, 3, 5, 8, 13)
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
