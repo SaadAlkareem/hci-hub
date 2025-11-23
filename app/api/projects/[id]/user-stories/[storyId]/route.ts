@@ -138,7 +138,7 @@ export async function PATCH(
 
 /**
  * DELETE /api/projects/[id]/user-stories/[storyId]
- * Delete a user story
+ * Delete a user story and cascade delete dependent journey maps
  */
 export async function DELETE(
   request: NextRequest,
@@ -154,19 +154,42 @@ export async function DELETE(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Delete user story (RLS policies will ensure user has access)
-    const { error } = await supabase
-      .from('user_stories')
-      .delete()
-      .eq('id', storyId)
-      .eq('project_id', projectId)
+    // Execute cascade deletion using database function
+    // This will delete the user story and all dependent journey maps atomically
+    const { data: result, error } = await supabase
+      .rpc('delete_user_story_with_cascade', {
+        p_story_id: storyId,
+        p_project_id: projectId
+      })
 
     if (error) {
-      console.error('Error deleting user story:', error)
-      return errorResponse('Failed to delete user story or access denied', 500)
+      console.error('Error executing cascade deletion:', error)
+
+      // Handle specific error cases
+      if (error.message?.includes('not found')) {
+        return errorResponse('User story not found or access denied', 404)
+      }
+
+      return errorResponse('Failed to delete user story', 500)
     }
 
-    return successResponse({ message: 'User story deleted successfully' })
+    // Parse the cascade deletion statistics from the function result
+    const stats = result as {
+      success: boolean
+      deleted: {
+        story: boolean
+        journeyMaps: number
+        timelineEntries: number
+      }
+    }
+
+    return successResponse({
+      message: 'User story deleted successfully',
+      cascadeDeleted: {
+        journeyMaps: stats.deleted.journeyMaps,
+        timelineEntries: stats.deleted.timelineEntries
+      }
+    })
   } catch (error) {
     console.error('Unexpected error in DELETE /api/projects/[projectId]/user-stories/[storyId]:', error)
     return errorResponse('Internal server error', 500)

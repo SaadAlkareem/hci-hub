@@ -1,10 +1,17 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,22 +21,48 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ArrowLeft, Edit, Trash2, Target, Calendar } from 'lucide-react'
-import { format } from 'date-fns'
-import type { UserStory } from '@/lib/types/database'
-import { UserStoryForm } from './UserStoryForm'
-import { DependencyList } from './DependencyList'
-import { useStoryDependencies, useUserStories } from '@/lib/hooks/use-user-stories'
-import { cn } from '@/lib/utils'
+} from "@/components/ui/alert-dialog";
+import {
+  ArrowLeft,
+  Edit,
+  Trash2,
+  Target,
+  Calendar,
+  ExternalLink,
+  AlertTriangle,
+  Loader2,
+} from "lucide-react";
+import { format } from "date-fns";
+import type { UserStory } from "@/lib/types/database";
+import { UserStoryForm } from "./UserStoryForm";
+import { DependencyList } from "./DependencyList";
+import {
+  useUserStories,
+  useUserStoryJourneyMapDependencies,
+} from "@/lib/hooks/use-user-stories";
+import { cn } from "@/lib/utils";
 
 interface UserStoryDetailProps {
-  story: UserStory
-  projectId: string
-  onUpdate?: (storyId: string, data: Partial<UserStory>) => void | Promise<void>
-  onDelete?: (storyId: string) => void | Promise<void>
-  isUpdating?: boolean
-  isDeleting?: boolean
+  story: UserStory;
+  projectId: string;
+  onUpdate?: (
+    storyId: string,
+    data: Partial<UserStory>
+  ) => void | Promise<void>;
+  onDelete?: (storyId: string) => void | Promise<void>;
+  isUpdating?: boolean;
+  isDeleting?: boolean;
+  dependenciesData?: {
+    story: UserStory;
+    outgoing: Array<{
+      story: UserStory;
+      type: 'blocks' | 'requires' | 'relates_to';
+    }>;
+    incoming: Array<{
+      story: UserStory;
+      type: 'blocks' | 'requires' | 'relates_to';
+    }>;
+  };
 }
 
 export function UserStoryDetail({
@@ -39,51 +72,57 @@ export function UserStoryDetail({
   onDelete,
   isUpdating = false,
   isDeleting = false,
+  dependenciesData,
 }: UserStoryDetailProps) {
-  const router = useRouter()
-  const [isEditMode, setIsEditMode] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-
-  // Fetch dependencies
-  const { data: dependenciesData, isLoading: isLoadingDependencies } = useStoryDependencies(
-    projectId,
-    story.id
-  )
+  const router = useRouter();
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   // Fetch available stories for dependency selector
-  const { data: storiesData } = useUserStories(projectId)
-  const availableStories = storiesData?.items || []
+  const { data: storiesData } = useUserStories(projectId);
+  const availableStories = storiesData?.items || [];
+
+  // Fetch journey map dependencies for cascade deletion warning
+  const {
+    data: journeyMapDependenciesData,
+    isLoading: journeyMapDependenciesLoading,
+  } = useUserStoryJourneyMapDependencies(projectId, story.id, {
+    enabled: showDeleteDialog,
+  });
+
+  const journeyMapDependencies = journeyMapDependenciesData?.journeyMaps || [];
+  const hasDependencies = (journeyMapDependenciesData?.count || 0) > 0;
 
   const handleBack = () => {
-    router.push(`/projects/${projectId}/user-stories`)
-  }
+    router.push(`/projects/${projectId}/user-stories`);
+  };
 
   const handleEdit = () => {
-    setIsEditMode(true)
-  }
+    setIsEditMode(true);
+  };
 
   const handleCancelEdit = () => {
-    setIsEditMode(false)
-  }
+    setIsEditMode(false);
+  };
 
   const handleUpdate = async (values: Partial<UserStory>) => {
     if (onUpdate) {
-      await onUpdate(story.id, values)
-      setIsEditMode(false)
+      await onUpdate(story.id, values);
+      setIsEditMode(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
     if (onDelete) {
-      await onDelete(story.id)
-      setShowDeleteDialog(false)
+      await onDelete(story.id);
+      setShowDeleteDialog(false);
       // Navigation will be handled by parent component after successful delete
     }
-  }
+  };
 
   const handleDependencyClick = (storyId: string) => {
-    router.push(`/projects/${projectId}/user-stories/${storyId}`)
-  }
+    router.push(`/projects/${projectId}/user-stories/${storyId}`);
+  };
 
   if (isEditMode) {
     return (
@@ -99,7 +138,9 @@ export function UserStoryDetail({
         <Card>
           <CardHeader>
             <CardTitle>Edit User Story</CardTitle>
-            <CardDescription>Update the user story details below</CardDescription>
+            <CardDescription>
+              Update the user story details below
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <UserStoryForm
@@ -122,7 +163,7 @@ export function UserStoryDetail({
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
   return (
@@ -164,20 +205,20 @@ export function UserStoryDetail({
                 <Badge
                   variant="outline"
                   className={cn(
-                    'text-sm',
-                    getPriorityColor(story.priority || 'medium')
+                    "text-sm",
+                    getPriorityColor(story.priority || "medium")
                   )}
                 >
-                  {formatPriority(story.priority || 'medium')}
+                  {formatPriority(story.priority || "medium")}
                 </Badge>
                 <Badge
                   variant="outline"
                   className={cn(
-                    'text-sm',
-                    getStatusColor(story.status || 'backlog')
+                    "text-sm",
+                    getStatusColor(story.status || "backlog")
                   )}
                 >
-                  {formatStatus(story.status || 'backlog')}
+                  {formatStatus(story.status || "backlog")}
                 </Badge>
               </div>
             </div>
@@ -196,44 +237,62 @@ export function UserStoryDetail({
             <h3 className="text-lg font-semibold">User Story</h3>
             <div className="bg-muted/50 p-4 rounded-lg space-y-2 border-l-4 border-primary">
               <p className="text-base">
-                As a <span className="font-semibold text-primary">{story.user_role}</span>,
+                As a{" "}
+                <span className="font-semibold text-primary">
+                  {story.user_role}
+                </span>
+                ,
               </p>
               <p className="text-base">
-                I want <span className="font-semibold text-primary">{story.action}</span>
+                I want{" "}
+                <span className="font-semibold text-primary">
+                  {story.action}
+                </span>
               </p>
               <p className="text-base">
-                so that <span className="font-semibold text-primary">{story.benefit}</span>
+                so that{" "}
+                <span className="font-semibold text-primary">
+                  {story.benefit}
+                </span>
               </p>
             </div>
           </div>
 
           {/* Acceptance Criteria */}
-          {story.acceptance_criteria && story.acceptance_criteria.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Target className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Acceptance Criteria</h3>
+          {story.acceptance_criteria &&
+            story.acceptance_criteria.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Target className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Acceptance Criteria</h3>
+                </div>
+                <ol className="space-y-2 list-decimal list-inside">
+                  {story.acceptance_criteria.map((criterion, index) => (
+                    <li
+                      key={index}
+                      className="text-base text-muted-foreground pl-2"
+                    >
+                      <span className="text-foreground">{criterion}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-              <ol className="space-y-2 list-decimal list-inside">
-                {story.acceptance_criteria.map((criterion, index) => (
-                  <li key={index} className="text-base text-muted-foreground pl-2">
-                    <span className="text-foreground">{criterion}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+            )}
 
           {/* Timestamps */}
           <div className="flex items-center gap-4 pt-4 border-t text-sm text-muted-foreground">
             <div className="flex items-center gap-1">
               <Calendar className="h-4 w-4" />
-              <span>Created: {format(new Date(story.created_at), 'MMM dd, yyyy')}</span>
+              <span>
+                Created: {format(new Date(story.created_at), "MMM dd, yyyy")}
+              </span>
             </div>
             {story.updated_at !== story.created_at && (
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                <span>Updated: {format(new Date(story.updated_at), 'MMM dd, yyyy')}</span>
+                <span>
+                  Updated: {format(new Date(story.updated_at), "MMM dd, yyyy")}
+                </span>
               </div>
             )}
           </div>
@@ -245,67 +304,148 @@ export function UserStoryDetail({
         story={story}
         outgoing={dependenciesData?.outgoing || []}
         incoming={dependenciesData?.incoming || []}
-        isLoading={isLoadingDependencies}
+        isLoading={false}
         onStoryClick={handleDependencyClick}
       />
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete User Story?</AlertDialogTitle>
+            <AlertDialogTitle>Delete User Story</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{story.title}&quot;? This action cannot be undone.
+              Are you sure you want to delete &quot;{story.title}&quot;? This
+              action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+
+          {/* Journey Map Dependencies Warning - Always reserve space */}
+          <div className="">
+            {!journeyMapDependenciesLoading && hasDependencies && (
+              <div className="my-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+                  <div className="flex-1 space-y-3">
+                    <div>
+                      <h4 className="font-semibold text-destructive mb-1">
+                        Cascade Deletion Warning
+                      </h4>
+                      <p className="text-sm text-foreground/90">
+                        Deleting this user story will also permanently delete
+                        the following {journeyMapDependencies.length} journey{" "}
+                        {journeyMapDependencies.length === 1 ? "map" : "maps"}{" "}
+                        that reference it:
+                      </p>
+                    </div>
+
+                    {/* Scrollable List of Journey Maps */}
+                    <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
+                      {journeyMapDependencies.map((journeyMap) => (
+                        <div
+                          key={journeyMap.id}
+                          className="flex items-center justify-between rounded-md border bg-background p-3 hover:bg-accent/50 transition-colors"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-base truncate">
+                              {journeyMap.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Created{" "}
+                              {new Date(
+                                journeyMap.created_at
+                              ).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <Link
+                            href={`/projects/${projectId}/user-journey-maps`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-3 flex items-center gap-1 text-sm text-primary hover:underline flex-shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            View
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel
+              disabled={journeyMapDependenciesLoading || isDeleting}
+            >
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              disabled={isDeleting}
-              className="bg-red-600 hover:bg-red-700"
+              disabled={journeyMapDependenciesLoading || isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {journeyMapDependenciesLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Checking...
+                </>
+              ) : isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : hasDependencies ? (
+                `Delete Story & ${journeyMapDependencies.length} Journey ${
+                  journeyMapDependencies.length === 1 ? "Map" : "Maps"
+                }`
+              ) : (
+                "Delete"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }
 
 function getPriorityColor(priority: string): string {
   switch (priority) {
-    case 'critical':
-      return 'border-red-600 text-red-600'
-    case 'high':
-      return 'border-orange-600 text-orange-600'
-    case 'medium':
-      return 'border-yellow-600 text-yellow-600'
-    case 'low':
-      return 'border-green-600 text-green-600'
+    case "critical":
+      return "border-red-600 text-red-600";
+    case "high":
+      return "border-orange-600 text-orange-600";
+    case "medium":
+      return "border-yellow-600 text-yellow-600";
+    case "low":
+      return "border-green-600 text-green-600";
     default:
-      return ''
+      return "";
   }
 }
 
 function getStatusColor(status: string): string {
   switch (status) {
-    case 'done':
-      return 'border-green-600 text-green-600'
-    case 'in_progress':
-      return 'border-blue-600 text-blue-600'
-    case 'backlog':
-      return 'border-gray-600 text-gray-600'
+    case "done":
+      return "border-green-600 text-green-600";
+    case "in_progress":
+      return "border-blue-600 text-blue-600";
+    case "backlog":
+      return "border-gray-600 text-gray-600";
     default:
-      return ''
+      return "";
   }
 }
 
 function formatPriority(priority: string): string {
-  return priority.charAt(0).toUpperCase() + priority.slice(1)
+  return priority.charAt(0).toUpperCase() + priority.slice(1);
 }
 
 function formatStatus(status: string): string {
-  return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  return status
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }

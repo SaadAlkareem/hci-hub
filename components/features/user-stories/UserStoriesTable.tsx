@@ -368,7 +368,9 @@ export function UserStoriesTable({
               {onView && (
                 <DropdownMenuItem
                   className="hover:bg-[#333333]"
-                  onClick={() => onView(story)}
+                  onClick={() => {
+                    onView(story);
+                  }}
                 >
                   View details
                 </DropdownMenuItem>
@@ -376,7 +378,10 @@ export function UserStoriesTable({
               {onEdit && (
                 <DropdownMenuItem
                   className="hover:bg-[#333333]"
-                  onClick={() => onEdit(story)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(story);
+                  }}
                 >
                   Edit story
                 </DropdownMenuItem>
@@ -384,7 +389,10 @@ export function UserStoriesTable({
               <DropdownMenuSeparator className="bg-white" />
               {onDelete && (
                 <DropdownMenuItem
-                  onClick={() => onDelete(story)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(story);
+                  }}
                   className="text-destructive hover:bg-[#333333]"
                 >
                   Delete story

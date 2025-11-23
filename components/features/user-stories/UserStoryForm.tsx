@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useForm, type SubmitHandler } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import * as React from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
   FormControl,
@@ -16,79 +16,91 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { AcceptanceCriteriaInput } from "./AcceptanceCriteriaInput"
-import { DependencySelector } from "./DependencySelector"
-import type { UserStory, Dependency } from "@/lib/types/database"
+} from "@/components/ui/select";
+import { AcceptanceCriteriaInput } from "./AcceptanceCriteriaInput";
+import { DependencySelector } from "./DependencySelector";
+import type { UserStory, Dependency } from "@/lib/types/database";
 
 // Form schema combining create and update with client-side validation
 const userStoryFormSchema = z.object({
-  title: z.string()
-    .min(1, 'Title is required')
-    .max(200, 'Title must be 200 characters or less')
+  title: z
+    .string()
+    .min(1, "Title is required")
+    .max(200, "Title must be 200 characters or less")
     .trim(),
 
-  user_role: z.string()
-    .min(1, 'User role is required')
-    .max(100, 'User role must be 100 characters or less')
+  user_role: z
+    .string()
+    .min(1, "User role is required")
+    .max(100, "User role must be 100 characters or less")
     .trim(),
 
-  action: z.string()
-    .min(1, 'Action is required')
-    .max(500, 'Action must be 500 characters or less')
+  action: z
+    .string()
+    .min(1, "Action is required")
+    .max(500, "Action must be 500 characters or less")
     .trim(),
 
-  benefit: z.string()
-    .min(1, 'Benefit is required')
-    .max(500, 'Benefit must be 500 characters or less')
+  benefit: z
+    .string()
+    .min(1, "Benefit is required")
+    .max(500, "Benefit must be 500 characters or less")
     .trim(),
 
-  acceptance_criteria: z.array(
-    z.string()
-      .max(500, 'Each criterion must be 500 characters or less')
-      .trim()
-  ).default([]),
+  acceptance_criteria: z
+    .array(
+      z
+        .string()
+        .max(500, "Each criterion must be 500 characters or less")
+        .trim()
+    )
+    .default([]),
 
-  priority: z.enum(['low', 'medium', 'high', 'critical'] as const),
+  priority: z.enum(["low", "medium", "high", "critical"] as const),
 
-  status: z.enum(['backlog', 'in_progress', 'done'] as const),
+  status: z.enum(["backlog", "in_progress", "done"] as const),
 
   story_points: z.preprocess(
     (val) => {
-      if (val === '' || val === null || val === undefined) return null
-      const num = Number(val)
-      return isNaN(num) ? null : num
+      if (val === "" || val === null || val === undefined) return null;
+      const num = Number(val);
+      return isNaN(num) ? null : num;
     },
-    z.number()
-      .int('Story points must be an integer')
+    z
+      .number()
+      .int("Story points must be an integer")
       .refine((val) => val === null || [1, 2, 3, 5, 8, 13].includes(val), {
-        message: 'Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)',
+        message: "Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)",
       })
       .nullable()
   ),
 
-  dependencies: z.array(z.object({
-    story_id: z.string().uuid(),
-    type: z.enum(['blocks', 'requires', 'relates_to'])
-  })).default([]),
-})
+  dependencies: z
+    .array(
+      z.object({
+        story_id: z.string().uuid(),
+        type: z.enum(["blocks", "requires", "relates_to"]),
+      })
+    )
+    .default([]),
+});
 
-type UserStoryFormValues = z.infer<typeof userStoryFormSchema>
+type UserStoryFormValues = z.infer<typeof userStoryFormSchema>;
 
 interface UserStoryFormProps {
-  projectId: string
-  defaultValues?: Partial<UserStory>
-  availableStories?: UserStory[]
-  onSubmit: SubmitHandler<UserStoryFormValues>
-  isSubmitting?: boolean
-  submitLabel?: string
+  projectId: string;
+  defaultValues?: Partial<UserStory>;
+  availableStories?: UserStory[];
+  onSubmit: SubmitHandler<UserStoryFormValues>;
+  isSubmitting?: boolean;
+  submitLabel?: string;
 }
 
 export function UserStoryForm({
@@ -109,18 +121,20 @@ export function UserStoryForm({
       acceptance_criteria: Array.isArray(defaultValues?.acceptance_criteria)
         ? defaultValues.acceptance_criteria
         : [],
-      priority: (defaultValues?.priority || "medium") as UserStoryFormValues['priority'],
-      status: (defaultValues?.status || "backlog") as UserStoryFormValues['status'],
+      priority: (defaultValues?.priority ||
+        "medium") as UserStoryFormValues["priority"],
+      status: (defaultValues?.status ||
+        "backlog") as UserStoryFormValues["status"],
       story_points: defaultValues?.story_points ?? null,
       dependencies: Array.isArray(defaultValues?.dependencies)
         ? defaultValues.dependencies
         : [],
     },
-  })
+  });
 
   const handleSubmit: SubmitHandler<UserStoryFormValues> = async (values) => {
-    await onSubmit(values)
-  }
+    await onSubmit(values);
+  };
 
   return (
     <Form {...form}>
@@ -130,7 +144,8 @@ export function UserStoryForm({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">User Story</h3>
             <p className="text-sm text-muted-foreground">
-              Define the user story following the format: &quot;As a [role], I want [action], so that [benefit]&quot;
+              Define the user story following the format: &quot;As a [role], I
+              want [action], so that [benefit]&quot;
             </p>
           </div>
 
@@ -226,7 +241,8 @@ export function UserStoryForm({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">Acceptance Criteria</h3>
             <p className="text-sm text-muted-foreground">
-              Define the conditions that must be met for this story to be considered complete
+              Define the conditions that must be met for this story to be
+              considered complete
             </p>
           </div>
 
@@ -308,8 +324,10 @@ export function UserStoryForm({
                 <FormItem>
                   <FormLabel>Story Points</FormLabel>
                   <Select
-                    onValueChange={(value) => field.onChange(value === 'none' ? null : Number(value))}
-                    value={field.value?.toString() ?? 'none'}
+                    onValueChange={(value) =>
+                      field.onChange(value === "none" ? null : Number(value))
+                    }
+                    value={field.value?.toString() ?? "none"}
                     disabled={isSubmitting}
                   >
                     <FormControl>
@@ -342,7 +360,8 @@ export function UserStoryForm({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">Dependencies</h3>
             <p className="text-sm text-muted-foreground">
-              Link this story to other stories it depends on or that depend on it
+              Link this story to other stories it depends on or that depend on
+              it
             </p>
           </div>
 
@@ -374,5 +393,5 @@ export function UserStoryForm({
         </div>
       </form>
     </Form>
-  )
+  );
 }

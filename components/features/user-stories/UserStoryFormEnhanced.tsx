@@ -1,13 +1,13 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useForm, type SubmitHandler } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { Sparkles, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { useState, useEffect } from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Sparkles, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
   FormControl,
@@ -16,86 +16,104 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form'
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { AcceptanceCriteriaInput } from './AcceptanceCriteriaInput'
-import { GenerationModeToggle, type GenerationMode } from './GenerationModeToggle'
-import { DependencySelector } from './DependencySelector'
-import type { UserStory, Dependency } from '@/lib/types/database'
-import { useGenerateAIStory } from '@/lib/hooks/use-user-stories'
-import { toast } from 'sonner'
+} from "@/components/ui/select";
+import { AcceptanceCriteriaInput } from "./AcceptanceCriteriaInput";
+import {
+  GenerationModeToggle,
+  type GenerationMode,
+} from "./GenerationModeToggle";
+import { DependencySelector } from "./DependencySelector";
+import type { UserStory, Dependency } from "@/lib/types/database";
+import { useGenerateAIStory } from "@/lib/hooks/use-user-stories";
+import { toast } from "sonner";
 
 const userStoryFormSchema = z.object({
-  title: z.string()
-    .min(1, 'Title is required')
-    .max(200, 'Title must be 200 characters or less')
+  title: z
+    .string()
+    .min(1, "Title is required")
+    .max(200, "Title must be 200 characters or less")
     .trim(),
 
-  user_role: z.string()
-    .min(1, 'User role is required')
-    .max(100, 'User role must be 100 characters or less')
+  user_role: z
+    .string()
+    .min(1, "User role is required")
+    .max(100, "User role must be 100 characters or less")
     .trim(),
 
-  action: z.string()
-    .min(1, 'Action is required')
-    .max(500, 'Action must be 500 characters or less')
+  action: z
+    .string()
+    .min(1, "Action is required")
+    .max(500, "Action must be 500 characters or less")
     .trim(),
 
-  benefit: z.string()
-    .min(1, 'Benefit is required')
-    .max(500, 'Benefit must be 500 characters or less')
+  benefit: z
+    .string()
+    .min(1, "Benefit is required")
+    .max(500, "Benefit must be 500 characters or less")
     .trim(),
 
-  description: z.string()
-    .max(2000, 'Description must be 2000 characters or less')
+  description: z
+    .string()
+    .max(2000, "Description must be 2000 characters or less")
     .trim()
     .optional(),
 
-  acceptance_criteria: z.array(
-    z.string()
-      .max(500, 'Each criterion must be 500 characters or less')
-      .trim()
-  ).default([]),
+  acceptance_criteria: z
+    .array(
+      z
+        .string()
+        .max(500, "Each criterion must be 500 characters or less")
+        .trim()
+    )
+    .default([]),
 
-  priority: z.enum(['low', 'medium', 'high', 'critical'] as const),
+  priority: z.enum(["low", "medium", "high", "critical"] as const),
 
-  status: z.enum(['backlog', 'in_progress', 'done'] as const),
+  status: z.enum(["backlog", "in_progress", "done"] as const),
 
   story_points: z.preprocess(
     (val) => {
-      if (val === '' || val === null || val === undefined) return null
-      const num = Number(val)
-      return isNaN(num) ? null : num
+      if (val === "" || val === null || val === undefined) return null;
+      const num = Number(val);
+      return isNaN(num) ? null : num;
     },
-    z.number()
-      .int('Story points must be an integer')
+    z
+      .number()
+      .int("Story points must be an integer")
       .refine((val) => val === null || [1, 2, 3, 5, 8, 13].includes(val), {
-        message: 'Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)',
+        message: "Story points must be a Fibonacci number (1, 2, 3, 5, 8, 13)",
       })
       .nullable()
   ),
 
-  dependencies: z.array(z.object({
-    story_id: z.string().uuid(),
-    type: z.enum(['blocks', 'requires', 'relates_to'])
-  })).default([]),
-})
+  dependencies: z
+    .array(
+      z.object({
+        story_id: z.string().uuid(),
+        type: z.enum(["blocks", "requires", "relates_to"]),
+      })
+    )
+    .default([]),
+});
 
-type UserStoryFormValues = z.infer<typeof userStoryFormSchema>
+type UserStoryFormValues = z.infer<typeof userStoryFormSchema>;
 
 interface UserStoryFormEnhancedProps {
-  projectId: string
-  defaultValues?: Partial<UserStory>
-  availableStories?: UserStory[]
-  onSubmit: SubmitHandler<UserStoryFormValues & { generation_method: 'manual' | 'ai_generated' }>
-  isSubmitting?: boolean
-  submitLabel?: string
+  projectId: string;
+  defaultValues?: Partial<UserStory>;
+  availableStories?: UserStory[];
+  onSubmit: SubmitHandler<
+    UserStoryFormValues & { generation_method: "manual" | "ai_generated" }
+  >;
+  isSubmitting?: boolean;
+  submitLabel?: string;
 }
 
 export function UserStoryFormEnhanced({
@@ -104,42 +122,46 @@ export function UserStoryFormEnhanced({
   availableStories = [],
   onSubmit,
   isSubmitting = false,
-  submitLabel = 'Save User Story',
+  submitLabel = "Save User Story",
 }: UserStoryFormEnhancedProps) {
   const [generationMode, setGenerationMode] = useState<GenerationMode>(
-    defaultValues?.generation_method === 'ai_generated' ? 'ai' : 'manual'
-  )
-  const [aiDescription, setAiDescription] = useState(defaultValues?.description || '')
+    defaultValues?.generation_method === "ai_generated" ? "ai" : "manual"
+  );
+  const [aiDescription, setAiDescription] = useState(
+    defaultValues?.description || ""
+  );
 
-  const generateAI = useGenerateAIStory(projectId)
+  const generateAI = useGenerateAIStory(projectId);
 
   const form = useForm<UserStoryFormValues>({
     resolver: zodResolver(userStoryFormSchema),
     defaultValues: {
-      title: defaultValues?.title || '',
-      user_role: defaultValues?.user_role || '',
-      action: defaultValues?.action || '',
-      benefit: defaultValues?.benefit || '',
-      description: defaultValues?.description || '',
+      title: defaultValues?.title || "",
+      user_role: defaultValues?.user_role || "",
+      action: defaultValues?.action || "",
+      benefit: defaultValues?.benefit || "",
+      description: defaultValues?.description || "",
       acceptance_criteria: Array.isArray(defaultValues?.acceptance_criteria)
         ? defaultValues.acceptance_criteria
         : [],
-      priority: (defaultValues?.priority || 'medium') as UserStoryFormValues['priority'],
-      status: (defaultValues?.status || 'backlog') as UserStoryFormValues['status'],
+      priority: (defaultValues?.priority ||
+        "medium") as UserStoryFormValues["priority"],
+      status: (defaultValues?.status ||
+        "backlog") as UserStoryFormValues["status"],
       story_points: defaultValues?.story_points ?? null,
       dependencies: defaultValues?.dependencies || [],
     },
-  })
+  });
 
   const handleGenerateAI = async () => {
     if (!aiDescription.trim()) {
-      toast.error('Please enter a description to generate a user story')
-      return
+      toast.error("Please enter a description to generate a user story");
+      return;
     }
 
     if (aiDescription.trim().length < 10) {
-      toast.error('Description must be at least 10 characters')
-      return
+      toast.error("Description must be at least 10 characters");
+      return;
     }
 
     try {
@@ -148,39 +170,42 @@ export function UserStoryFormEnhanced({
         {
           onSuccess: (generatedStory) => {
             // Populate form with AI-generated values
-            form.setValue('title', generatedStory.title)
-            form.setValue('user_role', generatedStory.user_role)
-            form.setValue('action', generatedStory.action)
-            form.setValue('benefit', generatedStory.benefit)
-            form.setValue('description', aiDescription)
-            form.setValue('acceptance_criteria', generatedStory.acceptance_criteria || [])
-            form.setValue('priority', generatedStory.priority || 'medium')
-            form.setValue('story_points', generatedStory.story_points)
+            form.setValue("title", generatedStory.title);
+            form.setValue("user_role", generatedStory.user_role);
+            form.setValue("action", generatedStory.action);
+            form.setValue("benefit", generatedStory.benefit);
+            form.setValue("description", aiDescription);
+            form.setValue(
+              "acceptance_criteria",
+              generatedStory.acceptance_criteria || []
+            );
+            form.setValue("priority", generatedStory.priority || "medium");
+            form.setValue("story_points", generatedStory.story_points);
 
-            toast.success('User story generated! You can now edit the fields.')
+            toast.success("User story generated! You can now edit the fields.");
           },
         }
-      )
+      );
     } catch (error) {
       // Error is already handled by the hook
-      console.error('AI generation failed:', error)
+      console.error("AI generation failed:", error);
     }
-  }
+  };
 
   const handleSubmit: SubmitHandler<UserStoryFormValues> = async (values) => {
     await onSubmit({
       ...values,
-      generation_method: generationMode === 'ai' ? 'ai_generated' : 'manual',
-    })
-  }
+      generation_method: generationMode === "ai" ? "ai_generated" : "manual",
+    });
+  };
 
   // Watch description changes in AI mode
-  const descriptionValue = form.watch('description')
+  const descriptionValue = form.watch("description");
   useEffect(() => {
-    if (generationMode === 'ai' && descriptionValue !== aiDescription) {
-      setAiDescription(descriptionValue || '')
+    if (generationMode === "ai" && descriptionValue !== aiDescription) {
+      setAiDescription(descriptionValue || "");
     }
-  }, [descriptionValue, generationMode, aiDescription])
+  }, [descriptionValue, generationMode, aiDescription]);
 
   return (
     <Form {...form}>
@@ -193,7 +218,7 @@ export function UserStoryFormEnhanced({
         />
 
         {/* AI Mode */}
-        {generationMode === 'ai' && (
+        {generationMode === "ai" && (
           <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
             <FormField
               control={form.control}
@@ -214,7 +239,8 @@ export function UserStoryFormEnhanced({
                     />
                   </FormControl>
                   <FormDescription>
-                    Describe what you want in plain language (10-2000 characters)
+                    Describe what you want in plain language (10-2000
+                    characters)
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -224,7 +250,9 @@ export function UserStoryFormEnhanced({
             <Button
               type="button"
               onClick={handleGenerateAI}
-              disabled={isSubmitting || generateAI.isPending || !aiDescription.trim()}
+              disabled={
+                isSubmitting || generateAI.isPending || !aiDescription.trim()
+              }
               className="w-full"
             >
               {generateAI.isPending ? (
@@ -253,13 +281,13 @@ export function UserStoryFormEnhanced({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">User Story</h3>
             <p className="text-sm text-muted-foreground">
-              {generationMode === 'manual'
+              {generationMode === "manual"
                 ? 'Define the user story following the format: "As a [role], I want [action], so that [benefit]"'
-                : 'AI-generated fields - you can edit them below'}
+                : "AI-generated fields - you can edit them below"}
             </p>
           </div>
 
-          {generationMode === 'manual' && (
+          {generationMode === "manual" && (
             <FormField
               control={form.control}
               name="description"
@@ -375,7 +403,8 @@ export function UserStoryFormEnhanced({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">Acceptance Criteria</h3>
             <p className="text-sm text-muted-foreground">
-              Define the conditions that must be met for this story to be considered complete
+              Define the conditions that must be met for this story to be
+              considered complete
             </p>
           </div>
 
@@ -390,7 +419,8 @@ export function UserStoryFormEnhanced({
           <div className="border-b pb-2">
             <h3 className="text-lg font-semibold">Dependencies</h3>
             <p className="text-sm text-muted-foreground">
-              Link this story to other stories it depends on or that depend on it
+              Link this story to other stories it depends on or that depend on
+              it
             </p>
           </div>
 
@@ -486,8 +516,10 @@ export function UserStoryFormEnhanced({
                 <FormItem>
                   <FormLabel>Story Points</FormLabel>
                   <Select
-                    onValueChange={(value) => field.onChange(value === 'none' ? null : Number(value))}
-                    value={field.value?.toString() ?? 'none'}
+                    onValueChange={(value) =>
+                      field.onChange(value === "none" ? null : Number(value))
+                    }
+                    value={field.value?.toString() ?? "none"}
                     disabled={isSubmitting}
                   >
                     <FormControl>
@@ -518,10 +550,10 @@ export function UserStoryFormEnhanced({
         {/* Submit Button */}
         <div className="flex justify-end gap-2 pt-4 border-t">
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : submitLabel}
+            {isSubmitting ? "Saving..." : submitLabel}
           </Button>
         </div>
       </form>
     </Form>
-  )
+  );
 }
