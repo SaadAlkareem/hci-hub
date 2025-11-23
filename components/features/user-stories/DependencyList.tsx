@@ -7,6 +7,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, ArrowLeft, Link2, ExternalLink } from "lucide-react";
 import type { UserStory, DependencyType } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
+import {
+  getPriorityColor,
+  getStatusColor,
+  BADGE_SIZE_CLASS,
+} from "@/lib/utils/badge-styles";
 
 interface DependencyListProps {
   story: UserStory;
@@ -33,43 +38,6 @@ const dependencyTypeIcons: Record<DependencyType, typeof ArrowRight> = {
   requires: ArrowLeft,
   relates_to: Link2,
 };
-
-const dependencyTypeColors: Record<
-  DependencyType,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  blocks: "destructive",
-  requires: "default",
-  relates_to: "outline",
-};
-
-function getPriorityColor(priority: string): string {
-  switch (priority) {
-    case "critical":
-      return "border-red-600 text-red-600";
-    case "high":
-      return "border-orange-600 text-orange-600";
-    case "medium":
-      return "border-yellow-600 text-yellow-600";
-    case "low":
-      return "border-green-600 text-green-600";
-    default:
-      return "";
-  }
-}
-
-function getStatusColor(status: string): string {
-  switch (status) {
-    case "done":
-      return "border-green-600 text-green-600";
-    case "in_progress":
-      return "border-blue-600 text-blue-600";
-    case "backlog":
-      return "border-gray-600 text-gray-600";
-    default:
-      return "";
-  }
-}
 
 export function DependencyList({
   outgoing,
@@ -207,7 +175,8 @@ function DependencyCard({
                   <Badge
                     variant="outline"
                     className={cn(
-                      "text-xs capitalize",
+                      BADGE_SIZE_CLASS,
+                      "capitalize",
                       getPriorityColor(story.priority)
                     )}
                   >
@@ -235,7 +204,8 @@ function DependencyCard({
               <Badge
                 variant="outline"
                 className={cn(
-                  "text-xs capitalize",
+                  BADGE_SIZE_CLASS,
+                  "capitalize",
                   getStatusColor(story.status)
                 )}
               >

@@ -41,6 +41,13 @@ import {
   useUserStoryJourneyMapDependencies,
 } from "@/lib/hooks/use-user-stories";
 import { cn } from "@/lib/utils";
+import {
+  getPriorityColor,
+  getStatusColor,
+  formatPriority,
+  formatStatus,
+  BADGE_SIZE_CLASS,
+} from "@/lib/utils/badge-styles";
 
 interface UserStoryDetailProps {
   story: UserStory;
@@ -205,7 +212,7 @@ export function UserStoryDetail({
                 <Badge
                   variant="outline"
                   className={cn(
-                    "text-sm",
+                    BADGE_SIZE_CLASS,
                     getPriorityColor(story.priority || "medium")
                   )}
                 >
@@ -214,7 +221,7 @@ export function UserStoryDetail({
                 <Badge
                   variant="outline"
                   className={cn(
-                    "text-sm",
+                    BADGE_SIZE_CLASS,
                     getStatusColor(story.status || "backlog")
                   )}
                 >
@@ -411,41 +418,3 @@ export function UserStoryDetail({
   );
 }
 
-function getPriorityColor(priority: string): string {
-  switch (priority) {
-    case "critical":
-      return "border-red-600 text-red-600";
-    case "high":
-      return "border-orange-600 text-orange-600";
-    case "medium":
-      return "border-yellow-600 text-yellow-600";
-    case "low":
-      return "border-green-600 text-green-600";
-    default:
-      return "";
-  }
-}
-
-function getStatusColor(status: string): string {
-  switch (status) {
-    case "done":
-      return "border-green-600 text-green-600";
-    case "in_progress":
-      return "border-blue-600 text-blue-600";
-    case "backlog":
-      return "border-gray-600 text-gray-600";
-    default:
-      return "";
-  }
-}
-
-function formatPriority(priority: string): string {
-  return priority.charAt(0).toUpperCase() + priority.slice(1);
-}
-
-function formatStatus(status: string): string {
-  return status
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}

@@ -454,12 +454,12 @@ export function useUpdateStoryOrder(projectId: string) {
 export function useStoryDependencies(
   projectId: string,
   storyId: string,
-  p0: { enabled: boolean }
+  options: { enabled?: boolean } = {}
 ) {
   return useQuery({
     queryKey: userStoryKeys.dependencies(projectId, storyId),
     queryFn: () => fetchStoryDependencies(projectId, storyId),
-    enabled: !!projectId && !!storyId,
+    enabled: options.enabled !== undefined ? options.enabled : (!!projectId && !!storyId),
   });
 }
 
