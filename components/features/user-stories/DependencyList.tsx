@@ -1,51 +1,43 @@
-'use client'
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowRight, ArrowLeft, Link2, ExternalLink } from "lucide-react";
+import type { UserStory, DependencyType } from "@/lib/types/database";
+import { cn } from "@/lib/utils";
 import {
-  ArrowRight,
-  ArrowLeft,
-  Link2,
-  ExternalLink,
-} from 'lucide-react'
-import type { UserStory, DependencyType } from '@/lib/types/database'
+  getPriorityColor,
+  getStatusColor,
+  BADGE_SIZE_CLASS,
+} from "@/lib/utils/badge-styles";
 
 interface DependencyListProps {
-  story: UserStory
+  story: UserStory;
   outgoing: Array<{
-    story: UserStory
-    type: DependencyType
-  }>
+    story: UserStory;
+    type: DependencyType;
+  }>;
   incoming: Array<{
-    story: UserStory
-    type: DependencyType
-  }>
-  isLoading?: boolean
-  onStoryClick?: (storyId: string) => void
+    story: UserStory;
+    type: DependencyType;
+  }>;
+  isLoading?: boolean;
+  onStoryClick?: (storyId: string) => void;
 }
 
 const dependencyTypeLabels: Record<DependencyType, string> = {
-  blocks: 'Blocks',
-  requires: 'Requires',
-  relates_to: 'Relates to',
-}
+  blocks: "Blocks",
+  requires: "Requires",
+  relates_to: "Relates to",
+};
 
 const dependencyTypeIcons: Record<DependencyType, typeof ArrowRight> = {
   blocks: ArrowRight,
   requires: ArrowLeft,
   relates_to: Link2,
-}
-
-const dependencyTypeColors: Record<
-  DependencyType,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  blocks: 'destructive',
-  requires: 'default',
-  relates_to: 'outline',
-}
+};
 
 export function DependencyList({
   outgoing,
@@ -54,10 +46,10 @@ export function DependencyList({
   onStoryClick,
 }: DependencyListProps) {
   if (isLoading) {
-    return <DependencyListSkeleton />
+    return <DependencyListSkeleton />;
   }
 
-  const totalDependencies = outgoing.length + incoming.length
+  const totalDependencies = outgoing.length + incoming.length;
 
   if (totalDependencies === 0) {
     return (
@@ -75,7 +67,7 @@ export function DependencyList({
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -87,7 +79,8 @@ export function DependencyList({
             Dependencies
           </CardTitle>
           <Badge variant="secondary">
-            {totalDependencies} {totalDependencies === 1 ? 'dependency' : 'dependencies'}
+            {totalDependencies}{" "}
+            {totalDependencies === 1 ? "dependency" : "dependencies"}
           </Badge>
         </div>
       </CardHeader>
@@ -101,7 +94,7 @@ export function DependencyList({
             </div>
             <div className="space-y-2 pl-6">
               {outgoing.map(({ story: depStory, type }) => {
-                const Icon = dependencyTypeIcons[type]
+                const Icon = dependencyTypeIcons[type];
                 return (
                   <DependencyCard
                     key={depStory.id}
@@ -110,7 +103,7 @@ export function DependencyList({
                     icon={Icon}
                     onClick={() => onStoryClick?.(depStory.id)}
                   />
-                )
+                );
               })}
             </div>
           </div>
@@ -121,11 +114,13 @@ export function DependencyList({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
-              <h4 className="text-sm font-semibold">Stories that depend on this:</h4>
+              <h4 className="text-sm font-semibold">
+                Stories that depend on this:
+              </h4>
             </div>
             <div className="space-y-2 pl-6">
               {incoming.map(({ story: depStory, type }) => {
-                const Icon = dependencyTypeIcons[type]
+                const Icon = dependencyTypeIcons[type];
                 return (
                   <DependencyCard
                     key={depStory.id}
@@ -134,24 +129,29 @@ export function DependencyList({
                     icon={Icon}
                     onClick={() => onStoryClick?.(depStory.id)}
                   />
-                )
+                );
               })}
             </div>
           </div>
         )}
       </CardContent>
     </Card>
-  )
+  );
 }
 
 interface DependencyCardProps {
-  story: UserStory
-  type: DependencyType
-  icon: typeof ArrowRight
-  onClick?: () => void
+  story: UserStory;
+  type: DependencyType;
+  icon: typeof ArrowRight;
+  onClick?: () => void;
 }
 
-function DependencyCard({ story, type, icon: Icon, onClick }: DependencyCardProps) {
+function DependencyCard({
+  story,
+  type,
+  icon: Icon,
+  onClick,
+}: DependencyCardProps) {
   return (
     <div
       className="group border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer"
@@ -165,11 +165,21 @@ function DependencyCard({ story, type, icon: Icon, onClick }: DependencyCardProp
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <Badge variant={dependencyTypeColors[type]} className="text-xs">
+                <div
+                  //variant={dependencyTypeColors[type]}
+                  className="text-xs text-left"
+                >
                   {dependencyTypeLabels[type]}
-                </Badge>
+                </div>
                 {story.priority && (
-                  <Badge variant="outline" className="text-xs capitalize">
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      BADGE_SIZE_CLASS,
+                      "capitalize",
+                      getPriorityColor(story.priority)
+                    )}
+                  >
                     {story.priority}
                   </Badge>
                 )}
@@ -191,20 +201,28 @@ function DependencyCard({ story, type, icon: Icon, onClick }: DependencyCardProp
           </div>
           <div className="flex items-center gap-2">
             {story.status && (
-              <Badge variant="secondary" className="text-xs capitalize">
-                {story.status.replace('_', ' ')}
+              <Badge
+                variant="outline"
+                className={cn(
+                  BADGE_SIZE_CLASS,
+                  "capitalize",
+                  getStatusColor(story.status)
+                )}
+              >
+                {story.status.replace("_", " ")}
               </Badge>
             )}
             {story.story_points && (
               <span className="text-xs text-muted-foreground">
-                {story.story_points} {story.story_points === 1 ? 'point' : 'points'}
+                {story.story_points}{" "}
+                {story.story_points === 1 ? "point" : "points"}
               </span>
             )}
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function DependencyListSkeleton() {
@@ -224,5 +242,5 @@ function DependencyListSkeleton() {
         ))}
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -65,6 +65,12 @@ import type {
 } from "@/lib/types/database";
 import { useUpdateStoryOrder } from "@/lib/hooks/use-user-stories";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import {
+  getPriorityColor,
+  getStatusColor,
+  BADGE_SIZE_CLASS,
+} from "@/lib/utils/badge-styles";
 
 interface UserStoriesTableProps {
   projectId: string;
@@ -75,27 +81,6 @@ interface UserStoriesTableProps {
   onView?: (story: UserStory) => void;
   enableDragDrop?: boolean;
 }
-
-// Priority badge variant mapping
-const priorityVariants: Record<
-  UserStoryPriority,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  low: "secondary",
-  medium: "default",
-  high: "outline",
-  critical: "destructive",
-};
-
-// Status badge variant mapping
-const statusVariants: Record<
-  UserStoryStatus,
-  "default" | "secondary" | "outline"
-> = {
-  backlog: "secondary",
-  in_progress: "default",
-  done: "outline",
-};
 
 // Sortable Row Component
 function SortableRow({
@@ -272,7 +257,14 @@ export function UserStoriesTable({
         if (!priority) return <span className="text-muted-foreground">-</span>;
         return (
           <div className="text-center w-[64px]">
-            <Badge variant={priorityVariants[priority]} className="capitalize">
+            <Badge
+              variant="outline"
+              className={cn(
+                BADGE_SIZE_CLASS,
+                "capitalize",
+                getPriorityColor(priority)
+              )}
+            >
               {priority}
             </Badge>
           </div>
@@ -297,7 +289,14 @@ export function UserStoriesTable({
         const status = row.getValue("status") as UserStoryStatus | null;
         if (!status) return <span className="text-muted-foreground">-</span>;
         return (
-          <Badge variant={statusVariants[status]} className="capitalize">
+          <Badge
+            variant="outline"
+            className={cn(
+              BADGE_SIZE_CLASS,
+              "capitalize",
+              getStatusColor(status)
+            )}
+          >
             {status.replace("_", " ")}
           </Badge>
         );
@@ -329,7 +328,7 @@ export function UserStoriesTable({
         const method = row.original.generation_method;
         return (
           <div className="text-center w-[64px]">
-            <Badge variant="outline" className="capitalize text-xs">
+            <Badge variant="outline" className={cn(BADGE_SIZE_CLASS, "capitalize")}>
               {method === "ai_generated" ? "AI" : "Manual"}
             </Badge>
           </div>
@@ -368,7 +367,9 @@ export function UserStoriesTable({
               {onView && (
                 <DropdownMenuItem
                   className="hover:bg-[#333333]"
-                  onClick={() => onView(story)}
+                  onClick={() => {
+                    onView(story);
+                  }}
                 >
                   View details
                 </DropdownMenuItem>
@@ -376,7 +377,10 @@ export function UserStoriesTable({
               {onEdit && (
                 <DropdownMenuItem
                   className="hover:bg-[#333333]"
-                  onClick={() => onEdit(story)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(story);
+                  }}
                 >
                   Edit story
                 </DropdownMenuItem>
@@ -384,7 +388,10 @@ export function UserStoriesTable({
               <DropdownMenuSeparator className="bg-white" />
               {onDelete && (
                 <DropdownMenuItem
-                  onClick={() => onDelete(story)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(story);
+                  }}
                   className="text-destructive hover:bg-[#333333]"
                 >
                   Delete story
