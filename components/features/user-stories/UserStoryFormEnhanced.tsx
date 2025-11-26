@@ -182,7 +182,9 @@ export function UserStoryFormEnhanced({
             form.setValue("priority", generatedStory.priority || "medium");
             form.setValue("story_points", generatedStory.story_points);
 
-            toast.success("User story generated! You can now edit the fields.");
+            toast.success(
+              "AI suggestion generated! You can now review and edit the fields."
+            );
           },
         }
       );
