@@ -1,20 +1,22 @@
 'use client'
 
-import { UserJourneyMap } from '@/lib/types/database'
+import { UserJourneyMap, Persona, UserStory } from '@/lib/types/database'
 import { forwardRef } from 'react'
 
 interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
+  persona?: Persona | null
+  userStories?: UserStory[]
 }
 
 // Fixed size for A4 landscape - optimized for 96 DPI with 2x scale
 // A4 landscape: 297mm x 210mm = 1122px x 794px at 96 DPI
 // Using slightly larger dimensions for better quality when scaled and to fit all content
-const EXPORT_WIDTH = 1500
-const EXPORT_HEIGHT = 1300
+const EXPORT_WIDTH = 2000
+const EXPORT_HEIGHT = 1300  // Increased to fit persona and user stories
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
-  ({ journeyMap }, ref) => {
+  ({ journeyMap, persona, userStories = [] }, ref) => {
     const stages = journeyMap.stages
     // Calculate stage width accounting for borders (1px between each column)
     // Total borders = stages.length (one border for each stage column on the right side)
@@ -51,7 +53,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             </p>
           )}
           <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
-            <span style={{ padding: '3px 10px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151' }}>
+            <span style={{ padding: '2px 10px 15px 10px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151' }}>
               {journeyMap.stages.length} stages
             </span>
             <span style={{ padding: '3px 10px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280' }}>
@@ -73,7 +75,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             {stages.map((stage, index) => (
               <div key={index} style={{ backgroundColor: '#eff6ff', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: index === stages.length - 1 ? 'none' : '1px solid #e5e7eb' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <span style={{ padding: '4px 8px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
+                  <span style={{ padding: '4px 8px 15px 8px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '4px', fontSize: '11px', color: '#6b7280', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
                     Stage {index + 1}
                   </span>
                 </div>
@@ -206,6 +208,61 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             ))}
           </div>
         </div>
+
+        {/* Persona Section */}
+        {persona && (
+          <div style={{ marginTop: '20px' }}>
+            <div style={{ width: '100%', height: '1px', backgroundColor: '#e5e7eb', margin: '10px 0' }} />
+            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '10px', color: '#111827' }}>Persona</h3>
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#ffffff' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'start' }}>
+                {persona.photo_url && (
+                  <div style={{ width: '60px', height: '60px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: '2px solid #e5e7eb' }}>
+                    <img src={persona.photo_url} alt={persona.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                )}
+                <div style={{ flex: 1 }}>
+                  <h4 style={{ fontSize: '14px', fontWeight: '600', margin: '0 0 4px 0', color: '#111827' }}>{persona.name}</h4>
+                  {persona.role && <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 8px 0' }}>{persona.role}</p>}
+                  <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: '#6b7280', flexWrap: 'wrap' }}>
+                    {persona.age && <span>Age: {persona.age}</span>}
+                    {persona.occupation && <span>Occupation: {persona.occupation}</span>}
+                    {persona.location && <span>Location: {persona.location}</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* User Stories Timeline Section */}
+        {userStories.length > 0 && (
+          <div style={{ marginTop: '20px' }}>
+            <div style={{ width: '100%', height: '1px', backgroundColor: '#e5e7eb', margin: '10px 0' }} />
+            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '10px', color: '#111827' }}>User Stories Timeline</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {userStories.map((story, index) => (
+                <div key={story.id} style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#ffffff' }}>
+                  <div style={{ display: 'flex', alignItems: 'start', gap: '8px' }}>
+                    <div style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#3b82f6', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '600', flexShrink: 0 }}>
+                      {index + 1}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ fontSize: '12px', fontWeight: '500', margin: '0 0 4px 0', color: '#111827', wordWrap: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}>
+                        {story.title}
+                      </p>
+                      {story.user_story && (
+                        <p style={{ fontSize: '11px', color: '#6b7280', margin: 0, fontStyle: 'italic', wordWrap: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}>
+                          {story.user_story}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     )
   }

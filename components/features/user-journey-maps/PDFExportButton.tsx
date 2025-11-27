@@ -2,28 +2,52 @@
 
 import { useCallback, useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { FileDown } from 'lucide-react'
-import { UserJourneyMap } from '@/lib/types/database'
+import { FileDown, AlertTriangle } from 'lucide-react'
+import { UserJourneyMap, Persona, UserStory } from '@/lib/types/database'
 import { UserJourneyMapVisualExport } from './UserJourneyMapVisualExport'
 import { useToast } from '@/hooks/use-toast'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 interface PDFExportButtonProps {
   journeyMap: UserJourneyMap
+  persona?: Persona | null
+  userStories?: UserStory[]
   variant?: 'outline' | 'default' | 'ghost'
   size?: 'default' | 'sm' | 'lg' | 'icon'
 }
 
-export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
+export function PDFExportButton({ journeyMap, persona, userStories = [], variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
   const [isExporting, setIsExporting] = useState(false)
   const [showExportContainer, setShowExportContainer] = useState(false)
+  const [showWarningDialog, setShowWarningDialog] = useState(false)
   const exportRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
+
+  const hasMoreThanTwoStories = userStories.length > 2
+
+  const handleExportClick = () => {
+    if (hasMoreThanTwoStories) {
+      setShowWarningDialog(true)
+    } else {
+      handleExport()
+    }
+  }
 
   const handleExport = useCallback(async () => {
     if (isExporting) return
 
     setIsExporting(true)
     setShowExportContainer(true)
+    setShowWarningDialog(false)
 
     try {
       // Wait for the export container to render
@@ -126,20 +150,56 @@ export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }
     }
   }, [isExporting, journeyMap, toast])
 
+  // Limit user stories to first 2
+  const limitedUserStories = userStories.slice(0, 2)
+
   return (
     <>
       <Button
         variant={variant}
         size={size}
-        onClick={handleExport}
+        onClick={handleExportClick}
         disabled={isExporting}
       >
         <FileDown className="h-4 w-4 mr-2" />
         {isExporting ? 'Exporting...' : 'Export PDF'}
       </Button>
 
+      {/* Warning Dialog */}
+      <AlertDialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-yellow-500" />
+              Timeline nicht komplett angezeigt
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Die Timeline wird nicht komplett im PDF angezeigt. Es werden nur die ersten 2 User Stories exportiert.
+              {userStories.length > 2 && (
+                <span className="block mt-2 text-sm font-medium">
+                  {userStories.length} User Stories vorhanden, nur 2 werden exportiert.
+                </span>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction onClick={handleExport}>
+              Trotzdem exportieren
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Hidden export container */}
-      {showExportContainer && <UserJourneyMapVisualExport ref={exportRef} journeyMap={journeyMap} />}
+      {showExportContainer && (
+        <UserJourneyMapVisualExport
+          ref={exportRef}
+          journeyMap={journeyMap}
+          persona={persona}
+          userStories={limitedUserStories}
+        />
+      )}
     </>
   )
 }
