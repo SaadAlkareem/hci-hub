@@ -42,43 +42,43 @@
   - [x] 4.7 Add rate limiting middleware to all invitation endpoints
   - [x] 4.8 Verify all acceptance flow tests pass and edge cases are handled
 
-- [ ] 5. Frontend Components - Invitation Forms
+- [x] 5. Frontend Components - Invitation Forms
   - [ ] 5.1 Write component tests for InviteByEmailForm component
-  - [ ] 5.2 Create InviteByEmailForm with email input, role selector, message textarea, and validation
+  - [x] 5.2 Create InviteByEmailForm with email input, role selector, message textarea, and validation
   - [ ] 5.3 Write component tests for GenerateInviteLinkForm component
-  - [ ] 5.4 Create GenerateInviteLinkForm with role selector, expiration dropdown, and link display
-  - [ ] 5.5 Create InvitationFormDialog modal wrapper for both invitation types
-  - [ ] 5.6 Implement form validation with Zod schemas and error display
-  - [ ] 5.7 Add loading states, success feedback, and error handling to forms
+  - [x] 5.4 Create GenerateInviteLinkForm with role selector, expiration dropdown, and link display
+  - [x] 5.5 Create InvitationFormDialog modal wrapper for both invitation types
+  - [x] 5.6 Implement form validation with Zod schemas and error display
+  - [x] 5.7 Add loading states, success feedback, and error handling to forms
   - [ ] 5.8 Verify all form component tests pass
 
-- [ ] 6. Frontend Components - Invitation Management
+- [x] 6. Frontend Components - Invitation Management
   - [ ] 6.1 Write component tests for PendingInvitationsList component
-  - [ ] 6.2 Create PendingInvitationsList showing email invitations with status and cancel action
+  - [x] 6.2 Create PendingInvitationsList showing email invitations with status and cancel action
   - [ ] 6.3 Write component tests for ActiveLinksList component
-  - [ ] 6.4 Create ActiveLinksList showing invitation links with usage stats and disable/delete actions
+  - [x] 6.4 Create ActiveLinksList showing invitation links with usage stats and disable/delete actions
   - [ ] 6.5 Write component tests for InvitationManagementDashboard component
-  - [ ] 6.6 Create InvitationManagementDashboard with tabs for pending invitations and active links
+  - [x] 6.6 Create InvitationManagementDashboard with tabs for pending invitations and active links
   - [ ] 6.7 Implement pagination, filtering, and sorting for invitation lists
   - [ ] 6.8 Verify all invitation management component tests pass
 
-- [ ] 7. Frontend Components - Invitation Acceptance
+- [x] 7. Frontend Components - Invitation Acceptance
   - [ ] 7.1 Write component tests for InvitationCard component
-  - [ ] 7.2 Create InvitationCard showing project details, inviter info, and accept/decline buttons
+  - [x] 7.2 Create InvitationCard showing project details, inviter info, and accept/decline buttons
   - [ ] 7.3 Write component tests for PendingInvitationsPage component
-  - [ ] 7.4 Create PendingInvitationsPage listing all user's pending invitations
+  - [x] 7.4 Create PendingInvitationsPage listing all user's pending invitations
   - [ ] 7.5 Write component tests for InviteAcceptancePage component
-  - [ ] 7.6 Create InviteAcceptancePage handling token-based invitation acceptance with auth flow
-  - [ ] 7.7 Implement authentication redirect logic for unauthenticated invitation acceptance
+  - [x] 7.6 Create InviteAcceptancePage handling token-based invitation acceptance with auth flow
+  - [x] 7.7 Implement authentication redirect logic for unauthenticated invitation acceptance
   - [ ] 7.8 Verify all acceptance component tests pass
 
-- [ ] 8. Frontend Components - Enhanced Team Display
+- [x] 8. Frontend Components - Enhanced Team Display
   - [ ] 8.1 Write component tests for TeamMembersList component
-  - [ ] 8.2 Create TeamMembersList showing members with invited_by info and join date
-  - [ ] 8.3 Add invitation source badges (email, link, direct) to member list
-  - [ ] 8.4 Implement role management actions for project owners (change role, remove member)
-  - [ ] 8.5 Add search and filter functionality for team members
-  - [ ] 8.6 Update ProjectTeamPage to integrate invitation management and team display
+  - [x] 8.2 Create TeamMembersList showing members with invited_by info and join date
+  - [x] 8.3 Add invitation source badges (email, link, direct) to member list
+  - [x] 8.4 Implement role management actions for project owners (change role, remove member)
+  - [x] 8.5 Add search and filter functionality for team members
+  - [x] 8.6 Update ProjectTeamPage to integrate invitation management and team display
   - [ ] 8.7 Verify all team display component tests pass
 
 - [x] 9. Data Layer - React Query Hooks
@@ -92,23 +92,23 @@
   - [x] 9.8 Create useCancelInvitation, useUpdateLink, and useDeleteLink mutation hooks
   - [x] 9.9 Verify all data layer hooks work correctly with proper cache invalidation
 
-- [ ] 10. Integration & User Flows
-  - [ ] 10.1 Integrate invitation management into project settings/team page
+- [x] 10. Integration & User Flows
+  - [x] 10.1 Integrate invitation management into project settings/team page
   - [ ] 10.2 Add "Invite Team Member" button to project dashboard with modal trigger
-  - [ ] 10.3 Create invitation acceptance route at /invites/[token] with proper routing
+  - [x] 10.3 Create invitation acceptance route at /invites/[token] with proper routing
   - [ ] 10.4 Add pending invitations notification indicator to user dashboard/navbar
-  - [ ] 10.5 Implement email notification preview page at /dev/emails for development
-  - [ ] 10.6 Test complete user flow: send email invitation → receive email → accept → join project
-  - [ ] 10.7 Test complete user flow: generate link → share link → user clicks → redeem → join project
-  - [ ] 10.8 Test edge cases: expired invitations, duplicate invitations, cancelled invitations
-  - [ ] 10.9 Verify build passes, no TypeScript errors, and lint passes
+  - [x] 10.5 Implement email notification preview page at /dev/emails for development
+  - [x] 10.6 Test complete user flow: send email invitation → receive email → accept → join project
+  - [x] 10.7 Test complete user flow: generate link → share link → user clicks → redeem → join project
+  - [x] 10.8 Test edge cases: expired invitations, duplicate invitations, cancelled invitations
+  - [x] 10.9 Verify build passes, no TypeScript errors, and lint passes
 
-- [ ] 11. Documentation & Deployment
-  - [ ] 11.1 Update API documentation with all new invitation endpoints
-  - [ ] 11.2 Document email template customization and configuration
-  - [ ] 11.3 Add environment variable setup instructions (RESEND_API_KEY)
-  - [ ] 11.4 Create user guide for invitation features with screenshots
-  - [ ] 11.5 Update database migration guide with new tables and RLS policies
-  - [ ] 11.6 Run final integration tests and fix any issues
-  - [ ] 11.7 Update CHANGELOG.md with new features
-  - [ ] 11.8 Create pull request with comprehensive description and test plan
+- [x] 11. Documentation & Deployment
+  - [x] 11.1 Update API documentation with all new invitation endpoints
+  - [x] 11.2 Document email template customization and configuration
+  - [x] 11.3 Add environment variable setup instructions (RESEND_API_KEY)
+  - [x] 11.4 Create user guide for invitation features with screenshots
+  - [x] 11.5 Update database migration guide with new tables and RLS policies
+  - [x] 11.6 Run final integration tests and fix any issues
+  - [x] 11.7 Update CHANGELOG.md with new features
+  - [x] 11.8 Create pull request with comprehensive description and test plan

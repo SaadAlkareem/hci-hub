@@ -5,12 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="cfa61d73-c777-419d-bbaf-bffc5cfc68e7" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/app/api/projects/[projectId]/members/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/projects/[projectId]/members/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/features/projects/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/components/features/projects/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/layouts/ProjectSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/layouts/ProjectSidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/types/database.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/types/database.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agent-os/specs/2025-11-14-team-collaboration-invitations/tasks.md" beforeDir="false" afterPath="$PROJECT_DIR$/.agent-os/specs/2025-11-14-team-collaboration-invitations/tasks.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/settings.local.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/settings.local.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -54,7 +51,7 @@
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "claude/team-invitations-01QPpAKvmAST7Bx4XtPFrvcp",
+    "git-widget-placeholder": "team-collaboration-invitations",
     "js.debugger.nextJs.config.created.client": "true",
     "js.debugger.nextJs.config.created.server": "true",
     "junie.onboarding.icon.badge.shown": "true",
@@ -106,6 +103,8 @@
       <option name="presentableId" value="Default" />
       <updated>1763025222317</updated>
       <workItem from="1763025223661" duration="5629000" />
+      <workItem from="1763750143508" duration="1398000" />
+      <workItem from="1764235317802" duration="7176000" />
     </task>
     <servers />
   </component>
