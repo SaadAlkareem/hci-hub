@@ -95,22 +95,31 @@ export async function POST(
       )
     }
 
-    // Check if user is already a project member
-    const { data: existingMember } = await supabase
-      .from('project_members')
+    // Check if invitee is already a project member by email
+    // Note: We check by email since the invitee might not have an account yet
+    const { data: existingUserByEmail } = await supabase
+      .from('profiles')
       .select('id')
-      .eq('project_id', projectId)
-      .eq('user_id', user.id)
+      .eq('email', email)
       .maybeSingle()
 
-    if (existingMember) {
-      return NextResponse.json(
-        createErrorResponse(
-          'ALREADY_MEMBER',
-          'This user is already a member of the project'
-        ),
-        { status: 409 }
-      )
+    if (existingUserByEmail) {
+      const { data: existingMember } = await supabase
+        .from('project_members')
+        .select('id')
+        .eq('project_id', projectId)
+        .eq('user_id', existingUserByEmail.id)
+        .maybeSingle()
+
+      if (existingMember) {
+        return NextResponse.json(
+          createErrorResponse(
+            'ALREADY_MEMBER',
+            'This user is already a member of the project'
+          ),
+          { status: 409 }
+        )
+      }
     }
 
     // Check for existing pending invitation

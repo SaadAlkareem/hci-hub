@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { render } from '@react-email/render'
+import { render } from '@react-email/components'
 import InvitationEmail from '@/emails/invitation-email'
 
 // Initialize Resend with API key from environment
@@ -59,17 +59,26 @@ export async function sendInvitationEmail(
     }
 
     // Render the email template to HTML
-    const emailHtml = await render(
-      InvitationEmail({
-        inviterName: params.inviterName,
-        inviterEmail: params.inviterEmail,
-        projectName: params.projectName,
-        projectDescription: params.projectDescription,
-        role: params.role,
-        invitationUrl: params.invitationUrl,
-        message: params.message,
-      })
-    )
+    let emailHtml: string
+    try {
+      emailHtml = await render(
+        InvitationEmail({
+          inviterName: params.inviterName,
+          inviterEmail: params.inviterEmail,
+          projectName: params.projectName,
+          projectDescription: params.projectDescription,
+          role: params.role,
+          invitationUrl: params.invitationUrl,
+          message: params.message,
+        })
+      )
+    } catch (renderError) {
+      console.error('[Email] Failed to render email template:', renderError)
+      return {
+        success: false,
+        error: renderError instanceof Error ? renderError.message : 'Failed to render email template',
+      }
+    }
 
     // Send the email via Resend
     const { data, error } = await resend.emails.send({
