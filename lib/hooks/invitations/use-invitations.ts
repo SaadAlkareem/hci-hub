@@ -123,3 +123,29 @@ export function useDeclineInvitation() {
     },
   })
 }
+
+/**
+ * Hook to cancel an invitation
+ */
+export function useCancelInvitation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (invitationId: string) => {
+      const response = await fetch(`/api/invitations/${invitationId}/cancel`, {
+        method: 'PATCH',
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error?.message || 'Failed to cancel invitation')
+      }
+
+      return response.json()
+    },
+    onSuccess: () => {
+      // Invalidate invitations list to refetch
+      queryClient.invalidateQueries({ queryKey: ['invitations'] })
+    },
+  })
+}

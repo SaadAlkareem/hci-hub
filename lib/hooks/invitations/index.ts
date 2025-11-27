@@ -1,5 +1,5 @@
 // Email Invitation Hooks
-export { useInvitations, useSendInvitation, usePendingInvitations, useAcceptInvitation, useDeclineInvitation } from './use-invitations'
+export { useInvitations, useSendInvitation, usePendingInvitations, useAcceptInvitation, useDeclineInvitation, useCancelInvitation } from './use-invitations'
 
 // Invitation Link Hooks
-export { useInvitationLinks, useCreateInvitationLink, useRedeemInvitationLink, useInvitationByToken } from './use-invitation-links'
+export { useInvitationLinks, useCreateInvitationLink, useRedeemInvitationLink, useInvitationByToken, useUpdateLink, useDeleteLink } from './use-invitation-links'

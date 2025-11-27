@@ -81,6 +81,60 @@ export function useRedeemInvitationLink() {
 }
 
 /**
+ * Hook to update an invitation link
+ */
+export function useUpdateLink() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ linkId, request }: { linkId: string; request: { is_active?: boolean; expires_at?: string; max_uses?: number | null } }) => {
+      const response = await fetch(`/api/invitations/link/${linkId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error?.message || 'Failed to update invitation link')
+      }
+
+      return response.json()
+    },
+    onSuccess: () => {
+      // Invalidate invitation links list
+      queryClient.invalidateQueries({ queryKey: ['invitation-links'] })
+    },
+  })
+}
+
+/**
+ * Hook to delete an invitation link
+ */
+export function useDeleteLink() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (linkId: string) => {
+      const response = await fetch(`/api/invitations/link/${linkId}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error?.message || 'Failed to delete invitation link')
+      }
+
+      return response.json()
+    },
+    onSuccess: () => {
+      // Invalidate invitation links list
+      queryClient.invalidateQueries({ queryKey: ['invitation-links'] })
+    },
+  })
+}
+
+/**
  * Hook to fetch invitation details by token
  */
 export function useInvitationByToken(token: string) {

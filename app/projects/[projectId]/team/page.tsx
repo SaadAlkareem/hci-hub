@@ -6,6 +6,8 @@ import { UserPlus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useCurrentProject } from "@/lib/contexts/ProjectContext"
 import { TeamMembersList } from "@/components/features/projects"
+import { InvitationManagementDashboard } from "@/components/features/invitations"
+import { InvitationFormDialog } from "@/components/invitations"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 
@@ -18,6 +20,7 @@ export default function TeamPage() {
   const [members, setMembers] = useState<ProjectMemberWithProfile[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [showInviteDialog, setShowInviteDialog] = useState(false)
 
   // Fetch current user
   useEffect(() => {
@@ -169,7 +172,7 @@ export default function TeamPage() {
             </p>
           </div>
           {isOwner && (
-            <Button>
+            <Button onClick={() => setShowInviteDialog(true)}>
               <UserPlus className="h-4 w-4 mr-2" />
               Invite Members
             </Button>
@@ -184,6 +187,23 @@ export default function TeamPage() {
           isLoading={isLoading}
           onRoleChange={isOwner ? handleRoleChange : undefined}
           onRemoveMember={isOwner ? handleRemoveMember : undefined}
+        />
+
+        {/* Invitation Management Dashboard */}
+        {isOwner && (
+          <div className="mt-8">
+            <InvitationManagementDashboard
+              projectId={project.id}
+              onInviteClick={() => setShowInviteDialog(true)}
+            />
+          </div>
+        )}
+
+        {/* Invitation Dialog */}
+        <InvitationFormDialog
+          projectId={project.id}
+          open={showInviteDialog}
+          onOpenChange={setShowInviteDialog}
         />
       </div>
     </div>

@@ -31,13 +31,13 @@ export async function GET(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Fetch members with profile information and inviter profile
+    // Fetch members with profile information
+    // Note: inviter_profile join might fail if migration hasn't been run yet
     const { data: members, error } = await supabase
       .from('project_members')
       .select(`
         *,
-        profiles(*),
-        inviter:invited_by(*)
+        profiles(*)
       `)
       .eq('project_id', projectId)
       .order('created_at', { ascending: true })
@@ -56,11 +56,11 @@ export async function GET(
       joined_at: pm.joined_at,
       created_at: pm.created_at,
       updated_at: pm.updated_at,
-      invited_by: pm.invited_by,
-      invitation_source: pm.invitation_source,
-      invitation_accepted_at: pm.invitation_accepted_at,
+      invited_by: pm.invited_by || null,
+      invitation_source: pm.invitation_source || null,
+      invitation_accepted_at: pm.invitation_accepted_at || null,
       profile: pm.profiles,
-      inviter_profile: pm.inviter || null,
+      inviter_profile: null, // Will be fetched separately after migration is applied
     }))
 
     return successResponse({ members: membersWithProfiles })
