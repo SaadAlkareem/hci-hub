@@ -2,8 +2,18 @@ import { Resend } from 'resend'
 import { render } from '@react-email/components'
 import InvitationEmail from '@/emails/invitation-email'
 
-// Initialize Resend with API key from environment
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Initialize Resend lazily to avoid errors when API key is not set
+let resend: Resend | null = null
+
+function getResendClient(): Resend {
+  if (!resend && process.env.RESEND_API_KEY) {
+    resend = new Resend(process.env.RESEND_API_KEY)
+  }
+  if (!resend) {
+    throw new Error('Resend API key is not configured')
+  }
+  return resend
+}
 
 export interface SendInvitationEmailParams {
   to: string
@@ -81,7 +91,8 @@ export async function sendInvitationEmail(
     }
 
     // Send the email via Resend
-    const { data, error } = await resend.emails.send({
+    const resendClient = getResendClient()
+    const { data, error } = await resendClient.emails.send({
       from: process.env.FROM_EMAIL,
       to: params.to,
       subject: `${params.inviterName} invited you to collaborate on ${params.projectName}`,
