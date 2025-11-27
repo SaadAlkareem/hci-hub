@@ -37,6 +37,26 @@ async function addProjectMember(projectId: string, userId: string, role: MemberR
   return data.data!
 }
 
+async function updateMemberRole(projectId: string, userId: string, role: MemberRole) {
+  const res = await fetch(`/api/projects/${projectId}/members/${userId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role }),
+  })
+
+  if (!res.ok) {
+    throw new Error('Failed to update member role')
+  }
+
+  const data: ApiResponse<ProjectMemberWithProfile> = await res.json()
+
+  if (data.error) {
+    throw new Error(data.error.message)
+  }
+
+  return data.data!
+}
+
 async function removeProjectMember(projectId: string, userId: string) {
   const res = await fetch(`/api/projects/${projectId}/members/${userId}`, {
     method: 'DELETE',
@@ -70,6 +90,21 @@ export function useAddProjectMember() {
   return useMutation({
     mutationFn: ({ projectId, userId, role }: { projectId: string; userId: string; role?: MemberRole }) =>
       addProjectMember(projectId, userId, role),
+    onSuccess: (data, variables) => {
+      // Invalidate members list
+      queryClient.invalidateQueries({ queryKey: projectKeys.members(variables.projectId) })
+      // Also invalidate project detail if it includes members
+      queryClient.invalidateQueries({ queryKey: projectKeys.detail(variables.projectId) })
+    },
+  })
+}
+
+export function useUpdateMemberRole() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ projectId, userId, role }: { projectId: string; userId: string; role: MemberRole }) =>
+      updateMemberRole(projectId, userId, role),
     onSuccess: (data, variables) => {
       // Invalidate members list
       queryClient.invalidateQueries({ queryKey: projectKeys.members(variables.projectId) })

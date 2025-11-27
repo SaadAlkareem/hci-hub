@@ -31,24 +31,44 @@ export async function GET(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Fetch members with profile information
-    // Note: inviter_profile join might fail if migration hasn't been run yet
-    const { data: members, error } = await supabase
+    // Fetch members first
+    const { data: projectMembers, error: membersError } = await supabase
       .from('project_members')
-      .select(`
-        *,
-        profiles(*)
-      `)
+      .select('*')
       .eq('project_id', projectId)
       .order('created_at', { ascending: true })
 
-    if (error) {
-      console.error('Error fetching project members:', error)
+    if (membersError) {
+      console.error('Error fetching project members:', membersError)
       return errorResponse('Failed to fetch project members', 500)
     }
 
-    // Transform the response
-    const membersWithProfiles = members.map((pm: Record<string, unknown>) => ({
+    if (!projectMembers || projectMembers.length === 0) {
+      return successResponse({ members: [] })
+    }
+
+    // Fetch profiles for all members
+    const userIds = projectMembers.map((pm: { user_id: string }) => pm.user_id)
+    const { data: profiles, error: profilesError } = await supabase
+      .from('profiles')
+      .select('*')
+      .in('id', userIds)
+
+    if (profilesError) {
+      console.error('Error fetching profiles:', profilesError)
+      // Continue without profiles rather than failing completely
+    }
+
+    // Create a map of profiles by user_id for quick lookup
+    const profilesMap = new Map()
+    if (profiles) {
+      profiles.forEach((profile: { id: string }) => {
+        profilesMap.set(profile.id, profile)
+      })
+    }
+
+    // Combine members with their profiles
+    const membersWithProfiles = projectMembers.map((pm: Record<string, unknown>) => ({
       id: pm.id,
       project_id: pm.project_id,
       user_id: pm.user_id,
@@ -59,8 +79,8 @@ export async function GET(
       invited_by: pm.invited_by || null,
       invitation_source: pm.invitation_source || null,
       invitation_accepted_at: pm.invitation_accepted_at || null,
-      profile: pm.profiles,
-      inviter_profile: null, // Will be fetched separately after migration is applied
+      profile: profilesMap.get(pm.user_id) || null,
+      inviter_profile: null, // TODO: Fetch inviter profiles if invited_by exists
     }))
 
     return successResponse({ members: membersWithProfiles })

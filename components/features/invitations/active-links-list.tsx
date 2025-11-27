@@ -61,7 +61,7 @@ export function ActiveLinksList({ projectId }: ActiveLinksListProps) {
     try {
       await updateMutation.mutateAsync({
         linkId,
-        request: { isActive: !currentState },
+        request: { is_active: !currentState },
       })
       toast({
         title: currentState ? 'Link disabled' : 'Link enabled',

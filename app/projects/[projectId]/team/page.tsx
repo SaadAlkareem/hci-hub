@@ -1,26 +1,30 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { UserPlus } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/client"
 import { useCurrentProject } from "@/lib/contexts/ProjectContext"
 import { TeamMembersList } from "@/components/features/projects"
 import { InvitationManagementDashboard } from "@/components/features/invitations"
-import { InvitationFormDialog } from "@/components/invitations"
-import { Button } from "@/components/ui/button"
+import { InvitationFormDialog } from "@/components/invitations/invitation-form-dialog"
 import { useToast } from "@/hooks/use-toast"
+import { useProjectMembers, useUpdateMemberRole, useRemoveProjectMember } from "@/lib/hooks/use-project-members"
 
-import type { ProjectMemberWithProfile, MemberRole } from "@/lib/types/database"
+import type { MemberRole } from "@/lib/types/database"
 
 export default function TeamPage() {
   const { project, isLoading: projectLoading } = useCurrentProject()
   const { toast } = useToast()
 
-  const [members, setMembers] = useState<ProjectMemberWithProfile[]>([])
-  const [isLoading, setIsLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [showInviteDialog, setShowInviteDialog] = useState(false)
+
+  // Fetch team members with React Query (no polling!)
+  const { data: members = [], isLoading: membersLoading } = useProjectMembers(project?.id || '')
+
+  // Mutations
+  const updateRoleMutation = useUpdateMemberRole()
+  const removeMemberMutation = useRemoveProjectMember()
 
   // Fetch current user
   useEffect(() => {
@@ -36,36 +40,6 @@ export default function TeamPage() {
     fetchCurrentUser()
   }, [])
 
-  // Fetch team members
-  useEffect(() => {
-    if (!project) return
-
-    const fetchMembers = async () => {
-      try {
-        setIsLoading(true)
-        const response = await fetch(`/api/projects/${project.id}/members`)
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch members')
-        }
-
-        const data = await response.json()
-        setMembers(data.members || [])
-      } catch (error) {
-        console.error('Error fetching members:', error)
-        toast({
-          title: "Error",
-          description: "Failed to load team members",
-          variant: "destructive",
-        })
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchMembers()
-  }, [project, toast])
-
   const handleRoleChange = async (memberId: string, newRole: MemberRole) => {
     if (!project) return
 
@@ -74,22 +48,11 @@ export default function TeamPage() {
     if (!member) return
 
     try {
-      const response = await fetch(`/api/projects/${project.id}/members/${member.user_id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: newRole }),
+      await updateRoleMutation.mutateAsync({
+        projectId: project.id,
+        userId: member.user_id,
+        role: newRole,
       })
-
-      if (!response.ok) {
-        throw new Error('Failed to update role')
-      }
-
-      // Update local state
-      setMembers(prevMembers =>
-        prevMembers.map(m =>
-          m.id === memberId ? { ...m, role: newRole } : m
-        )
-      )
 
       toast({
         title: "Success",
@@ -117,16 +80,10 @@ export default function TeamPage() {
     }
 
     try {
-      const response = await fetch(`/api/projects/${project.id}/members/${member.user_id}`, {
-        method: 'DELETE',
+      await removeMemberMutation.mutateAsync({
+        projectId: project.id,
+        userId: member.user_id,
       })
-
-      if (!response.ok) {
-        throw new Error('Failed to remove member')
-      }
-
-      // Update local state
-      setMembers(prevMembers => prevMembers.filter(m => m.id !== memberId))
 
       toast({
         title: "Success",
@@ -171,12 +128,6 @@ export default function TeamPage() {
               Manage team members and their roles for {project.name}
             </p>
           </div>
-          {isOwner && (
-            <Button onClick={() => setShowInviteDialog(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Invite Members
-            </Button>
-          )}
         </div>
 
         {/* Team Members List */}
@@ -184,12 +135,12 @@ export default function TeamPage() {
           members={members}
           currentUserId={currentUserId}
           projectOwnerId={project.user_id}
-          isLoading={isLoading}
+          isLoading={membersLoading}
           onRoleChange={isOwner ? handleRoleChange : undefined}
           onRemoveMember={isOwner ? handleRemoveMember : undefined}
         />
 
-        {/* Invitation Management Dashboard */}
+        {/* Invitation Management - Only show for project owners */}
         {isOwner && (
           <div className="mt-8">
             <InvitationManagementDashboard
@@ -199,7 +150,7 @@ export default function TeamPage() {
           </div>
         )}
 
-        {/* Invitation Dialog */}
+        {/* Invitation Form Dialog */}
         <InvitationFormDialog
           projectId={project.id}
           open={showInviteDialog}
