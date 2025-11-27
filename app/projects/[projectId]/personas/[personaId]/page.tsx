@@ -520,6 +520,18 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
             className="border p-2 w-full rounded"
             placeholder="Custom URL"
           />
+
+                <button
+                  type="button"
+                  onClick={() => handleChange("photo_url", persona?.photo_url)}
+                  disabled={editablePersona.photo_url === persona?.photo_url}
+                  className={`border rounded-full p-2 transition ${editablePersona.photo_url === persona?.photo_url
+                    ? "hidden"
+                    : "bg-transparent hover:bg-gray-700"}`}
+                  title="Reset"
+                >
+                  <RotateCcw size={16} />
+                </button>
         </div>
 
       </div>
@@ -527,41 +539,103 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
   }
 
   function MotivationTab({ persona,editablePersona,handleChange }: { persona: any,editablePersona:any,handleChange:any }){
+    const painPointEqual =
+      JSON.stringify(editablePersona.pain_points) ===
+      JSON.stringify(persona?.pain_points);
+
+      const goalsEqual =
+      JSON.stringify(editablePersona.goals) ===
+      JSON.stringify(persona?.goals);
+      
     return <>
     <div className="h-full">
     <div className="p-4">
       <label className="block mb-2">
         Motivation:
-        <textarea
-          value={editablePersona.motivation || ""}
-          onChange={(e) => handleChange("motivation", e.target.value)}
-          className="border w-full p-2 resize-none overflow-auto h-30"
-          maxLength={370}
-        />
-      </label>
-    </div>
-    <div className="p-4">
-        <label className="block mb-2">
-          Goals:
-          <BulletTextEditor
-          items={editablePersona.goals}
-          placeholder="Enter Goal"
-          handleChange={handleChange}
-          fieldKey="goals"
-        />
-        </label>
-      </div>
-      <div className="p-4">
-        <label className="block mb-2">
-          Pain-Points:
-          <BulletTextEditor
-          items={editablePersona.pain_points}
-          placeholder="Enter Pain-Point"
-          handleChange={handleChange}
-          fieldKey="pain_points"
-        />
-        </label>
-      </div>
+
+            <div className="flex items-center w-full">
+              <div className="flex-1">
+                <textarea
+                  value={editablePersona.motivation || ""}
+                  onChange={(e) => handleChange("motivation", e.target.value)}
+                  className="border w-full p-2 resize-none overflow-auto h-30"
+                  maxLength={370}
+                />
+              </div>
+              <button type="button"
+                onClick={() => handleChange("motivation", persona?.motivation)}
+                disabled={editablePersona.motivation === persona?.motivation}
+                className={`border rounded-full p-2 transition ml-3 ${editablePersona.motivation === persona?.motivation
+                  ? "hidden"
+                  : "bg-transparent hover:bg-gray-700"}`}
+                title="Reset">
+                <RotateCcw size={16} />
+              </button>
+            </div>
+
+          </label>
+        </div>
+
+        <div className="p-4">
+          <label className="block mb-2">
+            Goals:
+
+            <div className="flex items-start w-full">
+              <div className="flex-1">
+                <BulletTextEditor
+                  items={editablePersona.goals}
+                  placeholder="Enter Goal"
+                  handleChange={handleChange}
+                  fieldKey="goals"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleChange("goals", persona?.goals)}
+                disabled={editablePersona.goals === persona?.goals}
+                className={`border rounded-full p-3 transition ml-3 self-start ${goalsEqual
+                  ? "hidden"
+                  : "bg-transparent hover:bg-gray-700"
+                  }`}
+                title="Reset"
+              >
+                <RotateCcw size={16} />
+              </button>
+            </div>
+
+          </label>
+        </div>
+
+        <div className="p-4">
+          <label className="block mb-2">
+            Pain-Points:
+
+            <div className="flex items-start w-full">
+              <div className="flex-1">
+                <BulletTextEditor
+                  items={editablePersona.pain_points}
+                  placeholder="Enter Pain-Point"
+                  handleChange={handleChange}
+                  fieldKey="pain_points"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleChange("pain_points", persona?.pain_points)}
+                disabled={editablePersona.pain_points === persona?.pain_points}
+                className={`border rounded-full p-3 transition ml-3 self-start ${painPointEqual 
+                  ? "hidden"
+                  : "bg-transparent hover:bg-gray-700"
+                  }`}
+                title="Reset"
+              >
+                <RotateCcw size={16} />
+              </button>
+            </div>
+
+          </label>
+        </div>
+
       </div>
       </>
   }
@@ -575,58 +649,149 @@ function PersonalityTab({ persona, editablePersona, handleChange }: { persona: a
         <BuzzwordEdit
           buzzwords={editablePersona.buzzwords}
           handleChange={handleChange}
+          persona={persona}
+          editablePersona={editablePersona}
         />
       </label>
 
-      <EditableProgressBar
-        progress={editablePersona.personality_01}
-        onChange={(e) => handleChange(`personality_01`, Number(e))}
-        leftLabel="Introvert"
-        rightLabel="Extrovert"
-      />
+        <div className="flex items-center w-full">
+          <div className="flex-1">
+            <EditableProgressBar
+              progress={editablePersona.personality_01}
+              onChange={(e) => handleChange(`personality_01`, Number(e))}
+              leftLabel="Introvert"
+              rightLabel="Extrovert"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("personality_01", persona?.personality_01)}
+            disabled={editablePersona.personality_01 === persona?.personality_01}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.personality_01 === persona?.personality_01
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
-      <EditableProgressBar
-        progress={editablePersona.personality_02}
-        onChange={(e) => handleChange(`personality_02`, Number(e))}
-        leftLabel="Thinking"
-        rightLabel="Feeling"
-        style={{ paddingTop: "20px" }}
-      />
+        <div className="flex items-center w-full" style={{ marginTop: "20px" }}>
+          <div className="flex-1">
+            <EditableProgressBar
+              progress={editablePersona.personality_02}
+              onChange={(e) => handleChange(`personality_02`, Number(e))}
+              leftLabel="Thinking"
+              rightLabel="Feeling"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("personality_02", persona?.personality_02)}
+            disabled={editablePersona.personality_02 === persona?.personality_02}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.personality_02 === persona?.personality_02
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
-      <EditableProgressBar
-        progress={editablePersona.personality_03}
-        onChange={(e) => handleChange(`personality_03`, Number(e))}
-        leftLabel="Intuitive"
-        rightLabel="Observant"
-        style={{ paddingTop: "20px" }}
-      />
+        <div className="flex items-center w-full" style={{ marginTop: "20px" }}>
+          <div className="flex-1">
+            <EditableProgressBar
+              progress={editablePersona.personality_03}
+              onChange={(e) => handleChange(`personality_03`, Number(e))}
+              leftLabel="Intuitive"
+              rightLabel="Observant"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("personality_03", persona?.personality_03)}
+            disabled={editablePersona.personality_03 === persona?.personality_03}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.personality_03 === persona?.personality_03
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
-      <EditableProgressBar
-        progress={editablePersona.personality_04}
-        onChange={(e) => handleChange(`personality_04`, Number(e))}
-        leftLabel="Independent"
-        rightLabel="Team player"
-        style={{ paddingTop: "20px", paddingBottom: "50px" }}
-      />
+        <div className="flex items-center w-full" style={{ marginTop: "20px", marginBottom: "50px" }}>
+          <div className="flex-1">
+            <EditableProgressBar
+              progress={editablePersona.personality_04}
+              onChange={(e) => handleChange(`personality_04`, Number(e))}
+              leftLabel="Independent"
+              rightLabel="Team player"
+
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("personality_04", persona?.personality_04)}
+            disabled={editablePersona.personality_04 === persona?.personality_04}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.personality_04 === persona?.personality_04
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
 
-        <EditableDottedRating
-          value={editablePersona.skill_01}
-          onChange={(e) => handleChange(`skill_01`, Number(e))}
-          leftLabel="Domain Knowledge"
-        />
+        <div className="flex items-center w-full">
+          <div className="flex-1">
+            <EditableDottedRating
+              value={editablePersona.skill_01}
+              onChange={(e) => handleChange(`skill_01`, Number(e))}
+              leftLabel="Domain Knowledge"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("skill_01", persona?.skill_01)}
+            disabled={editablePersona.skill_01 === persona?.skill_01}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.skill_01 === persona?.skill_01
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
-        <EditableDottedRating
-          value={editablePersona.skill_02}
-          onChange={(e) => handleChange(`skill_02`, Number(e))}
-          leftLabel="Technology Proficiency"
-        />
+        <div className="flex items-center w-full">
+          <div className="flex-1">
+            <EditableDottedRating
+              value={editablePersona.skill_02}
+              onChange={(e) => handleChange(`skill_02`, Number(e))}
+              leftLabel="Technology Proficiency"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("skill_02", persona?.skill_02)}
+            disabled={editablePersona.skill_02 === persona?.skill_02}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.skill_02 === persona?.skill_02
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
 
-      <EditableDottedRating
-          value={editablePersona.skill_03}
-          onChange={(e) => handleChange(`skill_03`, Number(e))}
-          leftLabel="Adaptability"
-        />
+        <div className="flex items-center w-full">
+          <div className="flex-1">
+            <EditableDottedRating
+              value={editablePersona.skill_03}
+              onChange={(e) => handleChange(`skill_03`, Number(e))}
+              leftLabel="Adaptability"
+            />
+          </div>
+          <button type="button"
+            onClick={() => handleChange("skill_03", persona?.skill_03)}
+            disabled={editablePersona.skill_03 === persona?.skill_03}
+            className={`border rounded-full p-2 transition ml-3 ${editablePersona.skill_03 === persona?.skill_03
+              ? "bg-transparent opacity-50"
+              : "bg-transparent hover:bg-gray-700"}`}
+            title="Reset">
+            <RotateCcw size={16} />
+          </button>
+        </div>
      
     </div>
     </div>

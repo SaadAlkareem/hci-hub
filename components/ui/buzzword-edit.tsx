@@ -1,11 +1,14 @@
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 interface BuzzwordEditProps {
   buzzwords: string[];
+  persona: any;
+  editablePersona: any;
   handleChange: (key: string, value: any) => void;
 }
 
-export default function BuzzwordEdit({ buzzwords, handleChange }: BuzzwordEditProps) {
+export default function BuzzwordEdit({ buzzwords, handleChange, persona, editablePersona }: BuzzwordEditProps) {
   const [input, setInput] = useState("");
 
   const addBuzzword = () => {
@@ -26,6 +29,10 @@ export default function BuzzwordEdit({ buzzwords, handleChange }: BuzzwordEditPr
       addBuzzword();
     }
   };
+
+  const buzzwordsEqual =
+    JSON.stringify(editablePersona.buzzwords) ===
+    JSON.stringify(persona?.buzzwords);
 
   return (
     <div className="mb-4">
@@ -65,6 +72,19 @@ export default function BuzzwordEdit({ buzzwords, handleChange }: BuzzwordEditPr
             </button>
           </div>
         ))}
+
+        <button
+          type="button"
+          onClick={() => handleChange("buzzwords", persona?.buzzwords)}
+          disabled={editablePersona.buzzwords === persona?.buzzwords}
+          className={`rounded-full px-2 py-2 mb-2 flex items-center justify-center transition border ${buzzwordsEqual ? "hidden" : "bg-transparent hover:bg-gray-700"
+            }`}
+          title="Reset"
+        >
+          <RotateCcw size={14} />
+        </button>
+
+
       </div>
     </div>
   );

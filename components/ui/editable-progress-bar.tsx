@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface EditableProgressBarProps {
   progress: number;
@@ -11,7 +11,7 @@ interface EditableProgressBarProps {
 }
 
 export default function EditableProgressBar({
-  progress: initialProgress,
+  progress: controlledProgress,
   leftLabel,
   rightLabel,
   width = "100%",
@@ -19,7 +19,12 @@ export default function EditableProgressBar({
   style,
   onChange,
 }: EditableProgressBarProps) {
-  const [progress, setProgress] = useState(initialProgress);
+  const [progress, setProgress] = useState(controlledProgress);
+
+  // 🔥 Sync internal state whenever parent updates the prop
+  useEffect(() => {
+    setProgress(controlledProgress);
+  }, [controlledProgress]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = Number(e.target.value);
