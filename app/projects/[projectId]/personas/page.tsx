@@ -13,7 +13,7 @@ export default function PersonasPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [loadingPersonas, setLoadingPersonas] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const [generateWithAI, setGenerateWithAI] = useState<boolean>(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
@@ -41,7 +41,14 @@ export default function PersonasPage() {
     if (!project) return;
 
     try {
-      await createNewPersona(project.id, name, role);
+      if(generateWithAI){
+        let persona =  await sendPrompt();
+        await createGeneratedPersona(project.id,persona);
+      }else{
+        await createNewPersona(project.id, name, role);
+      }
+      
+
       const updatedPersonas = await fetchPersonas(project.id);
       setPersonas(updatedPersonas);
     } catch (err: any) {
@@ -82,6 +89,19 @@ export default function PersonasPage() {
 
 
   };
+
+
+  const sendPrompt = async () => {
+    const res = await fetch('/api/ai/generate-persona', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, role: role })
+    })
+    const data = await res.json()
+    console.log(data.persona);
+    return data.persona
+  }
+  
 
   const handlePersonaClick = (persona: Persona) => {
     if (!project) return
@@ -124,57 +144,76 @@ export default function PersonasPage() {
 
       {/* Modal backdrop */}
       {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-          {/* Modal box */}
-          <div className="bg-black rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-300 rounded-md">
-            <h2 className="text-xl font-semibold mb-4 text-center">
-              Create New Persona
-            </h2>
+  <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+    {/* Modal box */}
+    <div className="bg-black rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-300">
+      <h2 className="text-xl font-semibold mb-4 text-center">
+        Create New Persona
+      </h2>
 
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+      <div className="space-y-3">
 
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Persona Role
-                </label>
-                <input
-                  type="text"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex justify-end mt-6 gap-3">
-              <button
-                onClick={() => setIsOpen(false)}
-                className="px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleCreatePersona}
-                className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
-              >
-                Create Persona
-              </button>
-            </div>
-          </div>
+        {/* Name */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
-      )}
+
+        {/* Role */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Persona Role</label>
+          <input
+            type="text"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* AI Toggle */}
+        <div className="flex items-center justify-between mt-4">
+          <span className="text-sm font-medium">Generate with AI</span>
+
+          <button
+            onClick={() => setGenerateWithAI(!generateWithAI)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              generateWithAI ? "bg-blue-600" : "bg-gray-600"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                generateWithAI ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+      </div>
+
+      {/* Buttons */}
+      <div className="flex justify-end mt-6 gap-3">
+        <button
+          onClick={() => setIsOpen(false)}
+          className="px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-700"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleCreatePersona}
+          className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+        >
+          Create Persona
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
 
 
       <div className="flex flex-wrap gap-4 w-full max-w-4xl justify-start">
@@ -189,29 +228,32 @@ export default function PersonasPage() {
 
         {/* EXISTING PERSONAS */}
         {personas.map((persona) => (
-          <div
-            key={persona.id}
-            className="relative p-4 border rounded-lg cursor-pointer transition flex items-center space-x-4"
+  <div
+    key={persona.id}
+    className="relative p-2 pr-14 border rounded-lg cursor-pointer transition flex items-center space-x-2"
+  >
+    {/* Dropdown button (top-right corner) */}
+    <div className="absolute top-2 right-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="h-8 w-8 flex items-center justify-center border-gray-300 rounded-lg focus:outline-none">
+            <MoreVertical className="h-4 w-4 text-gray-100" />
+            <span className="sr-only">Open menu</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="bg-black border border-gray-700 rounded-lg"
+        >
+          <DropdownMenuItem
+            onClick={() => handleDelete(persona.id)}
+            className="text-white hover:bg-gray-800 rounded-lg p-2"
           >
-            {/* Dropdown button (top-right corner) */}
-            <div className="absolute top-2 right-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="h-8 w-8 flex items-center justify-center border-gray-300 rounded-lg focus:outline-none">
-                    <MoreVertical className="h-4 w-4 text-gray-100" />
-                    <span className="sr-only">Open menu</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-black border border-gray-700 rounded-lg">
-                  <DropdownMenuItem
-                    onClick={() => handleDelete(persona.id)}
-                    className="text-white hover:bg-gray-800 rounded-lg p-2"
-                  >
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
 
     {/* Persona image */}
     {persona.photo_url && (
@@ -225,10 +267,11 @@ export default function PersonasPage() {
     {/* Persona info */}
     <div onClick={() => handlePersonaClick(persona)}>
       <h2 className="font-bold text-lg">{persona.name}</h2>
-      <p className="text-muted-foreground text-sm">{persona.created_at}</p>
+      <p className="text-muted-foreground text-sm">{persona.role}{persona.age && `, ${persona.age}`}</p>
     </div>
   </div>
 ))}
+
 
       </div>
 
@@ -285,4 +328,50 @@ async function createNewPersona(projectId: string, name: string, role: string) {
   return await res.json()
 }
 
+async function createGeneratedPersona(projectId: string, persona: any) {
+  let agePrefix = "young";
+  if(persona.age < 30){
+    agePrefix = "young";
+  }else if(persona.age > 60){
+    agePrefix = "old";
+  }else{
+    agePrefix = "adult";
+  }
+
+  let genderPrefix = persona.gender == "Male" ? "man" : "woman";
+
+  const res = await fetch(`/api/projects/${projectId}/personas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      photo_url: `/persona_default_images/${agePrefix}_${genderPrefix}_${persona.skin_tone}.png`,
+      name: persona.name,
+      role: persona.role,
+      age: persona.age,
+      occupation: persona.occupation,
+      location: persona.location,
+      gender: persona.gender,
+      relationship_status: persona.relationship_status,
+      education: persona.education,
+      buzzwords: persona.buzzwords,
+      personality_01: persona.personality_01,
+      personality_02: persona.personality_02,
+      personality_03: persona.personality_03,
+      personality_04: persona.personality_04,
+      motivation: persona.motivation,
+      goals: persona.goals,
+      pain_points: persona.pain_points,
+      skill_01: persona.skill_01,
+      skill_02: persona.skill_02,
+      skill_03: persona.skill_03,
+      metadata: {},
+    }),
+  })
+
+  if (!res.ok) {
+    throw new Error('Failed to create persona')
+  }
+
+  return await res.json()
+}
 
