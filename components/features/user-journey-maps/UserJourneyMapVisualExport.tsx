@@ -9,14 +9,20 @@ interface UserJourneyMapVisualExportProps {
 
 // Fixed size for A4 landscape - optimized for 96 DPI with 2x scale
 // A4 landscape: 297mm x 210mm = 1122px x 794px at 96 DPI
-// Using slightly larger dimensions for better quality when scaled
+// Using slightly larger dimensions for better quality when scaled and to fit all content
 const EXPORT_WIDTH = 1500
-const EXPORT_HEIGHT = 1060
+const EXPORT_HEIGHT = 1300
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap }, ref) => {
     const stages = journeyMap.stages
-    const stageWidth = stages.length > 0 ? (EXPORT_WIDTH - 200) / stages.length : 300
+    // Calculate stage width accounting for borders (1px between each column)
+    // Total borders = stages.length (one border for each stage column on the right side)
+    const borderSpace = stages.length > 0 ? stages.length : 0
+    const stageWidth = stages.length > 0 ? (EXPORT_WIDTH - 200 - borderSpace - 40) / stages.length : 300
+
+    // Calculate exact grid width to ensure right border aligns with last stage
+    const gridWidth = 200 + (stageWidth * stages.length)
 
     return (
       <div
@@ -30,7 +36,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           backgroundColor: '#ffffff',
           fontFamily: 'Arial, sans-serif',
           overflow: 'hidden',
-          padding: '10px',
+          padding: '23px',
           boxSizing: 'border-box',
         }}
       >
@@ -58,7 +64,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
 
         {/* Grid Container */}
         <div style={{ width: '100%', overflowX: 'auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: `200px repeat(${stages.length}, ${stageWidth}px)`, border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#ffffff' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `200px repeat(${stages.length}, ${stageWidth}px)`, width: `${gridWidth}px`, border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#ffffff' }}>
 
             {/* Header Row - Stage Names */}
             <div style={{ backgroundColor: '#f9fafb', padding: '10px', borderBottom: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb', fontWeight: '600', fontSize: '13px', color: '#111827', display: 'flex', alignItems: 'center' }}>
@@ -85,7 +91,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{ padding: '5px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', whiteSpace: 'normal', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
+                      <span key={i} style={{ padding: '5px 8px', backgroundColor: '#f3f4f6', borderRadius: '4px', fontSize: '11px', color: '#374151', wordWrap: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal', display: 'block', lineHeight: '1.5' }}>
                         {touchpoint}
                       </span>
                     ))}
@@ -106,8 +112,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.actions.map((action, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px', color: '#374151' }}>
-                        <span style={{ color: '#3b82f6', fontWeight: '700' }}>•</span>
-                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1 }}>{action}</span>
+                        <span style={{ color: '#3b82f6', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', overflowWrap: 'break-word', wordBreak: 'break-word', whiteSpace: 'normal', flex: 1, minWidth: 0 }}>{action}</span>
                       </li>
                     ))}
                   </ul>
@@ -147,8 +153,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.painPoints.map((pain, i) => (
                       <li key={i} style={{ fontSize: '11px', display: 'flex', alignItems: 'start', gap: '6px' }}>
-                        <span style={{ color: '#dc2626' }}>⚠</span>
-                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal', flex: 1, color: '#dc2626' }}>{pain}</span>
+                        <span style={{ color: '#dc2626', flexShrink: 0 }}>⚠</span>
+                        <span style={{ lineHeight: '1.5', wordWrap: 'break-word', overflowWrap: 'break-word', wordBreak: 'break-word', whiteSpace: 'normal', flex: 1, minWidth: 0, color: '#dc2626' }}>{pain}</span>
                       </li>
                     ))}
                   </ul>
