@@ -4,6 +4,8 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { Sparkles, Loader2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -92,6 +94,7 @@ export function ProjectForm({
   isLoading = false,
 }: ProjectFormProps) {
   const isEditMode = !!project
+  const [isGenerating, setIsGenerating] = React.useState(false)
 
   // Initialize form with React Hook Form and Zod validation
   const form = useForm({
@@ -121,6 +124,66 @@ export function ProjectForm({
 
   const handleSubmit = async (data: ProjectFormValues) => {
     await onSubmit(data)
+  }
+
+  /**
+   * Generate AI-powered project description
+   */
+  const handleGenerateDescription = async () => {
+    const projectName = form.getValues('name')
+    const currentDescription = form.getValues('description')
+
+    // Validate that project name exists
+    if (!projectName || projectName.trim() === '') {
+      toast.error('Please enter a project name first')
+      return
+    }
+
+    setIsGenerating(true)
+
+    try {
+      const response = await fetch('/api/ai/generate-project-description', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: projectName,
+          description: currentDescription,
+          additionalContext: {
+            targetAudience: undefined,
+            projectPhase: form.getValues('current_phase'),
+          },
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        // Handle different error types
+        if (response.status === 429) {
+          toast.error(`Rate limit exceeded. Please try again in ${data.retryAfter} seconds.`)
+        } else if (response.status === 401) {
+          toast.error('Please sign in to use AI features')
+        } else {
+          toast.error(data.message || 'Failed to generate description')
+        }
+        return
+      }
+
+      // Update form field with generated description
+      form.setValue('description', data.description, {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+
+      toast.success('AI description generated successfully!')
+    } catch (error) {
+      console.error('Error generating description:', error)
+      toast.error('Network error. Please check your connection and try again.')
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   return (
@@ -154,14 +217,36 @@ export function ProjectForm({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Description</FormLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGenerateDescription}
+                  disabled={isLoading || isGenerating}
+                  className="h-8 gap-2"
+                >
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" />
+                      Generate with AI
+                    </>
+                  )}
+                </Button>
+              </div>
               <FormControl>
                 <Textarea
                   placeholder="Describe your project goals, scope, and objectives"
                   className="resize-none h-24"
                   {...field}
                   value={(field.value as string | null) ?? ''}
-                  disabled={isLoading}
+                  disabled={isLoading || isGenerating}
                 />
               </FormControl>
               <FormDescription>
