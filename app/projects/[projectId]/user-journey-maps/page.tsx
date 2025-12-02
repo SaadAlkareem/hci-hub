@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import {
@@ -9,7 +9,7 @@ import {
   UserJourneyMapVisualEditable,
 } from '@/components/features/user-journey-maps'
 import { PDFExportButton } from '@/components/features/user-journey-maps/PDFExportButton'
-import { UserJourneyMap } from '@/lib/types/database'
+import { UserJourneyMap, UserJourneyMapWithTimeline } from '@/lib/types/database'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useParams } from 'next/navigation'
+import { usePersonas } from '@/lib/hooks/use-personas'
+import { useUserStories } from '@/lib/hooks/use-user-stories'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
@@ -24,6 +26,31 @@ export default function UserJourneyMapsPage() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [selectedMap, setSelectedMap] = useState<UserJourneyMap | null>(null)
   const [currentJourneyMap, setCurrentJourneyMap] = useState<UserJourneyMap | null>(null)
+
+  // Fetch persona and user stories for PDF export
+  const { data: personas = [] } = usePersonas(projectId)
+  const { data: userStoriesData } = useUserStories(projectId)
+
+  // Get the persona for the selected journey map
+  const activeMap = currentJourneyMap || selectedMap
+  const persona = useMemo(() => {
+    if (!activeMap) return null
+    return personas.find(p => p.id === activeMap.persona_id) || null
+  }, [activeMap, personas])
+
+  // Get user stories from timeline
+  const timelineUserStories = useMemo(() => {
+    if (!activeMap) return []
+    const userStories = userStoriesData?.items ?? []
+    const journeyMapWithTimeline = activeMap as UserJourneyMapWithTimeline
+    if (!journeyMapWithTimeline.timeline || journeyMapWithTimeline.timeline.length === 0) {
+      return []
+    }
+    const sortedTimeline = [...journeyMapWithTimeline.timeline].sort((a, b) => a.position - b.position)
+    return sortedTimeline
+      .map(entry => userStories.find(story => story.id === entry.user_story_id))
+      .filter(Boolean) as typeof userStories
+  }, [activeMap, userStoriesData?.items])
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -68,6 +95,8 @@ export default function UserJourneyMapsPage() {
               {(currentJourneyMap || selectedMap) && (
                 <PDFExportButton
                   journeyMap={currentJourneyMap || selectedMap!}
+                  persona={persona}
+                  userStories={timelineUserStories}
                   variant="outline"
                   size="sm"
                 />

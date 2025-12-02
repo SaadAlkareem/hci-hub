@@ -85,7 +85,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Actions</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.actions.map((action, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{action}</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', lineHeight: '1.5', wordWrap: 'break-word', overflowWrap: 'break-word', wordBreak: 'break-word', whiteSpace: 'normal' }}>{action}</li>
                         ))}
                       </ul>
                     </div>
@@ -97,7 +97,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Thoughts</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.thoughts.map((thought, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', fontStyle: 'italic', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>&ldquo;{thought}&rdquo;</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#6b7280', fontStyle: 'italic', lineHeight: '1.5', wordWrap: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}>&ldquo;{thought}&rdquo;</li>
                         ))}
                       </ul>
                     </div>
@@ -109,7 +109,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Pain Points</h5>
                       <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {stage.painPoints.map((pain, i) => (
-                          <li key={i} style={{ fontSize: '9px', color: '#dc2626', lineHeight: '1.5', wordWrap: 'break-word', whiteSpace: 'normal' }}>{pain}</li>
+                          <li key={i} style={{ fontSize: '9px', color: '#dc2626', lineHeight: '1.5', wordWrap: 'break-word', overflowWrap: 'break-word', wordBreak: 'break-word', whiteSpace: 'normal' }}>{pain}</li>
                         ))}
                       </ul>
                     </div>
@@ -121,7 +121,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
                       <h5 style={{ fontSize: '10px', fontWeight: '600', marginBottom: '4px', color: '#111827' }}>Touchpoints</h5>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                         {stage.touchpoints.map((touchpoint, i) => (
-                          <span key={i} style={{ padding: '4px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151', wordWrap: 'break-word', display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }}>
+                          <span key={i} style={{ padding: '4px 6px', backgroundColor: '#f3f4f6', borderRadius: '3px', fontSize: '9px', color: '#374151', wordWrap: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal', display: 'inline-block', lineHeight: '1.4' }}>
                             {touchpoint}
                           </span>
                         ))}
