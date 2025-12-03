@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useState } from "react";
+import { Button } from "./button";
 
 interface BulletListEditorProps {
   items: string[];
@@ -41,13 +42,17 @@ export default function BulletListEditor({ items, fieldKey, placeholder, handleC
           className="border p-2 rounded w-full"
           placeholder={placeholder}
         />
-        <button
+
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={addItem}
-          className="bg-[#DC3C05] text-white px-4 rounded hover:bg-[#DC3C05]"
+          className="h-12 w-16 px-2"
         >
-          Add
-        </button>
+          <span className="text-l">Add</span>
+        </Button>
+
       </div>
 
       <div className="flex flex-col gap-2">

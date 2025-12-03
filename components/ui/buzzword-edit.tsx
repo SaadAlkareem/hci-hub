@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { Button } from "./button";
 
 interface BuzzwordEditProps {
   buzzwords: string[];
@@ -46,13 +47,28 @@ export default function BuzzwordEdit({ buzzwords, handleChange, persona, editabl
           className="border p-2 rounded w-full"
           placeholder="Add a buzzword"
         />
-        <button
+
+<Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addBuzzword}
+                  //onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
+                  // disabled={isGenerating}
+                  className="h-12 w-16 px-2"
+                >
+                  <span className="text-l">Add</span>
+                </Button>
+
+
+
+        {/* <button
           type="button"
           onClick={addBuzzword}
           className="bg-orange-600 text-white px-4 rounded hover:bg-orange-700"
         >
           Add
-        </button>
+        </button> */}
       </div>
 
       {/* Buzzwords list */}

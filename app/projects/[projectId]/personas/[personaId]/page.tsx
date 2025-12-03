@@ -187,15 +187,20 @@ export default function PersonaDetailPage() {
 
               <div className="flex justify-between items-center mt-4">
         {/* Left-aligned back button */}
-        <Button variant="ghost" className="bg-[#DC3C05]" onClick={() => router.back()}>
+        <Button variant="outline" onClick={() => router.back()}>
           ← Back
         </Button>
 
         {/* Right-aligned buttons */}
         <div className="flex gap-2">
-          <Button onClick={handlePrint} className="bg-[#DC3C05] hover:bg-[#fb7b50]">
-            Download PDF
-          </Button>
+
+          <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handlePrint}
+                >
+                  <span className="text-l">Download PDF</span>
+                </Button>
 
           <Button
             onClick={handleCopyToOriginal}

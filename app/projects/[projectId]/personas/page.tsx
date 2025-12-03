@@ -1,6 +1,6 @@
 'use client'
 
-import { MoreVertical, Users } from 'lucide-react'
+import { Loader2, MoreVertical, Sparkles, Users } from 'lucide-react'
 import { useEffect, useState } from 'react';
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { ApiResponse, Persona } from '@/lib/types/database'
@@ -16,6 +16,8 @@ export default function PersonasPage() {
   const [generateWithAI, setGenerateWithAI] = useState<boolean>(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
+
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
   const router = useRouter()
 
@@ -41,19 +43,23 @@ export default function PersonasPage() {
     if (!project) return;
 
     try {
+      setIsGenerating(true);
       if(generateWithAI){
         let persona =  await sendPrompt();
         await createGeneratedPersona(project.id,persona);
       }else{
         await createNewPersona(project.id, name, role);
       }
-      
+      setName("");
+      setRole("");
+      setIsGenerating(false);
 
       const updatedPersonas = await fetchPersonas(project.id);
       setPersonas(updatedPersonas);
     } catch (err: any) {
       setError(err.message || "Failed to create persona");
     } finally {
+      setIsGenerating(false);
     }
 
     setIsOpen(false);
@@ -147,71 +153,89 @@ export default function PersonasPage() {
   <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
     {/* Modal box */}
     <div className="bg-black rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-300">
-      <h2 className="text-xl font-semibold mb-4 text-center">
+      <h2 className="text-xl font-semibold mb-2 text-start" style={{marginBottom: "0px"}}>
         Create New Persona
       </h2>
 
-      <div className="space-y-3">
+      <div className="text-start">
+      <p className='text-sm'>Create a new user journey map to visualize the user experience across different stages. Choose a template to get started quickly.</p>
 
         {/* Name */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Name</label>
+        <div className='mt-4'>
+          <label className="text-sm font-medium mb-1">Name *</label>
           <input
             type="text"
+            disabled={isGenerating}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-white-500"
+            placeholder='E.g., John Doe'
           />
         </div>
 
         {/* Role */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Persona Role</label>
+        <div className='mt-6'>
+          <label className="text-sm font-medium mb-1">Persona Role *</label>
           <input
             type="text"
+            disabled={isGenerating}
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-white-500"
+            placeholder='E.g. Power-User, Administrator, etc.'
           />
         </div>
 
         {/* AI Toggle */}
-        <div className="flex items-center justify-between mt-4">
-          <span className="text-sm font-medium">Generate with AI</span>
-
-          <button
-            onClick={() => setGenerateWithAI(!generateWithAI)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-              generateWithAI ? "bg-blue-600" : "bg-gray-600"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                generateWithAI ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
+        <div className="flex justify-between mt-4">
+           <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setGenerateWithAI(!generateWithAI)}
+                  //onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
+                  disabled={isGenerating}
+                  className="h-7 px-2 gap-1"
+                >
+                  <Sparkles className={`h-3.5 w-3.5 ${generateWithAI ? 'text-yellow-400' : ''}`} />
+                  <span className="text-xs">AI Generate</span>
+                </Button>
         </div>
-
       </div>
 
-      {/* Buttons */}
-      <div className="flex justify-end mt-6 gap-3">
-        <button
-          onClick={() => setIsOpen(false)}
-          className="px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-700"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleCreatePersona}
-          className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
-        >
-          Create Persona
-        </button>
-      </div>
-    </div>
-  </div>
+            {/* Buttons */}
+            <div className="flex justify-end mt-6 gap-3">
+              <Button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                disabled={isGenerating}
+                className="px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-700"
+              >
+                Cancel
+              </Button>
+
+              {!isGenerating ? (
+                <Button
+                  type="button"
+                  onClick={handleCreatePersona}
+                  disabled={isGenerating}
+                  className="px-4 py-2 rounded-md bg-[#DC3C05] text-white hover:bg-[#fb7b50]"
+                >
+                  Create Persona
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={isGenerating}
+                  className="px-4 py-2 rounded-md bg-[#DC3C05] text-white hover:bg-[#fb7b50]"
+                >
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
 )}
 
 
