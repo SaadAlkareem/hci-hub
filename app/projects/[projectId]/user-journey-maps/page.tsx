@@ -68,6 +68,7 @@ export default function UserJourneyMapsPage() {
               {(currentJourneyMap || selectedMap) && (
                 <PDFExportButton
                   journeyMap={currentJourneyMap || selectedMap!}
+                  projectId={projectId}
                   variant="outline"
                   size="sm"
                 />

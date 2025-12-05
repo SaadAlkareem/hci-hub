@@ -1,23 +1,75 @@
 'use client'
 
-import { useCallback, useState, useRef } from 'react'
+import { useCallback, useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { FileDown } from 'lucide-react'
-import { UserJourneyMap } from '@/lib/types/database'
+import { UserJourneyMap, Persona, UserStory } from '@/lib/types/database'
 import { UserJourneyMapVisualExport } from './UserJourneyMapVisualExport'
 import { useToast } from '@/hooks/use-toast'
 
 interface PDFExportButtonProps {
   journeyMap: UserJourneyMap
+  projectId: string
   variant?: 'outline' | 'default' | 'ghost'
   size?: 'default' | 'sm' | 'lg' | 'icon'
 }
 
-export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
+export function PDFExportButton({ journeyMap, projectId, variant = 'outline', size = 'sm' }: PDFExportButtonProps) {
   const [isExporting, setIsExporting] = useState(false)
   const [showExportContainer, setShowExportContainer] = useState(false)
+  const [persona, setPersona] = useState<Persona | null>(null)
+  const [userStories, setUserStories] = useState<UserStory[]>([])
   const exportRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
+
+  // Fetch persona and user stories when export container is shown
+  useEffect(() => {
+    if (!showExportContainer) return
+
+    const fetchData = async () => {
+      try {
+        console.log('[PDFExport] Fetching data for persona:', journeyMap.persona_id)
+
+        // Fetch persona
+        const personaRes = await fetch(`/api/projects/${projectId}/personas/${journeyMap.persona_id}`)
+        if (personaRes.ok) {
+          const personaData = await personaRes.json()
+          console.log('[PDFExport] Persona loaded:', personaData.data?.name)
+          setPersona(personaData.data)
+        } else {
+          console.error('[PDFExport] Failed to fetch persona:', personaRes.status)
+        }
+
+        // Fetch the journey map with timeline
+        const mapRes = await fetch(`/api/projects/${projectId}/user-journey-maps/${journeyMap.id}`)
+        if (mapRes.ok) {
+          const mapData = await mapRes.json()
+          const timeline = mapData.data?.timeline || []
+          console.log('[PDFExport] Timeline entries:', timeline.length)
+
+          // Fetch user stories based on timeline
+          if (timeline.length > 0) {
+            const storyPromises = timeline.map((entry: { user_story_id: string }) =>
+              fetch(`/api/projects/${projectId}/user-stories/${entry.user_story_id}`)
+                .then(res => res.json())
+                .then(data => data.data)
+            )
+
+            const stories = await Promise.all(storyPromises)
+            const validStories = stories.filter(Boolean)
+            console.log('[PDFExport] User stories loaded:', validStories.length)
+            setUserStories(validStories)
+          }
+        } else {
+          console.error('[PDFExport] Failed to fetch journey map:', mapRes.status)
+        }
+      } catch (error) {
+        console.error('[PDFExport] Error fetching export data:', error)
+      }
+    }
+
+    fetchData()
+  }, [showExportContainer, projectId, journeyMap.persona_id, journeyMap.id])
 
   const handleExport = useCallback(async () => {
     if (isExporting) return
@@ -139,7 +191,14 @@ export function PDFExportButton({ journeyMap, variant = 'outline', size = 'sm' }
       </Button>
 
       {/* Hidden export container */}
-      {showExportContainer && <UserJourneyMapVisualExport ref={exportRef} journeyMap={journeyMap} />}
+      {showExportContainer && (
+        <UserJourneyMapVisualExport
+          ref={exportRef}
+          journeyMap={journeyMap}
+          persona={persona}
+          userStories={userStories}
+        />
+      )}
     </>
   )
 }
