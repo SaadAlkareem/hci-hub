@@ -66,7 +66,8 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
   }
 
   return (
-    <div className="rounded-md border">
+    <div className="space-y-4">
+      <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -178,6 +179,7 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
           )}
         </TableBody>
       </Table>
+      </div>
     </div>
   )
 }

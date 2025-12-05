@@ -33,14 +33,13 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowUpDown,
-  MoreHorizontal,
-  ChevronLeft,
-  ChevronRight,
+  MoreVertical,
   Eye,
   GripVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { TablePagination } from "@/components/ui/table-pagination";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,7 +74,6 @@ import {
 interface UserStoriesTableProps {
   projectId: string;
   stories: UserStory[];
-  isLoading?: boolean;
   onEdit?: (story: UserStory) => void;
   onDelete?: (story: UserStory) => void;
   onView?: (story: UserStory) => void;
@@ -135,7 +133,6 @@ function SortableRow({
 export function UserStoriesTable({
   projectId,
   stories,
-  isLoading = false,
   onEdit,
   onDelete,
   onView,
@@ -146,7 +143,7 @@ export function UserStoriesTable({
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 12,
   });
   const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories);
 
@@ -357,44 +354,40 @@ export function UserStoriesTable({
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <MoreVertical className="h-4 w-4" />
                 <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#0a0a0a]">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuContent align="end">
               {onView && (
                 <DropdownMenuItem
-                  className="hover:bg-[#333333]"
                   onClick={() => {
                     onView(story);
                   }}
                 >
-                  View details
+                  View Details
                 </DropdownMenuItem>
               )}
               {onEdit && (
                 <DropdownMenuItem
-                  className="hover:bg-[#333333]"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEdit(story);
                   }}
                 >
-                  Edit story
+                  Edit
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator className="bg-white" />
               {onDelete && (
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete(story);
                   }}
-                  className="text-destructive hover:bg-[#333333]"
+                  className="text-red-600"
                 >
-                  Delete story
+                  Delete
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -423,10 +416,6 @@ export function UserStoriesTable({
     },
     getRowId: (row) => row.id, // Use story ID as row ID for DnD
   });
-
-  if (isLoading) {
-    return <TableSkeleton />;
-  }
 
   const content = (
     <div className="space-y-4">
@@ -545,32 +534,14 @@ export function UserStoriesTable({
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {table.getPageCount()}
-        </div>
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      <TablePagination
+        currentPage={table.getState().pagination.pageIndex + 1}
+        totalPages={table.getPageCount()}
+        onPreviousPage={() => table.previousPage()}
+        onNextPage={() => table.nextPage()}
+        canPreviousPage={table.getCanPreviousPage()}
+        canNextPage={table.getCanNextPage()}
+      />
     </div>
   );
 
@@ -592,19 +563,4 @@ export function UserStoriesTable({
   }
 
   return content;
-}
-
-function TableSkeleton() {
-  return (
-    <div className="space-y-4">
-      <div className="h-8 w-32 bg-muted animate-pulse rounded" />
-      <div className="rounded-md border">
-        <div className="p-4 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-12 bg-muted animate-pulse rounded" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
 }

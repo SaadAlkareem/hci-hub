@@ -5,10 +5,10 @@ import { errorResponse, successResponse } from '@/lib/utils/api'
 import z from 'zod'
 
 interface RouteContext {
-  params: {
+  params: Promise<{
     id: string
     personaId: string
-  }
+  }>
 }
 
 const updatePersonaSchema = z.object({

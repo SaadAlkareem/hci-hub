@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
-import { ApiResponse, Persona } from '@/lib/types/database'
+import { Persona } from '@/lib/types/database'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
@@ -19,63 +20,41 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Users, Plus } from 'lucide-react'
+import { usePersonas, useDeletePersona } from '@/lib/hooks/use-personas'
+import { TablePagination } from '@/components/ui/table-pagination'
+import { usePagination } from '@/lib/hooks/use-pagination'
 
 export default function PersonasPage() {
-  const { project, isLoading } = useCurrentProject()
-  const [personas, setPersonas] = useState<Persona[]>([])
-  const [loadingPersonas, setLoadingPersonas] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const router = useRouter()
 
-  useEffect(() => {
-    if (!project) return
+  // Use TanStack Query hooks for data fetching and mutations
+  const { data: personas, isLoading, error } = usePersonas(project?.id || '')
+  const deleteMutation = useDeletePersona(project?.id || '')
 
-    setLoadingPersonas(true)
-    fetchPersonas(project.id)
-      .then((personasArray) => {
-        setPersonas(personasArray)
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingPersonas(false))
-  }, [project])
-
-  const handleCreateSuccess = async () => {
-    if (!project) return
-    const updatedPersonas = await fetchPersonas(project.id)
-    setPersonas(updatedPersonas)
-  }
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Persona>({
+    items: personas || [],
+    itemsPerPage: 12,
+  })
 
   const handleDelete = async () => {
-    if (!project || !selectedPersona) return
+    if (!selectedPersona) return
 
-    setIsDeleting(true)
-    try {
-      const res = await fetch(`/api/projects/${project.id}/personas/${selectedPersona.id}`, {
-        method: 'DELETE',
-      })
-
-      if (!res.ok) {
-        const msg = await res.text()
-        console.error('Failed to delete persona:', msg)
-        alert('Failed to delete persona.')
-        return
-      }
-
-      const updatedPersonas = await fetchPersonas(project.id)
-      setPersonas(updatedPersonas)
-      setDeleteDialogOpen(false)
-      setSelectedPersona(null)
-    } catch (err) {
-      console.error('Error deleting persona:', err)
-      alert('Error deleting persona.')
-    } finally {
-      setIsDeleting(false)
-    }
+    deleteMutation.mutate(selectedPersona.id, {
+      onSuccess: () => {
+        toast.success('Persona deleted successfully!')
+        setDeleteDialogOpen(false)
+        setSelectedPersona(null)
+      },
+      onError: (error) => {
+        toast.error(`Failed to delete persona: ${error.message}`)
+      },
+    })
   }
 
   const handlePersonaClick = (persona: Persona) => {
@@ -83,7 +62,7 @@ export default function PersonasPage() {
     router.push(`/projects/${project.id}/personas/${persona.id}`)
   }
 
-  if (isLoading || loadingPersonas) {
+  if (isLoadingProject) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-muted-foreground">Loading...</p>
@@ -99,14 +78,6 @@ export default function PersonasPage() {
     )
   }
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-red-500">Error: {error}</p>
-      </div>
-    )
-  }
-
   return (
     <FeaturePageLayout
       title="Personas"
@@ -118,21 +89,41 @@ export default function PersonasPage() {
         </Button>
       }
     >
-      {personas.length === 0 ? (
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">Error: {error instanceof Error ? error.message : 'Failed to load personas'}</p>
+        </div>
+      ) : !personas || personas.length === 0 ? (
         <FeatureEmptyState
           icon={Users}
           title="No personas yet"
           description="Create your first persona to represent your target users and guide your design decisions."
         />
       ) : (
-        <PersonaList
-          personas={personas}
-          onView={handlePersonaClick}
-          onDelete={(persona) => {
-            setSelectedPersona(persona)
-            setDeleteDialogOpen(true)
-          }}
-        />
+        <div className="space-y-4">
+          <PersonaList
+            personas={pagination.paginatedItems}
+            onView={handlePersonaClick}
+            onDelete={(persona) => {
+              setSelectedPersona(persona)
+              setDeleteDialogOpen(true)
+            }}
+          />
+          {personas.length > 12 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
+          )}
+        </div>
       )}
 
       {/* Create Persona Dialog */}
@@ -140,7 +131,7 @@ export default function PersonasPage() {
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         projectId={project.id}
-        onSuccess={handleCreateSuccess}
+        onSuccess={() => setCreateDialogOpen(false)}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -153,29 +144,17 @@ export default function PersonasPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={isDeleting}
+              disabled={deleteMutation.isPending}
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </FeaturePageLayout>
   )
-}
-
-async function fetchPersonas(projectId: string): Promise<Persona[]> {
-  const res = await fetch(`/api/projects/${projectId}/personas`)
-  if (!res.ok) {
-    throw new Error('Failed to fetch personas')
-  }
-  const data: ApiResponse<Persona[]> = await res.json()
-  if (data.error) {
-    throw new Error(data.error.message)
-  }
-  return data.data!
 }

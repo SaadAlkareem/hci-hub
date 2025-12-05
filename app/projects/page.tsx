@@ -20,7 +20,7 @@ import {
 
 export default function ProjectsPage() {
   const router = useRouter()
-  const { data, isLoading } = useProjects()
+  const { data, isLoading } = useProjects({ limit: 1000 })
   const deleteMutation = useDeleteProject()
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)

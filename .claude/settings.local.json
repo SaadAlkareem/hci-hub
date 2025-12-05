@@ -23,7 +23,8 @@
       "Bash(git rebase:*)",
       "Bash(cat:*)",
       "Bash(GIT_EDITOR=true git rebase:*)",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "Bash(npx eslint:*)"
     ],
     "deny": [],
     "ask": []

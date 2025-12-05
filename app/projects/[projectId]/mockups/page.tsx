@@ -26,6 +26,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { TablePagination } from '@/components/ui/table-pagination';
+import { usePagination } from '@/lib/hooks/use-pagination';
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -46,6 +48,12 @@ export default function MockupsPage({
   // --- (2) Data Fetching & Mutations ---
   const { data: mockups, isLoading, error } = useMockups(projectId);
   const deleteMutation = useDeleteMockup(projectId);
+
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Mockup>({
+    items: mockups || [],
+    itemsPerPage: 12,
+  });
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -110,21 +118,39 @@ export default function MockupsPage({
         </Button>
       }
     >
-      {!isLoading && !error && mockups?.length === 0 ? (
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">Error: {error instanceof Error ? error.message : 'Failed to load mockups'}</p>
+        </div>
+      ) : !mockups || mockups.length === 0 ? (
         <FeatureEmptyState
           icon={Layers}
           title="No mockups yet"
           description="Get started by adding your first Figma mockup to document your design progress."
         />
       ) : (
-        <MockupList
-          mockups={mockups || []}
-          isLoading={isLoading}
-          error={error}
-          onView={handleViewMockup}
-          onEdit={handleOpenEditDialog}
-          onDelete={handleOpenDeleteDialog}
-        />
+        <div className="space-y-4">
+          <MockupList
+            mockups={pagination.paginatedItems}
+            onView={handleViewMockup}
+            onEdit={handleOpenEditDialog}
+            onDelete={handleOpenDeleteDialog}
+          />
+          {mockups.length > 12 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
+          )}
+        </div>
       )}
 
       {/* Dialogs */}

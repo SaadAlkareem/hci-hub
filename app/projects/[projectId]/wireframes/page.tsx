@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
-import { Plus, ArrowLeft, Loader2, Layers } from 'lucide-react'
+import { Plus, ArrowLeft, Layers } from 'lucide-react'
 import {
   WireframeViewer,
   WireframeList,
@@ -13,6 +13,8 @@ import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import { Button } from '@/components/ui/button'
 import { Wireframe } from '@/lib/types/database'
+import { TablePagination } from '@/components/ui/table-pagination'
+import { usePagination } from '@/lib/hooks/use-pagination'
 
 export default function ProjectWireframesPage() {
   const params = useParams()
@@ -21,10 +23,16 @@ export default function ProjectWireframesPage() {
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  
+
   // --- データ取得 & 削除フック ---
   const { data: wireframes, isLoading, error } = useWireframes(projectId)
   const { mutate: deleteWireframe } = useDeleteWireframe(projectId)
+
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Wireframe>({
+    items: wireframes || [],
+    itemsPerPage: 12,
+  })
 
   // --- イベントハンドラ ---
   
@@ -39,24 +47,6 @@ export default function ProjectWireframesPage() {
   }
 
   // --- 画面レンダリング ---
-
-  // ローディング中
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
-      </div>
-    )
-  }
-
-  // エラー発生時
-  if (error) {
-    return (
-      <div className="p-4 text-red-500 bg-red-50 rounded-lg">
-        Error loading wireframes. Please try again.
-      </div>
-    )
-  }
 
   // 1. 詳細画面 (Viewer)
   if (viewingWireframe) {
@@ -86,22 +76,38 @@ export default function ProjectWireframesPage() {
         </Button>
       }
     >
-      {wireframes && wireframes.length > 0 ? (
-        <WireframeList
-          wireframes={wireframes}
-          isLoading={isLoading}
-          error={error}
-          onClick={(wireframe) => setViewingWireframe(wireframe)}
-          onDelete={handleDelete}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">Error: {error instanceof Error ? error.message : 'Failed to load wireframes'}</p>
+        </div>
+      ) : !wireframes || wireframes.length === 0 ? (
+        <FeatureEmptyState
+          icon={Layers}
+          title="No wireframes yet"
+          description="Upload your sketches or add Figma links to start documenting your design process."
         />
       ) : (
-        !isLoading && !error && (
-          <FeatureEmptyState
-            icon={Layers}
-            title="No wireframes yet"
-            description="Upload your sketches or add Figma links to start documenting your design process."
+        <div className="space-y-4">
+          <WireframeList
+            wireframes={pagination.paginatedItems}
+            onClick={(wireframe) => setViewingWireframe(wireframe)}
+            onDelete={handleDelete}
           />
-        )
+          {wireframes.length > 12 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
+          )}
+        </div>
       )}
 
       {/* Create Wireframe Dialog */}

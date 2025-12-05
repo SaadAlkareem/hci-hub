@@ -179,16 +179,20 @@ export default function UserStoriesPage() {
         </Button>
       }
     >
-      {/* User Stories Table */}
-      <UserStoriesTable
-        projectId={project.id}
-        stories={userStories}
-        isLoading={storiesLoading}
-        onEdit={handleEditStory}
-        onDelete={handleDeleteStory}
-        onView={handleViewStory}
-        enableDragDrop={true}
-      />
+      {storiesLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      ) : (
+        <UserStoriesTable
+          projectId={project.id}
+          stories={userStories}
+          onEdit={handleEditStory}
+          onDelete={handleDeleteStory}
+          onView={handleViewStory}
+          enableDragDrop={true}
+        />
+      )}
 
       {/* Create User Story Dialog */}
       <FeatureFormDialog
