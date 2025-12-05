@@ -9,9 +9,9 @@ interface UserJourneyMapVisualExportProps {
   userStories: UserStory[]
 }
 
-// Fixed size for A4 landscape - optimized for better quality
-const EXPORT_WIDTH = 2000
-const EXPORT_HEIGHT = 1300
+// Fixed size for A4 landscape
+const EXPORT_WIDTH = 1500
+const EXPORT_HEIGHT = 1060
 
 // Brand color
 const PRIMARY_COLOR = '#DC3C05'
@@ -24,10 +24,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
     const stages = journeyMap.stages
     const stageCount = stages.length
 
-    // Calculate dynamic column width accounting for borders
-    const borderSpace = stageCount > 0 ? stageCount : 0
-    const stageWidth = stageCount > 0 ? (EXPORT_WIDTH - 200 - borderSpace - 40) / stageCount : 300
-    const gridWidth = 200 + (stageWidth * stageCount)
+    // Calculate dynamic column width (minimum 150px per stage)
+    const labelColumnWidth = 140
+    const availableWidth = EXPORT_WIDTH - labelColumnWidth - 80 // 40px padding each side
+    const stageWidth = Math.max(150, availableWidth / stageCount)
 
     return (
       <div
@@ -41,176 +41,101 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           backgroundColor: '#ffffff',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           overflow: 'hidden',
-          padding: '30px',
+          padding: '30px 40px',
           boxSizing: 'border-box',
         }}
       >
-        {/* Header with Title and Persona */}
+        {/* Header */}
         <div style={{
           display: 'flex',
-          alignItems: 'flex-start',
-          gap: '20px',
-          marginBottom: '16px',
-          paddingBottom: '16px',
+          alignItems: 'center',
+          gap: '24px',
+          marginBottom: '24px',
+          paddingBottom: '20px',
           borderBottom: `2px solid ${PRIMARY_COLOR}`
         }}>
           {/* Title Section */}
           <div style={{ flex: 1 }}>
             <h1 style={{
-              fontSize: '26px',
+              fontSize: '24px',
               fontWeight: '700',
-              margin: '0 0 6px 0',
+              margin: '0 0 4px 0',
               color: TEXT_PRIMARY,
-              lineHeight: '1.2',
-              wordWrap: 'break-word',
-              overflowWrap: 'break-word'
+              lineHeight: '1.2'
             }}>
               {journeyMap.title}
             </h1>
             {journeyMap.description && (
               <p style={{
-                fontSize: '12px',
+                fontSize: '11px',
                 color: TEXT_SECONDARY,
                 margin: 0,
-                lineHeight: '1.4',
-                wordWrap: 'break-word',
-                overflowWrap: 'break-word'
+                lineHeight: '1.4'
               }}>
                 {journeyMap.description}
               </p>
             )}
           </div>
 
-          {/* Persona Section - Right side */}
-          {persona && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              padding: '8px 16px',
-              backgroundColor: '#f9fafb',
-              borderRadius: '8px',
-              border: `1px solid ${BORDER_COLOR}`,
-              minWidth: '280px'
-            }}>
-              {persona.photo_url && (
-                <div style={{
-                  width: '60px',
-                  height: '60px',
-                  borderRadius: '50%',
-                  overflow: 'hidden',
-                  flexShrink: 0,
-                  border: `2px solid ${PRIMARY_COLOR}`
-                }}>
-                  <img
-                    src={persona.photo_url}
-                    alt={persona.name}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover'
-                    }}
-                  />
-                </div>
-              )}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  fontSize: '14px',
-                  fontWeight: '700',
-                  color: TEXT_PRIMARY,
-                  lineHeight: '1.2',
-                  marginBottom: '2px',
-                  wordWrap: 'break-word',
-                  overflowWrap: 'break-word'
-                }}>
-                  {persona.name}
-                </div>
-                {persona.role && (
-                  <div style={{
-                    fontSize: '11px',
-                    color: TEXT_SECONDARY,
-                    lineHeight: '1.3',
-                    wordWrap: 'break-word',
-                    overflowWrap: 'break-word'
-                  }}>
-                    {persona.role}
-                  </div>
-                )}
-                <div style={{
-                  display: 'flex',
-                  gap: '8px',
-                  fontSize: '10px',
-                  color: TEXT_SECONDARY,
-                  marginTop: '4px',
-                  flexWrap: 'wrap'
-                }}>
-                  {persona.age && <span>{persona.age} years</span>}
-                  {persona.occupation && <span>• {persona.occupation}</span>}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* User Stories Section */}
-        {userStories.length > 0 && (
+          {/* User Stories Section - Always show */}
           <div style={{
-            marginBottom: '16px',
-            padding: '12px 16px',
-            backgroundColor: '#f0f9ff',
-            borderRadius: '8px',
-            border: '1px solid #bfdbfe'
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            borderLeft: `1px solid ${BORDER_COLOR}`,
+            borderRight: `1px solid ${BORDER_COLOR}`,
+            flex: 1,
+            minWidth: '200px',
+            maxWidth: '400px'
           }}>
             <div style={{
-              fontSize: '11px',
+              fontSize: '10px',
               fontWeight: '600',
               color: TEXT_SECONDARY,
-              marginBottom: '8px',
+              marginBottom: '6px',
               textTransform: 'uppercase',
               letterSpacing: '0.5px'
             }}>
-              User Stories Timeline ({userStories.length})
+              User Stories ({userStories.length})
             </div>
             <div style={{
               display: 'flex',
-              gap: '8px',
-              flexWrap: 'wrap'
+              flexWrap: 'wrap',
+              gap: '6px',
+              maxHeight: '60px',
+              overflow: 'hidden'
             }}>
               {userStories.map((story, idx) => (
                 <div
                   key={story.id}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 10px',
-                    backgroundColor: '#ffffff',
-                    borderRadius: '6px',
-                    fontSize: '10px',
+                    padding: '4px 8px',
+                    backgroundColor: '#f0f9ff',
+                    border: '1px solid #bfdbfe',
+                    borderRadius: '4px',
+                    fontSize: '9px',
                     color: TEXT_PRIMARY,
-                    border: `1px solid #bfdbfe`,
-                    maxWidth: '300px'
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    maxWidth: '180px'
                   }}
                 >
-                  <div style={{
-                    width: '18px',
-                    height: '18px',
+                  <span style={{
+                    width: '14px',
+                    height: '14px',
                     borderRadius: '50%',
                     backgroundColor: PRIMARY_COLOR,
                     color: '#ffffff',
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '9px',
+                    fontSize: '8px',
                     fontWeight: '700',
                     flexShrink: 0
                   }}>
                     {idx + 1}
-                  </div>
+                  </span>
                   <span style={{
-                    lineHeight: '1.3',
-                    wordWrap: 'break-word',
-                    overflowWrap: 'break-word',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap'
@@ -221,14 +146,53 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               ))}
             </div>
           </div>
-        )}
+
+          {/* Persona Section - Right side */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            paddingLeft: '24px',
+            minWidth: '200px'
+          }}>
+            {persona?.photo_url && (
+              <img
+                src={persona.photo_url}
+                alt={persona.name}
+                style={{
+                  width: '50px',
+                  height: '50px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: `2px solid ${PRIMARY_COLOR}`
+                }}
+              />
+            )}
+            <div>
+              <div style={{
+                fontSize: '14px',
+                fontWeight: '700',
+                color: TEXT_PRIMARY,
+                lineHeight: '1.2'
+              }}>
+                {persona?.name || 'Loading...'}
+              </div>
+              <div style={{
+                fontSize: '11px',
+                color: TEXT_SECONDARY,
+                marginTop: '2px'
+              }}>
+                {persona?.role || 'Persona'}
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Journey Map Table */}
         <div style={{ width: '100%', overflowX: 'auto' }}>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: `200px repeat(${stageCount}, ${stageWidth}px)`,
-            width: `${gridWidth}px`,
+            gridTemplateColumns: `${labelColumnWidth}px repeat(${stageCount}, ${stageWidth}px)`,
             border: `1px solid ${BORDER_COLOR}`,
             borderRadius: '8px',
             overflow: 'hidden',
@@ -279,7 +243,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   color: '#ffffff',
                   lineHeight: '1.3',
                   wordWrap: 'break-word',
-                  overflowWrap: 'break-word'
+                  whiteSpace: 'normal'
                 }}>
                   {stage.name}
                 </h3>
@@ -289,7 +253,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   margin: 0,
                   lineHeight: '1.4',
                   wordWrap: 'break-word',
-                  overflowWrap: 'break-word',
                   whiteSpace: 'normal'
                 }}>
                   {stage.description}
@@ -328,11 +291,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         fontSize: '11px',
                         color: '#374151',
                         wordWrap: 'break-word',
-                        overflowWrap: 'break-word',
-                        wordBreak: 'break-word',
-                        whiteSpace: 'normal',
-                        display: 'block',
-                        lineHeight: '1.5'
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        lineHeight: '1.2'
                       }}>
                         {touchpoint}
                       </span>
@@ -379,8 +340,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         <span style={{
                           lineHeight: '1.5',
                           wordWrap: 'break-word',
-                          overflowWrap: 'break-word',
-                          wordBreak: 'break-word',
                           whiteSpace: 'normal',
                           flex: 1,
                           minWidth: 0
@@ -426,8 +385,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         color: '#6b7280',
                         lineHeight: '1.5',
                         wordWrap: 'break-word',
-                        overflowWrap: 'break-word',
-                        wordBreak: 'break-word',
                         whiteSpace: 'normal'
                       }}>
                         &ldquo;{thought}&rdquo;
@@ -474,8 +431,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         <span style={{
                           lineHeight: '1.5',
                           wordWrap: 'break-word',
-                          overflowWrap: 'break-word',
-                          wordBreak: 'break-word',
                           whiteSpace: 'normal',
                           flex: 1,
                           minWidth: 0,
@@ -577,8 +532,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   margin: 0,
                   fontSize: '11px',
                   wordWrap: 'break-word',
-                  overflowWrap: 'break-word',
-                  wordBreak: 'break-word',
                   whiteSpace: 'normal'
                 }}>
                   {stage.painPoints.length > 0
