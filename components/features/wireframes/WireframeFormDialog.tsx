@@ -28,7 +28,7 @@ export function WireframeFormDialog({
       title="Create New Wireframe"
       description="Upload your sketches or add Figma links to document your design process."
       showFooter={false}
-      maxWidth="2xl"
+      maxWidth="3xl"
     >
       <WireframeForm
         projectId={projectId}

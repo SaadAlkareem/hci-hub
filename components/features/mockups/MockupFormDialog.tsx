@@ -115,7 +115,7 @@ export function MockupFormDialog({
           : 'Add a new Figma mockup link to your project.'
       }
       showFooter={false}
-      maxWidth="2xl"
+      maxWidth="3xl"
     >
       <MockupForm
         mockup={mockup}

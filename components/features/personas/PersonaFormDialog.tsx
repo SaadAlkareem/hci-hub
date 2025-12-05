@@ -58,7 +58,7 @@ export function PersonaFormDialog({
       onSubmit={handleSubmit}
       submitLabel="Create Persona"
       isSubmitting={isSubmitting}
-      maxWidth="md"
+      maxWidth="3xl"
     >
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
