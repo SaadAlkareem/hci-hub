@@ -1,25 +1,12 @@
-// (1) 必要なモジュールをインポート
-"use client"; // クライアントサイドで動作
+"use client";
 
 import * as React from "react";
 import { useState } from "react";
-import { toast } from "sonner"; // 通知（トースト）表示用
-
-// ダイアログ表示用のUI部品
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-// (2) さっき作った MockupForm コンポーネントと、そのフォーム値の型をインポート
+import { toast } from "sonner";
+import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog";
 import { MockupForm, type MockupFormValues } from "./MockupForm";
-// (3) Phase 5 で作ったデータ作成・更新用のフックをインポート
 import { useCreateMockup, useUpdateMockup } from "@/lib/hooks/use-mockups";
-// (4) Mockup データ型をインポート
-import type { Mockup, CreateMockupData } from "@/lib/types/database"; // CreateMockupData もインポート
+import type { Mockup, CreateMockupData } from "@/lib/types/database";
 
 // (5) このコンポーネントが受け取る Props (引数) の型定義
 interface MockupFormDialogProps {
@@ -117,40 +104,26 @@ export function MockupFormDialog({
   // 保存中かどうかを判定
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
-  // (8) ここから下がダイアログの「見た目」を定義する JSX コードです
   return (
-    // Dialog コンポーネント (shadcn/ui) を使用
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {/* trigger があれば、それをダイアログを開くボタンとして使う */}
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-
-      {/* ダイアログの中身 */}
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> {/* サイズ調整 */}
-        {/* ダイアログのヘダー (タイトルと説明文) */}
-        <DialogHeader>
-          <DialogTitle>
-            {/* 編集モードか新規作成かでタイトルを変える */}
-            {isEditMode ? 'Edit Mockup' : 'Add New Mockup'}
-          </DialogTitle>
-          <DialogDescription>
-            {/* 編集モードか新規作成かで説明文を変える */}
-            {isEditMode
-              ? 'Update the details for this Figma mockup.'
-              : 'Add a new Figma mockup link to your project.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* (9) ダイアログの本体部分に MockupForm を表示 */}
-        <div className="mt-4">
-          <MockupForm // ProjectForm から MockupForm に変更
-            mockup={mockup} // 編集データを渡す (project から mockup に変更)
-            onSubmit={handleSubmit} // ↑で定義した handleSubmit 関数を渡す
-            onCancel={handleCancel} // ↑で定義した handleCancel 関数を渡す
-            isLoading={isLoading} // 保存中フラグを渡す
-          />
-        </div>
-      </DialogContent>
-    </Dialog>
+    <FeatureFormDialog
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      title={isEditMode ? 'Edit Mockup' : 'Create Mockup'}
+      description={
+        isEditMode
+          ? 'Update the details for this Figma mockup.'
+          : 'Add a new Figma mockup link to your project.'
+      }
+      showFooter={false}
+      maxWidth="2xl"
+    >
+      <MockupForm
+        mockup={mockup}
+        onSubmit={handleSubmit}
+        onCancel={handleCancel}
+        isLoading={isLoading}
+      />
+    </FeatureFormDialog>
   );
 }
 
