@@ -100,8 +100,6 @@ export default function ProjectWireframesPage() {
             icon={Layers}
             title="No wireframes yet"
             description="Upload your sketches or add Figma links to start documenting your design process."
-            actionLabel="Create Wireframe"
-            onAction={() => setCreateDialogOpen(true)}
           />
         )
       )}

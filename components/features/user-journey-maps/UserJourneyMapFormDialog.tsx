@@ -21,7 +21,7 @@ export function UserJourneyMapFormDialog({
       title="Create User Journey Map"
       description="Create a new user journey map to visualize the user experience across different stages. Choose a template to get started quickly."
       showFooter={false}
-      maxWidth="2xl"
+      maxWidth="3xl"
     >
       <UserJourneyMapForm
         projectId={projectId}
