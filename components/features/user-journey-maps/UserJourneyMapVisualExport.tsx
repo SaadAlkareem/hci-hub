@@ -219,23 +219,6 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb'
               }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '6px'
-                }}>
-                  <span style={{
-                    padding: '3px 8px',
-                    backgroundColor: 'rgba(255,255,255,0.3)',
-                    borderRadius: '4px',
-                    fontSize: '10px',
-                    color: '#ffffff',
-                    fontWeight: '600'
-                  }}>
-                    Stage {index + 1}
-                  </span>
-                </div>
                 <h3 style={{
                   fontWeight: '700',
                   fontSize: '14px',
@@ -282,23 +265,28 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 backgroundColor: '#ffffff'
               }}>
                 {stage.touchpoints.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <span key={i} style={{
-                        padding: '5px 8px',
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '4px',
+                      <li key={i} style={{
                         fontSize: '11px',
-                        color: '#374151',
-                        wordWrap: 'break-word',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        lineHeight: '1.2'
+                        display: 'flex',
+                        alignItems: 'start',
+                        gap: '6px',
+                        color: '#374151'
                       }}>
-                        {touchpoint}
-                      </span>
+                        <span style={{ color: '#3b82f6', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{
+                          lineHeight: '1.5',
+                          wordWrap: 'break-word',
+                          whiteSpace: 'normal',
+                          flex: 1,
+                          minWidth: 0
+                        }}>
+                          {touchpoint}
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
                   <span style={{ fontSize: '11px', color: '#9ca3af', fontStyle: 'italic' }}>No touchpoints</span>
                 )}
@@ -416,7 +404,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 padding: '10px',
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#fef2f2'
+                backgroundColor: '#ffffff'
               }}>
                 {stage.painPoints.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -524,7 +512,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               <div key={index} style={{
                 padding: '10px',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#f0fdf4'
+                backgroundColor: '#ffffff'
               }}>
                 <p style={{
                   color: '#15803d',
