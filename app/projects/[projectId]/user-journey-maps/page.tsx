@@ -9,6 +9,7 @@ import {
   UserJourneyMapVisualEditable,
 } from '@/components/features/user-journey-maps'
 import { PDFExportButton } from '@/components/features/user-journey-maps/PDFExportButton'
+import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { UserJourneyMap, UserJourneyMapWithTimeline } from '@/lib/types/database'
 import {
   Dialog,
@@ -53,21 +54,16 @@ export default function UserJourneyMapsPage() {
   }, [activeMap, userStoriesData?.items])
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">User Journey Maps</h1>
-          <p className="text-muted-foreground mt-1">
-            Visualize user experiences across different touchpoints and stages
-          </p>
-        </div>
+    <FeaturePageLayout
+      title="User Journey Maps"
+      description="Visualize user experiences across different touchpoints and stages"
+      action={
         <Button onClick={() => setCreateDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
           Create Journey Map
         </Button>
-      </div>
-
+      }
+    >
       {/* Journey Map List */}
       <UserJourneyMapList
         projectId={projectId}
@@ -117,6 +113,6 @@ export default function UserJourneyMapsPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </FeaturePageLayout>
   )
 }
