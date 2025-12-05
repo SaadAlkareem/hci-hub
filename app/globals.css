@@ -26,7 +26,7 @@
 
 /* Dark mode */
 .dark {
-  --background: #0a0a0a; /* Dunkler Hintergrund */
+  --background: #101010; /* Dunkler Hintergrund */
   --foreground: #e5e5e5; /* Heller Text */
   --card: #1a1a1a; /* Dunkle Karten */
   --card-foreground: #e5e5e5;
