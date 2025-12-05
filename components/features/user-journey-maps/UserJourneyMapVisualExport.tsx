@@ -9,9 +9,9 @@ interface UserJourneyMapVisualExportProps {
   userStories: UserStory[]
 }
 
-// Fixed size for A4 landscape
-const EXPORT_WIDTH = 1500
-const EXPORT_HEIGHT = 1060
+// Fixed size for A4 landscape - optimized for better quality
+const EXPORT_WIDTH = 2000
+const EXPORT_HEIGHT = 1300
 
 // Brand color
 const PRIMARY_COLOR = '#DC3C05'
@@ -19,18 +19,15 @@ const TEXT_PRIMARY = '#1a1a1a'
 const TEXT_SECONDARY = '#6b7280'
 const BORDER_COLOR = '#e5e7eb'
 
-// Fixed row heights to fill the page
-const ROW_HEIGHT = 135 // Each content row (increased to fill page)
-
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap, persona, userStories }, ref) => {
     const stages = journeyMap.stages
     const stageCount = stages.length
 
-    // Calculate dynamic column width (minimum 150px per stage)
-    const labelColumnWidth = 140
-    const availableWidth = EXPORT_WIDTH - labelColumnWidth - 80 // 40px padding each side
-    const stageWidth = Math.max(150, availableWidth / stageCount)
+    // Calculate dynamic column width accounting for borders
+    const borderSpace = stageCount > 0 ? stageCount : 0
+    const stageWidth = stageCount > 0 ? (EXPORT_WIDTH - 200 - borderSpace - 40) / stageCount : 300
+    const gridWidth = 200 + (stageWidth * stageCount)
 
     return (
       <div
@@ -44,427 +41,470 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           backgroundColor: '#ffffff',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           overflow: 'hidden',
-          padding: '30px 40px',
+          padding: '30px',
           boxSizing: 'border-box',
         }}
       >
-        {/* Header */}
+        {/* Header with Title and Persona */}
         <div style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: '24px',
-          marginBottom: '24px',
-          paddingBottom: '20px',
+          alignItems: 'flex-start',
+          gap: '20px',
+          marginBottom: '16px',
+          paddingBottom: '16px',
           borderBottom: `2px solid ${PRIMARY_COLOR}`
         }}>
-          {/* Persona Section - Always show */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            paddingRight: '24px',
-            borderRight: `1px solid ${BORDER_COLOR}`
-          }}>
-            {persona?.photo_url && (
-              <img
-                src={persona.photo_url}
-                alt={persona.name}
-                style={{
-                  width: '50px',
-                  height: '50px',
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  border: `2px solid ${PRIMARY_COLOR}`
-                }}
-              />
-            )}
-            <div>
-              <div style={{
-                fontSize: '14px',
-                fontWeight: '700',
-                color: TEXT_PRIMARY,
-                lineHeight: '1.2'
-              }}>
-                {persona?.name || 'Loading...'}
-              </div>
-              <div style={{
-                fontSize: '11px',
-                color: TEXT_SECONDARY,
-                marginTop: '2px'
-              }}>
-                {persona?.role || 'Persona'}
-              </div>
-            </div>
-          </div>
-
           {/* Title Section */}
           <div style={{ flex: 1 }}>
             <h1 style={{
-              fontSize: '24px',
+              fontSize: '26px',
               fontWeight: '700',
-              margin: '0 0 4px 0',
+              margin: '0 0 6px 0',
               color: TEXT_PRIMARY,
-              lineHeight: '1.2'
+              lineHeight: '1.2',
+              wordWrap: 'break-word',
+              overflowWrap: 'break-word'
             }}>
               {journeyMap.title}
             </h1>
             {journeyMap.description && (
               <p style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 color: TEXT_SECONDARY,
                 margin: 0,
-                lineHeight: '1.4'
+                lineHeight: '1.4',
+                wordWrap: 'break-word',
+                overflowWrap: 'break-word'
               }}>
                 {journeyMap.description}
               </p>
             )}
           </div>
 
-          {/* User Stories Section - Always show */}
-          <div style={{
-            paddingLeft: '24px',
-            borderLeft: `1px solid ${BORDER_COLOR}`,
-            flex: 1,
-            minWidth: '200px',
-            maxWidth: '400px'
-          }}>
-            <div style={{
-              fontSize: '10px',
-              fontWeight: '600',
-              color: TEXT_SECONDARY,
-              marginBottom: '6px',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px'
-            }}>
-              User Stories ({userStories.length})
-            </div>
+          {/* Persona Section - Right side */}
+          {persona && (
             <div style={{
               display: 'flex',
-              flexWrap: 'wrap',
-              gap: '6px',
-              maxHeight: '60px',
-              overflow: 'hidden'
+              alignItems: 'center',
+              gap: '12px',
+              padding: '8px 16px',
+              backgroundColor: '#f9fafb',
+              borderRadius: '8px',
+              border: `1px solid ${BORDER_COLOR}`,
+              minWidth: '280px'
             }}>
-              {userStories.length > 0 ? (
-                userStories.map((story, idx) => (
-                  <div
-                    key={story.id}
-                    style={{
-                      padding: '4px 8px',
-                      backgroundColor: '#f3f4f6',
-                      borderRadius: '4px',
-                      fontSize: '8px',
-                      color: TEXT_PRIMARY,
-                      lineHeight: '1.2',
-                      border: `1px solid ${BORDER_COLOR}`,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: '180px'
-                    }}
-                  >
-                    {idx + 1}. {story.title}
-                  </div>
-                ))
-              ) : (
-                <span style={{
-                  fontSize: '9px',
-                  color: TEXT_SECONDARY,
-                  fontStyle: 'italic'
+              {persona.photo_url && (
+                <div style={{
+                  width: '60px',
+                  height: '60px',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                  border: `2px solid ${PRIMARY_COLOR}`
                 }}>
-                  Loading...
-                </span>
+                  <img
+                    src={persona.photo_url}
+                    alt={persona.name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover'
+                    }}
+                  />
+                </div>
               )}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  fontSize: '14px',
+                  fontWeight: '700',
+                  color: TEXT_PRIMARY,
+                  lineHeight: '1.2',
+                  marginBottom: '2px',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word'
+                }}>
+                  {persona.name}
+                </div>
+                {persona.role && (
+                  <div style={{
+                    fontSize: '11px',
+                    color: TEXT_SECONDARY,
+                    lineHeight: '1.3',
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word'
+                  }}>
+                    {persona.role}
+                  </div>
+                )}
+                <div style={{
+                  display: 'flex',
+                  gap: '8px',
+                  fontSize: '10px',
+                  color: TEXT_SECONDARY,
+                  marginTop: '4px',
+                  flexWrap: 'wrap'
+                }}>
+                  {persona.age && <span>{persona.age} years</span>}
+                  {persona.occupation && <span>• {persona.occupation}</span>}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Journey Map Table */}
-        <div style={{
-          border: `1px solid ${BORDER_COLOR}`,
-          borderRadius: '8px',
-          overflow: 'hidden'
-        }}>
-          {/* Stage Names Row */}
-          <div style={{ display: 'flex', borderBottom: `2px solid ${PRIMARY_COLOR}` }}>
+        {/* User Stories Section */}
+        {userStories.length > 0 && (
+          <div style={{
+            marginBottom: '16px',
+            padding: '12px 16px',
+            backgroundColor: '#f0f9ff',
+            borderRadius: '8px',
+            border: '1px solid #bfdbfe'
+          }}>
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '10px 12px',
               fontSize: '11px',
               fontWeight: '600',
               color: TEXT_SECONDARY,
-              borderRight: `1px solid ${BORDER_COLOR}`
+              marginBottom: '8px',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px'
+            }}>
+              User Stories Timeline ({userStories.length})
+            </div>
+            <div style={{
+              display: 'flex',
+              gap: '8px',
+              flexWrap: 'wrap'
+            }}>
+              {userStories.map((story, idx) => (
+                <div
+                  key={story.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 10px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '6px',
+                    fontSize: '10px',
+                    color: TEXT_PRIMARY,
+                    border: `1px solid #bfdbfe`,
+                    maxWidth: '300px'
+                  }}
+                >
+                  <div style={{
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    backgroundColor: PRIMARY_COLOR,
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '9px',
+                    fontWeight: '700',
+                    flexShrink: 0
+                  }}>
+                    {idx + 1}
+                  </div>
+                  <span style={{
+                    lineHeight: '1.3',
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}>
+                    {story.title}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Journey Map Table */}
+        <div style={{ width: '100%', overflowX: 'auto' }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: `200px repeat(${stageCount}, ${stageWidth}px)`,
+            width: `${gridWidth}px`,
+            border: `1px solid ${BORDER_COLOR}`,
+            borderRadius: '8px',
+            overflow: 'hidden',
+            backgroundColor: '#ffffff'
+          }}>
+            {/* Stage Names Row */}
+            <div style={{
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '600',
+              fontSize: '13px',
+              color: '#111827',
+              display: 'flex',
+              alignItems: 'center'
             }}>
               Journey Stages
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '10px 12px',
-                  backgroundColor: `linear-gradient(135deg, ${PRIMARY_COLOR}, #fb7b50)`,
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none'
-                }}
-              >
+              <div key={index} style={{
+                backgroundColor: PRIMARY_COLOR,
+                padding: '10px',
+                borderBottom: '1px solid #e5e7eb',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb'
+              }}>
                 <div style={{
-                  backgroundColor: PRIMARY_COLOR,
-                  color: '#ffffff',
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  textAlign: 'center'
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginBottom: '6px'
                 }}>
-                  <div style={{
-                    fontSize: '14px',
-                    fontWeight: '700',
-                    lineHeight: '1.3',
-                    wordWrap: 'break-word',
-                    marginBottom: '4px'
+                  <span style={{
+                    padding: '3px 8px',
+                    backgroundColor: 'rgba(255,255,255,0.3)',
+                    borderRadius: '4px',
+                    fontSize: '10px',
+                    color: '#ffffff',
+                    fontWeight: '600'
                   }}>
-                    {stage.name}
-                  </div>
-                  <div style={{
-                    fontSize: '9px',
-                    opacity: 0.95,
-                    lineHeight: '1.3',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical'
-                  }}>
-                    {stage.description}
-                  </div>
+                    Stage {index + 1}
+                  </span>
                 </div>
+                <h3 style={{
+                  fontWeight: '700',
+                  fontSize: '14px',
+                  margin: '0 0 4px 0',
+                  color: '#ffffff',
+                  lineHeight: '1.3',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word'
+                }}>
+                  {stage.name}
+                </h3>
+                <p style={{
+                  fontSize: '11px',
+                  color: 'rgba(255,255,255,0.95)',
+                  margin: 0,
+                  lineHeight: '1.4',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word',
+                  whiteSpace: 'normal'
+                }}>
+                  {stage.description}
+                </p>
               </div>
             ))}
-          </div>
 
-          {/* Touchpoints Row */}
-          <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER_COLOR}`, minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Touchpoints Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>📍</span> Touchpoints
+              <span>📍 Touchpoints</span>
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '12px',
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                  backgroundColor: '#ffffff',
-                  overflow: 'hidden'
-                }}
-              >
+              <div key={index} style={{
+                padding: '10px',
+                borderBottom: '1px solid #e5e7eb',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                backgroundColor: '#ffffff'
+              }}>
                 {stage.touchpoints.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          fontSize: '9px',
-                          color: TEXT_PRIMARY,
-                          lineHeight: '1.4',
-                          wordWrap: 'break-word'
-                        }}
-                      >
-                        • {touchpoint}
-                      </div>
+                      <span key={i} style={{
+                        padding: '5px 8px',
+                        backgroundColor: '#f3f4f6',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        color: '#374151',
+                        wordWrap: 'break-word',
+                        overflowWrap: 'break-word',
+                        wordBreak: 'break-word',
+                        whiteSpace: 'normal',
+                        display: 'block',
+                        lineHeight: '1.5'
+                      }}>
+                        {touchpoint}
+                      </span>
                     ))}
                   </div>
                 ) : (
-                  <span style={{ fontSize: '9px', color: TEXT_SECONDARY, fontStyle: 'italic' }}>
-                    No touchpoints
-                  </span>
+                  <span style={{ fontSize: '11px', color: '#9ca3af', fontStyle: 'italic' }}>No touchpoints</span>
                 )}
               </div>
             ))}
-          </div>
 
-          {/* Actions Row */}
-          <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER_COLOR}`, minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Actions Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>⚡</span> Actions
+              <span>⚡ Actions</span>
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '12px',
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                  backgroundColor: '#ffffff',
-                  overflow: 'hidden'
-                }}
-              >
+              <div key={index} style={{
+                padding: '10px',
+                borderBottom: '1px solid #e5e7eb',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                backgroundColor: '#ffffff'
+              }}>
                 {stage.actions.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.actions.map((action, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          fontSize: '9px',
-                          color: TEXT_PRIMARY,
-                          lineHeight: '1.4',
-                          wordWrap: 'break-word'
-                        }}
-                      >
-                        • {action}
-                      </div>
+                      <li key={i} style={{
+                        fontSize: '11px',
+                        display: 'flex',
+                        alignItems: 'start',
+                        gap: '6px',
+                        color: '#374151'
+                      }}>
+                        <span style={{ color: '#3b82f6', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{
+                          lineHeight: '1.5',
+                          wordWrap: 'break-word',
+                          overflowWrap: 'break-word',
+                          wordBreak: 'break-word',
+                          whiteSpace: 'normal',
+                          flex: 1,
+                          minWidth: 0
+                        }}>
+                          {action}
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
-                  <span style={{ fontSize: '9px', color: TEXT_SECONDARY, fontStyle: 'italic' }}>
-                    No actions
-                  </span>
+                  <span style={{ fontSize: '11px', color: '#9ca3af', fontStyle: 'italic' }}>No actions</span>
                 )}
               </div>
             ))}
-          </div>
 
-          {/* Thoughts Row */}
-          <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER_COLOR}`, minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Thoughts Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>💭</span> Thoughts
+              <span>💭 Thoughts</span>
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '12px',
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                  backgroundColor: '#ffffff',
-                  overflow: 'hidden'
-                }}
-              >
+              <div key={index} style={{
+                padding: '10px',
+                borderBottom: '1px solid #e5e7eb',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                backgroundColor: '#ffffff'
+              }}>
                 {stage.thoughts.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.thoughts.map((thought, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          fontSize: '9px',
-                          fontStyle: 'italic',
-                          color: '#78716c',
-                          lineHeight: '1.4',
-                          wordWrap: 'break-word'
-                        }}
-                      >
+                      <li key={i} style={{
+                        fontSize: '11px',
+                        fontStyle: 'italic',
+                        color: '#6b7280',
+                        lineHeight: '1.5',
+                        wordWrap: 'break-word',
+                        overflowWrap: 'break-word',
+                        wordBreak: 'break-word',
+                        whiteSpace: 'normal'
+                      }}>
                         &ldquo;{thought}&rdquo;
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
-                  <span style={{ fontSize: '9px', color: TEXT_SECONDARY, fontStyle: 'italic' }}>
-                    No thoughts
-                  </span>
+                  <span style={{ fontSize: '11px', color: '#9ca3af', fontStyle: 'italic' }}>No thoughts</span>
                 )}
               </div>
             ))}
-          </div>
 
-          {/* Pain Points Row */}
-          <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER_COLOR}`, minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Pain Points Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>⚠️</span> Pain Points
+              <span>⚠️ Pain Points</span>
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '12px',
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                  backgroundColor: '#ffffff',
-                  overflow: 'hidden'
-                }}
-              >
+              <div key={index} style={{
+                padding: '10px',
+                borderBottom: '1px solid #e5e7eb',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                backgroundColor: '#fef2f2'
+              }}>
                 {stage.painPoints.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.painPoints.map((pain, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          fontSize: '9px',
-                          color: '#dc2626',
-                          lineHeight: '1.4',
-                          wordWrap: 'break-word'
-                        }}
-                      >
-                        ⚠ {pain}
-                      </div>
+                      <li key={i} style={{
+                        fontSize: '11px',
+                        display: 'flex',
+                        alignItems: 'start',
+                        gap: '6px'
+                      }}>
+                        <span style={{ color: '#dc2626', flexShrink: 0 }}>⚠</span>
+                        <span style={{
+                          lineHeight: '1.5',
+                          wordWrap: 'break-word',
+                          overflowWrap: 'break-word',
+                          wordBreak: 'break-word',
+                          whiteSpace: 'normal',
+                          flex: 1,
+                          minWidth: 0,
+                          color: '#dc2626'
+                        }}>
+                          {pain}
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
-                  <span style={{ fontSize: '9px', color: TEXT_SECONDARY, fontStyle: 'italic' }}>
-                    No pain points
-                  </span>
+                  <span style={{ fontSize: '11px', color: '#9ca3af', fontStyle: 'italic' }}>No pain points</span>
                 )}
               </div>
             ))}
-          </div>
 
-          {/* Emotion Row */}
-          <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER_COLOR}`, minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Emotion Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderBottom: '1px solid #e5e7eb',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>😊</span> Emotion
+              <span>😊 Emotion</span>
             </div>
             {stages.map((stage, index) => {
               let emoji = '😊'
@@ -488,71 +528,64 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               }
 
               return (
-                <div
-                  key={index}
-                  style={{
-                    width: `${stageWidth}px`,
-                    padding: '10px 12px',
-                    borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                    backgroundColor: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px'
-                  }}
-                >
-                  <span style={{ fontSize: '24px', lineHeight: '1' }}>{emoji}</span>
-                  <span style={{
-                    fontSize: '16px',
-                    fontWeight: '700',
-                    color: color
-                  }}>
-                    {stage.emotions.toFixed(1)}
-                  </span>
+                <div key={index} style={{
+                  padding: '10px',
+                  borderBottom: '1px solid #e5e7eb',
+                  borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                  backgroundColor: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minHeight: '60px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '28px', lineHeight: '1' }}>{emoji}</span>
+                    <span style={{
+                      fontSize: '16px',
+                      fontWeight: '700',
+                      color: color
+                    }}>
+                      {stage.emotions.toFixed(1)}/5
+                    </span>
+                  </div>
                 </div>
               )
             })}
-          </div>
 
-          {/* Opportunities Row */}
-          <div style={{ display: 'flex', minHeight: `${ROW_HEIGHT}px` }}>
+            {/* Opportunities Row */}
             <div style={{
-              width: `${labelColumnWidth}px`,
-              backgroundColor: '#fafafa',
-              padding: '12px',
-              fontSize: '11px',
-              fontWeight: '600',
-              color: TEXT_PRIMARY,
-              borderRight: `1px solid ${BORDER_COLOR}`,
+              backgroundColor: '#f9fafb',
+              padding: '10px',
+              borderRight: '1px solid #e5e7eb',
+              fontWeight: '500',
+              fontSize: '12px',
+              color: '#374151',
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '6px'
+              alignItems: 'center'
             }}>
-              <span>💡</span> Opportunities
+              <span>💡 Opportunities</span>
             </div>
             {stages.map((stage, index) => (
-              <div
-                key={index}
-                style={{
-                  width: `${stageWidth}px`,
-                  padding: '12px',
-                  borderRight: index < stageCount - 1 ? `1px solid ${BORDER_COLOR}` : 'none',
-                  backgroundColor: '#ffffff',
-                  overflow: 'hidden'
-                }}
-              >
-                <div style={{
-                  fontSize: '9px',
+              <div key={index} style={{
+                padding: '10px',
+                borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
+                backgroundColor: '#f0fdf4'
+              }}>
+                <p style={{
                   color: '#15803d',
                   fontWeight: '500',
-                  lineHeight: '1.4',
-                  wordWrap: 'break-word'
+                  margin: 0,
+                  fontSize: '11px',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word',
+                  wordBreak: 'break-word',
+                  whiteSpace: 'normal'
                 }}>
                   {stage.painPoints.length > 0
-                    ? `Address ${stage.painPoints.length} pain point${stage.painPoints.length > 1 ? 's' : ''}`
-                    : `Enhance experience`
+                    ? `💡 Address ${stage.painPoints.length} pain point${stage.painPoints.length > 1 ? 's' : ''}`
+                    : `💡 Enhance ${stage.name.toLowerCase()}`
                   }
-                </div>
+                </p>
               </div>
             ))}
           </div>
