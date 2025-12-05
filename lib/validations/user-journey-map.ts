@@ -20,6 +20,9 @@ export const journeyStageSchema = z.object({
   painPoints: z.array(z.string())
     .min(0, 'Pain points must be an array')
     .default([]),
+  opportunities: z.array(z.string())
+    .min(0, 'Opportunities must be an array')
+    .default([]),
   touchpoints: z.array(z.string())
     .min(0, 'Touchpoints must be an array')
     .default([]),

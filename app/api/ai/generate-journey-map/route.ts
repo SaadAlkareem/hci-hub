@@ -59,7 +59,7 @@ export async function POST(request: Request) {
           messages: [
             {
               role: 'system',
-              content: 'You are an expert UX researcher and designer. Generate concise, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON. IMPORTANT: Use decimal numbers (floats) for emotion ratings (e.g., 3.7, 4.2) for precise emotional states, not integers. Keep responses concise.',
+              content: 'You are an expert UX researcher and designer. Generate concise, realistic user journey map stages based on the provided persona and user stories. Always respond with valid JSON. IMPORTANT: Use decimal numbers (floats) for emotion ratings (e.g., 3.7, 4.2) for precise emotional states, not integers. For each pain point, provide a corresponding opportunity (solution approach). The opportunities array should have the same length as painPoints array, with each opportunity addressing the corresponding pain point. Keep responses concise.',
             },
             {
               role: 'user',
@@ -177,6 +177,10 @@ interface AIStageResponse {
   'Pain Points'?: string[]
   painpoints?: string[]
 
+  // Opportunities variants
+  opportunities?: string[]
+  Opportunities?: string[]
+
   // Touchpoints variants
   touchpoints?: string[]
   Touchpoints?: string[]
@@ -233,6 +237,9 @@ function transformStage(stage: AIStageResponse): JourneyStage {
       : 3.0,
     painPoints: Array.isArray(stage.painPoints || stage['Pain Points'] || stage.painpoints)
       ? (stage.painPoints || stage['Pain Points'] || stage.painpoints || [])
+      : [],
+    opportunities: Array.isArray(stage.opportunities || stage.Opportunities)
+      ? (stage.opportunities || stage.Opportunities || [])
       : [],
     touchpoints: Array.isArray(stage.touchpoints || stage.Touchpoints)
       ? (stage.touchpoints || stage.Touchpoints || [])

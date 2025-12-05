@@ -562,19 +562,34 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 boxSizing: 'border-box',
                 overflow: 'auto'
               }}>
-                <p style={{
-                  color: '#15803d',
-                  fontWeight: '500',
-                  margin: 0,
-                  fontSize: '11px',
-                  wordWrap: 'break-word',
-                  whiteSpace: 'normal'
-                }}>
-                  {stage.painPoints.length > 0
-                    ? `💡 Address ${stage.painPoints.length} pain point${stage.painPoints.length > 1 ? 's' : ''}`
-                    : `💡 Enhance ${stage.name.toLowerCase()}`
-                  }
-                </p>
+                {stage.opportunities && stage.opportunities.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {stage.opportunities.map((opportunity, oppIndex) => (
+                      <p key={oppIndex} style={{
+                        color: '#15803d',
+                        fontWeight: '500',
+                        margin: 0,
+                        fontSize: '11px',
+                        wordWrap: 'break-word',
+                        whiteSpace: 'normal',
+                        paddingLeft: '8px',
+                        position: 'relative'
+                      }}>
+                        <span style={{ position: 'absolute', left: '0' }}>•</span>
+                        {opportunity}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <p style={{
+                    color: '#9ca3af',
+                    fontStyle: 'italic',
+                    margin: 0,
+                    fontSize: '11px'
+                  }}>
+                    No opportunities identified
+                  </p>
+                )}
               </div>
             ))}
           </div>

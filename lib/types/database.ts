@@ -229,6 +229,7 @@ export interface JourneyStage {
   thoughts: string[];
   emotions: number; // 1-5 rating (1=very negative, 5=very positive)
   painPoints: string[];
+  opportunities: string[]; // Solution approaches for each pain point
   touchpoints: string[];
 }
 

@@ -376,12 +376,15 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             {stages.map((stage, index) => (
               <div key={index} className="p-4 border-r last:border-r-0 bg-green-500/5">
                 <div className="text-xs space-y-1.5">
-                  <p className="text-green-700 dark:text-green-400 font-medium">
-                    💡 Enhance {stage.name.toLowerCase()}
-                  </p>
-                  {stage.painPoints.length > 0 && (
-                    <p className="text-muted-foreground leading-relaxed">
-                      Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
+                  {stage.opportunities && stage.opportunities.length > 0 ? (
+                    stage.opportunities.map((opportunity, oppIndex) => (
+                      <p key={oppIndex} className="text-green-700 dark:text-green-400 font-medium leading-relaxed">
+                        • {opportunity}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground italic">
+                      No opportunities identified
                     </p>
                   )}
                 </div>
