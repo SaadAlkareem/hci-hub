@@ -115,8 +115,6 @@ export default function MockupsPage({
           icon={Layers}
           title="No mockups yet"
           description="Get started by adding your first Figma mockup to document your design progress."
-          actionLabel="Create Mockup"
-          onAction={handleOpenCreateDialog}
         />
       ) : (
         <MockupList

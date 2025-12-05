@@ -123,8 +123,6 @@ export default function PersonasPage() {
           icon={Users}
           title="No personas yet"
           description="Create your first persona to represent your target users and guide your design decisions."
-          actionLabel="Create Persona"
-          onAction={() => setCreateDialogOpen(true)}
         />
       ) : (
         <PersonaList
