@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Button } from '@/components/ui/button'
 
@@ -43,6 +43,17 @@ export function ProjectSidebar() {
       name: 'Journey Maps',
       href: `/projects/${projectId}/user-journey-maps`,
       icon: Map,
+    },
+    // ↓↓↓ このブロックを配列に追加します ↓↓↓
+    {
+      name: 'Mockups',
+      href: `/projects/${projectId}/mockups`,
+      icon: Figma, // Step 1でインポートしたアイコン
+    },
+    {
+      name: 'Wireframes',
+      href: `/projects/${projectId}/wireframes`,
+      icon: Layers,
     },
   ]
 
