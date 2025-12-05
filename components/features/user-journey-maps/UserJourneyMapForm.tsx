@@ -355,20 +355,14 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     <SelectValue placeholder="Select a persona" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent
-                  className="z-50"
-                  style={{
-                    backgroundColor: 'hsl(var(--background))',
-                    boxShadow: '0 10px 40px rgba(0, 0, 0, 0.3)'
-                  }}
-                >
+                <SelectContent>
                   {personas.length === 0 ? (
                     <div className="p-2 text-sm text-muted-foreground">
                       No personas available. Create a persona first.
                     </div>
                   ) : (
                     personas.map((persona) => (
-                      <SelectItem key={persona.id} value={persona.id} className="cursor-pointer bg-background hover:bg-accent">
+                      <SelectItem key={persona.id} value={persona.id}>
                         {persona.name} {persona.role && `- ${persona.role}`}
                       </SelectItem>
                     ))

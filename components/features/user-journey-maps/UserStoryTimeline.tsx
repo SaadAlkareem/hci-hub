@@ -256,13 +256,7 @@ export function UserStoryTimeline({
                   <SelectTrigger className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-muted-foreground/25 rounded-md hover:border-muted-foreground/50 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <Plus className="h-5 w-5 text-muted-foreground" />
                   </SelectTrigger>
-                  <SelectContent
-                    className="z-50"
-                    style={{
-                      backgroundColor: 'hsl(var(--background))',
-                      boxShadow: '0 10px 40px rgba(0, 0, 0, 0.3)'
-                    }}
-                  >
+                  <SelectContent>
                     {userStories.length === 0 ? (
                       <div className="p-2 text-sm text-muted-foreground">No stories available</div>
                     ) : (
@@ -270,7 +264,6 @@ export function UserStoryTimeline({
                         <SelectItem
                           key={story.id}
                           value={story.id}
-                          className="cursor-pointer bg-background hover:bg-accent"
                         >
                           {story.title} - {story.user_role}
                         </SelectItem>
