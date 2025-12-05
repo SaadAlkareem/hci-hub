@@ -19,6 +19,10 @@ const TEXT_PRIMARY = '#1a1a1a'
 const TEXT_SECONDARY = '#6b7280'
 const BORDER_COLOR = '#e5e7eb'
 
+// Fixed row heights
+const ROW_HEIGHT = 130 // Fixed height for content rows (Touchpoints, Actions, Thoughts, Pain Points, Opportunities)
+const EMOTION_ROW_HEIGHT = 80 // Smaller fixed height for Emotion row
+
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap, persona, userStories }, ref) => {
     const stages = journeyMap.stages
@@ -108,21 +112,21 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 <div
                   key={story.id}
                   style={{
-                    padding: '4px 8px',
-                    backgroundColor: '#f0f9ff',
-                    border: '1px solid #bfdbfe',
+                    padding: '6px 10px',
+                    backgroundColor: '#f9fafb',
+                    border: '1px solid #e5e7eb',
                     borderRadius: '4px',
                     fontSize: '9px',
                     color: TEXT_PRIMARY,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '4px',
+                    gap: '6px',
                     maxWidth: '180px'
                   }}
                 >
                   <span style={{
-                    width: '14px',
-                    height: '14px',
+                    width: '16px',
+                    height: '16px',
                     borderRadius: '50%',
                     backgroundColor: PRIMARY_COLOR,
                     color: '#ffffff',
@@ -138,7 +142,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   <span style={{
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    whiteSpace: 'nowrap',
+                    lineHeight: '1.4'
                   }}>
                     {story.title}
                   </span>
@@ -155,7 +160,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             paddingLeft: '24px',
             minWidth: '200px'
           }}>
-            {persona?.photo_url && (
+            {persona?.photo_url ? (
               <img
                 src={persona.photo_url}
                 alt={persona.name}
@@ -167,6 +172,21 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   border: `2px solid ${PRIMARY_COLOR}`
                 }}
               />
+            ) : (
+              <div style={{
+                width: '50px',
+                height: '50px',
+                borderRadius: '50%',
+                backgroundColor: '#e5e7eb',
+                border: `2px solid ${PRIMARY_COLOR}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '20px',
+                color: '#6b7280'
+              }}>
+                👤
+              </div>
             )}
             <div>
               <div style={{
@@ -253,7 +273,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>📍 Touchpoints</span>
             </div>
@@ -262,7 +284,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 padding: '10px',
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                height: `${ROW_HEIGHT}px`,
+                boxSizing: 'border-box',
+                overflow: 'auto'
               }}>
                 {stage.touchpoints.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -303,7 +328,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>⚡ Actions</span>
             </div>
@@ -312,7 +339,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 padding: '10px',
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                height: `${ROW_HEIGHT}px`,
+                boxSizing: 'border-box',
+                overflow: 'auto'
               }}>
                 {stage.actions.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -353,7 +383,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>💭 Thoughts</span>
             </div>
@@ -362,7 +394,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 padding: '10px',
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                height: `${ROW_HEIGHT}px`,
+                boxSizing: 'border-box',
+                overflow: 'auto'
               }}>
                 {stage.thoughts.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -395,7 +430,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>⚠️ Pain Points</span>
             </div>
@@ -404,7 +441,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 padding: '10px',
                 borderBottom: '1px solid #e5e7eb',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                height: `${ROW_HEIGHT}px`,
+                boxSizing: 'border-box',
+                overflow: 'auto'
               }}>
                 {stage.painPoints.length > 0 ? (
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -445,7 +485,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${EMOTION_ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>😊 Emotion</span>
             </div>
@@ -479,7 +521,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minHeight: '60px'
+                  height: `${EMOTION_ROW_HEIGHT}px`,
+                  boxSizing: 'border-box'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '28px', lineHeight: '1' }}>{emoji}</span>
@@ -504,7 +547,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               fontSize: '12px',
               color: '#374151',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              height: `${ROW_HEIGHT}px`,
+              boxSizing: 'border-box'
             }}>
               <span>💡 Opportunities</span>
             </div>
@@ -512,7 +557,10 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               <div key={index} style={{
                 padding: '10px',
                 borderRight: index === stageCount - 1 ? 'none' : '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                height: `${ROW_HEIGHT}px`,
+                boxSizing: 'border-box',
+                overflow: 'auto'
               }}>
                 <p style={{
                   color: '#15803d',
