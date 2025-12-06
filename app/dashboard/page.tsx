@@ -105,7 +105,7 @@ export default function DashboardPage() {
               Hello, {profile.full_name}!
             </p>
           </div>
-          <Button onClick={handleLogout} variant="outline">
+          <Button onClick={handleLogout}>
             Logout
           </Button>
         </div>
