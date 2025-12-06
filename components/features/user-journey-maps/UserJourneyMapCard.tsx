@@ -12,7 +12,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
+import { useRouter } from 'next/navigation'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,13 +30,15 @@ import { useToast } from '@/hooks/use-toast'
 
 interface UserJourneyMapCardProps {
   journeyMap: UserJourneyMap
-  onView?: (journeyMap: UserJourneyMap) => void
 }
 
-export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardProps) {
+export function UserJourneyMapCard({ journeyMap }: UserJourneyMapCardProps) {
+  const router = useRouter()
   const { toast } = useToast()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const deleteMutation = useDeleteUserJourneyMap(journeyMap.project_id)
+
+  const sortedStages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
 
   const handleDelete = async () => {
     try {
@@ -55,17 +59,15 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
 
   // Calculate average emotion across all stages
   const avgEmotion =
-    journeyMap.stages.length > 0
-      ? journeyMap.stages.reduce((sum, stage) => sum + stage.emotions, 0) / journeyMap.stages.length
+    sortedStages.length > 0
+      ? sortedStages.reduce((sum, stage) => sum + stage.emotions, 0) / sortedStages.length
       : 0
 
   const emotionLabel = avgEmotion >= 4 ? 'Positive' : avgEmotion >= 3 ? 'Neutral' : 'Negative'
   const emotionColor = avgEmotion >= 4 ? 'bg-green-500' : avgEmotion >= 3 ? 'bg-yellow-500' : 'bg-red-500'
 
   const handleCardClick = () => {
-    if (onView) {
-      onView(journeyMap)
-    }
+    router.push(`/projects/${journeyMap.project_id}/user-journey-maps/${journeyMap.id}`)
   }
 
   return (
@@ -97,7 +99,7 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => {
                   e.stopPropagation()
-                  onView?.(journeyMap)
+                  handleCardClick()
                 }}>
                   <Eye className="mr-2 h-4 w-4" />
                   View Details
@@ -119,7 +121,7 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="secondary">{journeyMap.stages.length} stages</Badge>
+              <Badge variant="secondary">{sortedStages.length} stages</Badge>
               <Badge className={emotionColor}>{emotionLabel} Journey</Badge>
               {journeyMap.ai_optimize_timeline && (
                 <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
@@ -131,13 +133,13 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
 
             {/* Preview of stage names */}
             <div className="flex flex-wrap gap-1 text-sm text-muted-foreground">
-              {journeyMap.stages.slice(0, 4).map((stage, index) => (
+              {sortedStages.slice(0, 4).map((stage, index) => (
                 <span key={index}>
                   {stage.name}
-                  {index < Math.min(3, journeyMap.stages.length - 1) && ' →'}
+                  {index < Math.min(3, sortedStages.length - 1) && ' →'}
                 </span>
               ))}
-              {journeyMap.stages.length > 4 && <span>...</span>}
+              {sortedStages.length > 4 && <span>...</span>}
             </div>
 
             <div className="flex items-center gap-1 text-sm text-muted-foreground">

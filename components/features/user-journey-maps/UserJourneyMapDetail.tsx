@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Smile, Frown, Meh } from 'lucide-react'
+import { useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapDetailProps {
   journeyMap: UserJourneyMap
@@ -105,6 +107,8 @@ function StageCard({ stage, index }: { stage: JourneyStage; index: number }) {
 }
 
 export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) {
+  const sortedStages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -114,7 +118,7 @@ export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) 
           <p className="text-muted-foreground">{journeyMap.description}</p>
         )}
         <div className="flex gap-2 mt-3">
-          <Badge variant="secondary">{journeyMap.stages.length} stages</Badge>
+          <Badge variant="secondary">{sortedStages.length} stages</Badge>
           <Badge variant="outline">
             Created {new Date(journeyMap.created_at).toLocaleDateString()}
           </Badge>
@@ -127,10 +131,10 @@ export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) 
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Journey Stages</h3>
         <div className="space-y-6">
-          {journeyMap.stages.map((stage, index) => (
+          {sortedStages.map((stage, index) => (
             <div key={index}>
               <StageCard stage={stage} index={index} />
-              {index < journeyMap.stages.length - 1 && (
+              {index < sortedStages.length - 1 && (
                 <div className="flex justify-center my-4">
                   <div className="text-2xl text-muted-foreground">↓</div>
                 </div>

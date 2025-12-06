@@ -211,8 +211,8 @@ export function UserJourneyMapVisualEditable({
   return (
     <div className="space-y-6">
       {/* Header with Edit/Save controls */}
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
           {isEditing ? (
             <div className="space-y-3">
               <Input
@@ -237,7 +237,7 @@ export function UserJourneyMapVisualEditable({
               )}
             </>
           )}
-          <div className="flex gap-2 mt-3">
+          <div className="flex gap-2 mt-3 flex-wrap">
             <Badge variant="secondary">{editedStages.length} stages</Badge>
             {journeyMap.ai_optimize_timeline && (
               <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
@@ -248,10 +248,43 @@ export function UserJourneyMapVisualEditable({
             <Badge variant="outline">
               Created {new Date(journeyMap.created_at).toLocaleDateString()}
             </Badge>
+            {/* Edit/Save buttons here on small screens */}
+            <div className="flex gap-2 ml-auto sm:hidden">
+              {isEditing ? (
+                <>
+                  <Button
+                    onClick={handleCancel}
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    size="sm"
+                    disabled={isPending}
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    {isPending ? 'Saving...' : 'Save Changes'}
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  onClick={() => setIsEditing(true)}
+                  size="sm"
+                >
+                  <Edit2 className="h-4 w-4 mr-2" />
+                  Edit
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="flex gap-2">
+        {/* Edit/Save buttons on larger screens */}
+        <div className="hidden sm:flex gap-2 shrink-0">
           {isEditing ? (
             <>
               <Button
@@ -382,12 +415,16 @@ export function UserJourneyMapVisualEditable({
       <Separator />
 
       {/* Visual Journey Map Grid */}
-      <div className="w-full overflow-x-auto pb-4">
-        <div className="min-w-max">
-          <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
-               style={{
-                 gridTemplateColumns: `200px repeat(${editedStages.length}, minmax(220px, 1fr))`
-               }}>
+      <div className="relative w-full">
+        <div className="w-full overflow-x-auto pb-4 scroll-smooth" style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'hsl(var(--primary)) transparent'
+        }}>
+          <div className="min-w-max">
+            <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
+                 style={{
+                   gridTemplateColumns: `200px repeat(${editedStages.length}, minmax(220px, 1fr))`
+                 }}>
 
             {/* Header Row - Stage Names */}
             <div className="bg-muted p-4 border-b border-r font-semibold sticky left-0 z-10">
@@ -787,6 +824,7 @@ export function UserJourneyMapVisualEditable({
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>

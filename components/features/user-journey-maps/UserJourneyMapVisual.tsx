@@ -96,13 +96,17 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       <Separator />
 
       {/* Visual Journey Map Grid */}
-      <div className="w-full overflow-x-auto pb-4">
-        <div className="min-w-max">
-          {/* Grid Container */}
-          <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
-               style={{
-                 gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
-               }}>
+      <div className="relative w-full">
+        <div className="w-full overflow-x-auto pb-4 scroll-smooth" style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'hsl(var(--primary)) transparent'
+        }}>
+          <div className="min-w-max">
+            {/* Grid Container */}
+            <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
+                 style={{
+                   gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
+                 }}>
 
             {/* Header Row - Stage Names */}
             <div className="bg-muted p-4 border-b border-r font-semibold sticky left-0 z-10">
@@ -392,6 +396,7 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>
