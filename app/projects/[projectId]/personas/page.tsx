@@ -113,7 +113,7 @@ export default function PersonasPage() {
               setDeleteDialogOpen(true)
             }}
           />
-          {personas.length > 12 && (
+          {pagination.totalPages > 1 && (
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}

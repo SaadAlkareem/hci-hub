@@ -140,7 +140,7 @@ export default function MockupsPage({
             onEdit={handleOpenEditDialog}
             onDelete={handleOpenDeleteDialog}
           />
-          {mockups.length > 12 && (
+          {pagination.totalPages > 1 && (
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}

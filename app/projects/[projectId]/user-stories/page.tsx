@@ -19,6 +19,7 @@ import {
 import { UserStoryFormEnhanced } from "@/components/features/user-stories";
 import { FeaturePageLayout } from "@/components/shared/FeaturePageLayout";
 import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog";
+import { FeatureEmptyState } from "@/components/shared/FeatureEmptyState";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, AlertTriangle, Loader2, Plus } from "lucide-react";
+import { ExternalLink, AlertTriangle, Loader2, Plus, BookOpen } from "lucide-react";
 import type { UserStory } from "@/lib/types/database";
 
 export default function UserStoriesPage() {
@@ -183,6 +184,12 @@ export default function UserStoriesPage() {
         <div className="flex items-center justify-center py-12">
           <p className="text-muted-foreground">Loading...</p>
         </div>
+      ) : !userStories || userStories.length === 0 ? (
+        <FeatureEmptyState
+          icon={BookOpen}
+          title="No user stories yet"
+          description="Create your first user story to define what your users need and why."
+        />
       ) : (
         <UserStoriesTable
           projectId={project.id}

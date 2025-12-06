@@ -534,14 +534,16 @@ export function UserStoriesTable({
       </div>
 
       {/* Pagination */}
-      <TablePagination
-        currentPage={table.getState().pagination.pageIndex + 1}
-        totalPages={table.getPageCount()}
-        onPreviousPage={() => table.previousPage()}
-        onNextPage={() => table.nextPage()}
-        canPreviousPage={table.getCanPreviousPage()}
-        canNextPage={table.getCanNextPage()}
-      />
+      {table.getPageCount() > 1 && (
+        <TablePagination
+          currentPage={table.getState().pagination.pageIndex + 1}
+          totalPages={table.getPageCount()}
+          onPreviousPage={() => table.previousPage()}
+          onNextPage={() => table.nextPage()}
+          canPreviousPage={table.getCanPreviousPage()}
+          canNextPage={table.getCanNextPage()}
+        />
+      )}
     </div>
   );
 

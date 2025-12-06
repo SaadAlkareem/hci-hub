@@ -152,7 +152,7 @@ export function ProjectDashboard({
               />
             ))}
           </div>
-          {filteredProjects.length > 12 && (
+          {pagination.totalPages > 1 && (
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
@@ -171,7 +171,7 @@ export function ProjectDashboard({
             onDelete={onDeleteProject}
             onView={onViewProject}
           />
-          {filteredProjects.length > 12 && (
+          {pagination.totalPages > 1 && (
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
