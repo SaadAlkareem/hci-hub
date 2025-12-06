@@ -299,7 +299,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         gap: '6px',
                         color: '#374151'
                       }}>
-                        <span style={{ color: '#3b82f6', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{ color: '#DC3C05', fontWeight: '700', flexShrink: 0 }}>•</span>
                         <span style={{
                           lineHeight: '1.5',
                           wordWrap: 'break-word',
@@ -354,7 +354,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         gap: '6px',
                         color: '#374151'
                       }}>
-                        <span style={{ color: '#3b82f6', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{ color: '#DC3C05', fontWeight: '700', flexShrink: 0 }}>•</span>
                         <span style={{
                           lineHeight: '1.5',
                           wordWrap: 'break-word',
@@ -453,16 +453,16 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                         fontSize: '11px',
                         display: 'flex',
                         alignItems: 'start',
-                        gap: '6px'
+                        gap: '6px',
+                        color: '#374151'
                       }}>
-                        <span style={{ color: '#dc2626', flexShrink: 0 }}>⚠</span>
+                        <span style={{ color: '#DC3C05', fontWeight: '700', flexShrink: 0 }}>•</span>
                         <span style={{
                           lineHeight: '1.5',
                           wordWrap: 'break-word',
                           whiteSpace: 'normal',
                           flex: 1,
-                          minWidth: 0,
-                          color: '#dc2626'
+                          minWidth: 0
                         }}>
                           {pain}
                         </span>
@@ -563,23 +563,28 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 overflow: 'auto'
               }}>
                 {stage.opportunities && stage.opportunities.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {stage.opportunities.map((opportunity, oppIndex) => (
-                      <p key={oppIndex} style={{
-                        color: '#15803d',
-                        fontWeight: '500',
-                        margin: 0,
+                      <li key={oppIndex} style={{
                         fontSize: '11px',
-                        wordWrap: 'break-word',
-                        whiteSpace: 'normal',
-                        paddingLeft: '8px',
-                        position: 'relative'
+                        display: 'flex',
+                        alignItems: 'start',
+                        gap: '6px',
+                        color: '#374151'
                       }}>
-                        <span style={{ position: 'absolute', left: '0' }}>•</span>
-                        {opportunity}
-                      </p>
+                        <span style={{ color: '#DC3C05', fontWeight: '700', flexShrink: 0 }}>•</span>
+                        <span style={{
+                          lineHeight: '1.5',
+                          wordWrap: 'break-word',
+                          whiteSpace: 'normal',
+                          flex: 1,
+                          minWidth: 0
+                        }}>
+                          {opportunity}
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
                   <p style={{
                     color: '#9ca3af',

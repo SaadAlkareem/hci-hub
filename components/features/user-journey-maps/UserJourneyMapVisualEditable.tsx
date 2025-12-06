@@ -766,19 +766,20 @@ export function UserJourneyMapVisualEditable({
             </div>
             {editedStages.map((stage, index) => (
               <div key={index} className="p-4 border-r last:border-r-0 bg-card">
-                <div className="text-xs space-y-1.5">
+                <ul className="space-y-1.5">
                   {stage.opportunities && stage.opportunities.length > 0 ? (
                     stage.opportunities.map((opportunity, oppIndex) => (
-                      <p key={oppIndex} className="text-green-700 dark:text-green-400 font-medium leading-relaxed">
-                        • {opportunity}
-                      </p>
+                      <li key={oppIndex} className="text-xs flex items-start gap-1.5">
+                        <span className="text-primary mt-0.5 font-bold">•</span>
+                        <span className="leading-relaxed">{opportunity}</span>
+                      </li>
                     ))
                   ) : (
-                    <p className="text-muted-foreground italic">
+                    <li className="text-xs text-muted-foreground italic list-none">
                       No opportunities identified
-                    </p>
+                    </li>
                   )}
-                </div>
+                </ul>
               </div>
             ))}
           </div>
