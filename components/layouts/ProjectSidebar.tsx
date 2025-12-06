@@ -65,21 +65,21 @@ export function ProjectSidebar() {
       )}
     >
       {/* Header with Back Button and Collapse Toggle */}
-      <div className="p-4 border-b flex items-center justify-between">
+      <div className="p-4 border-b flex items-center justify-between overflow-hidden">
         {!isCollapsed ? (
           <>
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Projects
+              <ArrowLeft className="h-4 w-4 flex-shrink-0" />
+              <span className="whitespace-nowrap">Back to Projects</span>
             </Link>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setIsCollapsed(true)}
-              className="h-8 w-8 p-0"
+              className="h-8 w-8 p-0 flex-shrink-0"
             >
               <ChevronLeft className="h-4 w-4" />
               <span className="sr-only">Collapse sidebar</span>
@@ -100,11 +100,11 @@ export function ProjectSidebar() {
 
       {/* Project Header */}
       {!isCollapsed && (
-        <div className="p-6 border-b">
-          <h2 className="text-lg font-semibold truncate">
+        <div className="p-6 border-b overflow-hidden">
+          <h2 className="text-lg font-semibold truncate whitespace-nowrap">
             {isLoading ? 'Loading...' : project.name}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-1 whitespace-nowrap overflow-hidden text-ellipsis">
             {project.current_phase.replace(/_/g, ' ')}
           </p>
         </div>
@@ -121,7 +121,7 @@ export function ProjectSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors overflow-hidden',
                 isActive
                   ? 'bg-secondary text-secondary-foreground'
                   : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
@@ -130,7 +130,7 @@ export function ProjectSidebar() {
               title={isCollapsed ? item.name : undefined}
             >
               <Icon className="h-5 w-5 flex-shrink-0" />
-              {!isCollapsed && <span>{item.name}</span>}
+              {!isCollapsed && <span className="whitespace-nowrap">{item.name}</span>}
             </Link>
           )
         })}

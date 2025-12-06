@@ -4,7 +4,13 @@ import { UserJourneyMap } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Trash2, Eye, Sparkles } from 'lucide-react'
+import { Trash2, Eye, Sparkles, MoreVertical } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -55,9 +61,18 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
   const emotionLabel = avgEmotion >= 4 ? 'Positive' : avgEmotion >= 3 ? 'Neutral' : 'Negative'
   const emotionColor = avgEmotion >= 4 ? 'bg-green-500' : avgEmotion >= 3 ? 'bg-yellow-500' : 'bg-red-500'
 
+  const handleCardClick = () => {
+    if (onView) {
+      onView(journeyMap)
+    }
+  }
+
   return (
     <>
-      <Card className="hover:shadow-md transition-shadow">
+      <Card
+        className="hover:shadow-md transition-shadow cursor-pointer"
+        onClick={handleCardClick}
+      >
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="space-y-1">
@@ -66,24 +81,32 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
                 <CardDescription className="line-clamp-2">{journeyMap.description}</CardDescription>
               )}
             </div>
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onView?.(journeyMap)}
-                title="View details"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowDeleteDialog(true)}
-                title="Delete journey map"
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onView?.(journeyMap)}>
+                  <Eye className="mr-2 h-4 w-4" />
+                  View Details
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </CardHeader>
         <CardContent>

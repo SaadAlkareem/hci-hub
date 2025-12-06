@@ -47,6 +47,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['Is there a better solution?', 'What do others use?', 'How much will this cost?'],
       emotions: 2,
       painPoints: ['Too many options to choose from', 'Unclear pricing information', 'Conflicting reviews'],
+      opportunities: ['Provide comparison tool with clear filters', 'Display transparent pricing upfront', 'Curate verified user testimonials'],
       touchpoints: ['Google Search', 'Social Media', 'Review Sites', 'Word of Mouth'],
     },
     {
@@ -56,6 +57,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['Which option fits my needs best?', 'Can I afford this?', 'Is this trustworthy?'],
       emotions: 3,
       painPoints: ['Difficult to compare features', 'Hidden costs', 'Information overload'],
+      opportunities: ['Create side-by-side feature comparison', 'Show all-inclusive pricing calculator', 'Offer guided product finder'],
       touchpoints: ['Product Websites', 'Comparison Sites', 'YouTube', 'Documentation'],
     },
     {
@@ -65,6 +67,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['Am I making the right choice?', 'Can I cancel if needed?', 'Is my data safe?'],
       emotions: 3,
       painPoints: ['Complex signup process', 'Concerns about commitment', 'Privacy worries'],
+      opportunities: ['Streamline to 3-step signup', 'Highlight easy cancellation policy', 'Display security certifications'],
       touchpoints: ['Signup Form', 'Email Verification', 'Payment Gateway'],
     },
     {
@@ -74,6 +77,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['How do I use this?', 'Where do I start?', 'Is this really helpful?'],
       emotions: 4,
       painPoints: ['Overwhelming number of features', 'Unclear next steps', 'Missing guidance'],
+      opportunities: ['Create progressive feature disclosure', 'Add clear onboarding checklist', 'Provide contextual help guides'],
       touchpoints: ['Welcome Email', 'Tutorial', 'Help Center', 'In-App Tooltips'],
     },
     {
@@ -83,6 +87,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['This is making my work easier', 'What else can I do with this?', 'Should I upgrade?'],
       emotions: 4,
       painPoints: ['Occasional bugs', 'Missing integrations', 'Feature limitations on current plan'],
+      opportunities: ['Implement bug reporting widget', 'Build popular tool integrations', 'Show upgrade benefits in context'],
       touchpoints: ['Main Application', 'Mobile App', 'Email Notifications', 'Support Chat'],
     },
     {
@@ -92,6 +97,7 @@ function getAllAvailableStages(): JourneyStage[] {
       thoughts: ['How can I solve this issue?', 'Is there more I can do?', 'Should I recommend this?'],
       emotions: 4,
       painPoints: ['Slow support response', 'Upgrade friction', 'Lack of advanced features'],
+      opportunities: ['Add live chat with quick responses', 'Enable one-click plan upgrades', 'Develop advanced feature roadmap'],
       touchpoints: ['Support Portal', 'Community Forum', 'Upgrade Page', 'Referral Program'],
     },
   ]
@@ -111,6 +117,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['Is there a better solution?', 'What do others use?', 'How much will this cost?'],
       emotions: 2, // Slightly negative (confused/uncertain)
       painPoints: ['Too many options to choose from', 'Unclear pricing information', 'Conflicting reviews'],
+      opportunities: ['Provide comparison tool with clear filters', 'Display transparent pricing upfront', 'Curate verified user testimonials'],
       touchpoints: ['Google Search', 'Social Media', 'Review Sites', 'Word of Mouth'],
     },
     {
@@ -120,6 +127,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['Which option fits my needs best?', 'Can I afford this?', 'Is this trustworthy?'],
       emotions: 3, // Neutral (evaluating)
       painPoints: ['Difficult to compare features', 'Hidden costs', 'Information overload'],
+      opportunities: ['Create side-by-side feature comparison', 'Show all-inclusive pricing calculator', 'Offer guided product finder'],
       touchpoints: ['Product Websites', 'Comparison Sites', 'YouTube', 'Documentation'],
     },
     {
@@ -129,6 +137,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['Am I making the right choice?', 'Can I cancel if needed?', 'Is my data safe?'],
       emotions: 3, // Neutral to slightly positive (hopeful but cautious)
       painPoints: ['Complex signup process', 'Concerns about commitment', 'Privacy worries'],
+      opportunities: ['Streamline to 3-step signup', 'Highlight easy cancellation policy', 'Display security certifications'],
       touchpoints: ['Signup Form', 'Email Verification', 'Payment Gateway'],
     },
     {
@@ -138,6 +147,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['How do I use this?', 'Where do I start?', 'Is this really helpful?'],
       emotions: 4, // Positive (excited but slightly overwhelmed)
       painPoints: ['Overwhelming number of features', 'Unclear next steps', 'Missing guidance'],
+      opportunities: ['Create progressive feature disclosure', 'Add clear onboarding checklist', 'Provide contextual help guides'],
       touchpoints: ['Welcome Email', 'Tutorial', 'Help Center', 'In-App Tooltips'],
     },
     {
@@ -147,6 +157,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['This is making my work easier', 'What else can I do with this?', 'Should I upgrade?'],
       emotions: 4, // Positive (satisfied)
       painPoints: ['Occasional bugs', 'Missing integrations', 'Feature limitations on current plan'],
+      opportunities: ['Implement bug reporting widget', 'Build popular tool integrations', 'Show upgrade benefits in context'],
       touchpoints: ['Main Application', 'Mobile App', 'Email Notifications', 'Support Chat'],
     },
     {
@@ -156,6 +167,7 @@ export function getDefaultJourneyStages(): JourneyStage[] {
       thoughts: ['How can I solve this issue?', 'Is there more I can do?', 'Should I recommend this?'],
       emotions: 4, // Positive (engaged)
       painPoints: ['Slow support response', 'Upgrade friction', 'Lack of advanced features'],
+      opportunities: ['Add live chat with quick responses', 'Enable one-click plan upgrades', 'Develop advanced feature roadmap'],
       touchpoints: ['Support Portal', 'Community Forum', 'Upgrade Page', 'Referral Program'],
     },
   ]
@@ -173,6 +185,7 @@ export function getSimpleJourneyStages(): JourneyStage[] {
       thoughts: ['Is this what I need?'],
       emotions: 3,
       painPoints: ['Hard to find information'],
+      opportunities: ['Improve SEO and content marketing'],
       touchpoints: ['Search Engine', 'Advertisement'],
     },
     {
@@ -182,6 +195,7 @@ export function getSimpleJourneyStages(): JourneyStage[] {
       thoughts: ['Does this solve my problem?', 'Is it worth it?'],
       emotions: 3,
       painPoints: ['Unclear value proposition', 'Complex pricing'],
+      opportunities: ['Clarify benefits with use cases', 'Simplify pricing structure'],
       touchpoints: ['Website', 'Product Page'],
     },
     {
@@ -191,6 +205,7 @@ export function getSimpleJourneyStages(): JourneyStage[] {
       thoughts: ['Am I making the right decision?'],
       emotions: 4,
       painPoints: ['Complicated checkout', 'Payment concerns'],
+      opportunities: ['Simplify checkout flow', 'Add trusted payment badges'],
       touchpoints: ['Signup Form', 'Checkout'],
     },
     {
@@ -200,6 +215,7 @@ export function getSimpleJourneyStages(): JourneyStage[] {
       thoughts: ['How does this work?', 'Is this helpful?'],
       emotions: 4,
       painPoints: ['Learning curve', 'Missing features'],
+      opportunities: ['Create interactive tutorials', 'Gather feature requests'],
       touchpoints: ['Onboarding Flow', 'Main App'],
     },
   ]

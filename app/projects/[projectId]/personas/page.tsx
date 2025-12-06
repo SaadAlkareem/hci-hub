@@ -1,119 +1,85 @@
 'use client'
 
-import { MoreVertical, Users } from 'lucide-react'
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
-import { ApiResponse, Persona } from '@/lib/types/database'
-import { useRouter } from 'next/navigation'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
-import { Button } from '@/components/ui/button';
+import { Persona } from '@/lib/types/database'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
+import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
+import { PersonaList, PersonaFormDialog } from '@/components/features/personas'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Users, Plus } from 'lucide-react'
+import { usePersonas, useDeletePersona } from '@/lib/hooks/use-personas'
+import { TablePagination } from '@/components/ui/table-pagination'
+import { usePagination } from '@/lib/hooks/use-pagination'
 
 export default function PersonasPage() {
-  const { project, isLoading } = useCurrentProject()
-  const [personas, setPersonas] = useState<Persona[]>([]);
-  const [loadingPersonas, setLoadingPersonas] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [generateWithAI, setGenerateWithAI] = useState<boolean>(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null)
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const currentPage = parseInt(searchParams.get('page') || '1', 10)
 
+  // Use TanStack Query hooks for data fetching and mutations
+  const { data: personas, isLoading, error } = usePersonas(project?.id || '')
+  const deleteMutation = useDeletePersona(project?.id || '')
+
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Persona>({
+    items: personas || [],
+    itemsPerPage: 12,
+    initialPage: currentPage,
+  })
+
+  // Update URL when pagination changes
   useEffect(() => {
-    if (!project) return;
-
-    setLoadingPersonas(true);
-    fetchPersonas(project.id)
-      .then((personasArray) => {
-        console.log('Fetched personas:', personasArray); // should log the array with 1 persona
-        setPersonas(personasArray);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingPersonas(false));
-  }, [project]);
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("");
-
-  const handleCreatePersona = async () => {
-    console.log("Creating persona with:", { name, role });
-    if (!project) return;
-
-    try {
-      if(generateWithAI){
-        let persona =  await sendPrompt();
-        await createGeneratedPersona(project.id,persona);
-      }else{
-        await createNewPersona(project.id, name, role);
-      }
-      
-
-      const updatedPersonas = await fetchPersonas(project.id);
-      setPersonas(updatedPersonas);
-    } catch (err: any) {
-      setError(err.message || "Failed to create persona");
-    } finally {
+    if (pagination.currentPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('page', pagination.currentPage.toString())
+      router.replace(`?${params.toString()}`, { scroll: false })
     }
+  }, [pagination.currentPage, currentPage, router, searchParams])
 
-    setIsOpen(false);
-  };
+  const handleDelete = async () => {
+    if (!selectedPersona) return
 
-  const handleDelete = async (personaId: string) => {
-    console.log(personaId);
-    if (!project) return;
-    try {
-      setIsDeleting(personaId);
-      const res = await fetch(`/api/projects/${project.id}/personas/${personaId}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const msg = await res.text();
-        console.error("Failed to delete persona:", msg);
-        alert("Failed to delete persona.");
-        return;
-      }
-
-      console.log("Persona deleted successfully");
-      setOpenDropdown(null);
-
-      const updatedPersonas = await fetchPersonas(project.id);
-      setPersonas(updatedPersonas);
-    } catch (err) {
-      console.error("Error deleting persona:", err);
-      alert("Error deleting persona.");
-    } finally {
-      setIsDeleting(null);
-    }
-
-
-  };
-
-
-  const sendPrompt = async () => {
-    const res = await fetch('/api/ai/generate-persona', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, role: role })
+    deleteMutation.mutate(selectedPersona.id, {
+      onSuccess: () => {
+        toast.success('Persona deleted successfully!')
+        setDeleteDialogOpen(false)
+        setSelectedPersona(null)
+      },
+      onError: (error) => {
+        toast.error(`Failed to delete persona: ${error.message}`)
+      },
     })
-    const data = await res.json()
-    console.log(data.persona);
-    return data.persona
   }
-  
 
   const handlePersonaClick = (persona: Persona) => {
     if (!project) return
     router.push(`/projects/${project.id}/personas/${persona.id}`)
-  };
+  }
 
-  if (isLoading || loadingPersonas) {
+  if (isLoadingProject) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-muted-foreground">Loading...</p>
       </div>
-    );
+    )
   }
 
   if (!project) {
@@ -121,257 +87,86 @@ export default function PersonasPage() {
       <div className="flex items-center justify-center h-full">
         <p className="text-muted-foreground">Project not found</p>
       </div>
-    );
+    )
   }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-red-500">Error: {error}</p>
-      </div>
-    );
-  }
-
-
 
   return (
-    <div className="flex flex-col items-center justify-start h-full p-8 text-center">
-      <div className="rounded-full bg-muted p-6 mb-6">
-        <Users className="h-16 w-16 text-muted-foreground" />
-      </div>
-      <h1 className="text-3xl font-bold mb-4">Personas</h1>
-
-
-      {/* Modal backdrop */}
-      {isOpen && (
-  <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-    {/* Modal box */}
-    <div className="bg-black rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-300">
-      <h2 className="text-xl font-semibold mb-4 text-center">
-        Create New Persona
-      </h2>
-
-      <div className="space-y-3">
-
-        {/* Name */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        {/* Role */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Persona Role</label>
-          <input
-            type="text"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        {/* AI Toggle */}
-        <div className="flex items-center justify-between mt-4">
-          <span className="text-sm font-medium">Generate with AI</span>
-
-          <button
-            onClick={() => setGenerateWithAI(!generateWithAI)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-              generateWithAI ? "bg-blue-600" : "bg-gray-600"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                generateWithAI ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
-        </div>
-
-      </div>
-
-      {/* Buttons */}
-      <div className="flex justify-end mt-6 gap-3">
-        <button
-          onClick={() => setIsOpen(false)}
-          className="px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-700"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleCreatePersona}
-          className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
-        >
+    <FeaturePageLayout
+      title="Personas"
+      description="Define user personas to guide your design decisions"
+      action={
+        <Button onClick={() => setCreateDialogOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
           Create Persona
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
-      <div className="flex flex-wrap gap-4 w-full max-w-4xl justify-start">
-        {/* CREATE PERSONA CARD */}
-        <div
-          onClick={() => setIsOpen(true)}
-          className="p-4 border rounded-lg hover:shadow-lg hover:text-[#DC3C05] cursor-pointer transition flex flex-col items-center justify-center text-center text-muted-foreground"
-        >
-          <span className="text-3xl font-bold mb-1">＋</span>
-          <span className="font-medium">Create Persona</span>
+        </Button>
+      }
+    >
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
         </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">Error: {error instanceof Error ? error.message : 'Failed to load personas'}</p>
+        </div>
+      ) : !personas || personas.length === 0 ? (
+        <FeatureEmptyState
+          icon={Users}
+          title="No personas yet"
+          description="Create your first persona to represent your target users and guide your design decisions."
+        />
+      ) : (
+        <div className="space-y-4">
+          <PersonaList
+            personas={pagination.paginatedItems}
+            onView={handlePersonaClick}
+            onDelete={(persona) => {
+              setSelectedPersona(persona)
+              setDeleteDialogOpen(true)
+            }}
+          />
+          {pagination.totalPages > 1 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
+          )}
+        </div>
+      )}
 
-        {/* EXISTING PERSONAS */}
-        {personas.map((persona) => (
-  <div
-    key={persona.id}
-    className="relative p-2 pr-14 border rounded-lg cursor-pointer transition flex items-center space-x-2"
-  >
-    {/* Dropdown button (top-right corner) */}
-    <div className="absolute top-2 right-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className="h-8 w-8 flex items-center justify-center border-gray-300 rounded-lg focus:outline-none">
-            <MoreVertical className="h-4 w-4 text-gray-100" />
-            <span className="sr-only">Open menu</span>
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="bg-black border border-gray-700 rounded-lg"
-        >
-          <DropdownMenuItem
-            onClick={() => handleDelete(persona.id)}
-            className="text-white hover:bg-gray-800 rounded-lg p-2"
-          >
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-
-    {/* Persona image */}
-    {persona.photo_url && (
-      <img
-        src={persona.photo_url}
-        alt={persona.name}
-        className="w-12 h-12 rounded-full object-cover"
+      {/* Create Persona Dialog */}
+      <PersonaFormDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        projectId={project.id}
+        onSuccess={() => setCreateDialogOpen(false)}
       />
-    )}
 
-    {/* Persona info */}
-    <div onClick={() => handlePersonaClick(persona)}>
-      <h2 className="font-bold text-lg">{persona.name}</h2>
-      <p className="text-muted-foreground text-sm">{persona.role}{persona.age && `, ${persona.age}`}</p>
-    </div>
-  </div>
-))}
-
-
-      </div>
-
-    </div>
-  );
-
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Persona</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </FeaturePageLayout>
+  )
 }
-
-async function fetchPersonas(projectId: string): Promise<Persona[]> {
-  const res = await fetch(`/api/projects/${projectId}/personas`);
-  if (!res.ok) {
-    throw new Error('Failed to fetch personas');
-  }
-  const data: ApiResponse<Persona[]> = await res.json();
-  if (data.error) {
-    throw new Error(data.error.message);
-  }
-  return data.data!;
-}
-
-async function createNewPersona(projectId: string, name: string, role: string) {
-  const res = await fetch(`/api/projects/${projectId}/personas`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      photo_url: null,
-      name: name,
-      role: role,
-      age: null,
-      occupation: '',
-      location: "",
-      gender: "",
-      relationship_status: "",
-      education: "",
-      buzzwords: [],
-      personality_01: 0,
-      personality_02: 0,
-      personality_03: 0,
-      personality_04: 0,
-      motivation: "",
-      goals: [],
-      pain_points: [],
-      skill_01: 0,
-      skill_02: 0,
-      skill_03: 0,
-      metadata: {},
-    }),
-  })
-
-  if (!res.ok) {
-    throw new Error('Failed to create persona')
-  }
-
-  return await res.json()
-}
-
-async function createGeneratedPersona(projectId: string, persona: any) {
-  let agePrefix = "young";
-  if(persona.age < 30){
-    agePrefix = "young";
-  }else if(persona.age > 60){
-    agePrefix = "old";
-  }else{
-    agePrefix = "adult";
-  }
-
-  let genderPrefix = persona.gender == "Male" ? "man" : "woman";
-
-  const res = await fetch(`/api/projects/${projectId}/personas`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      photo_url: `/persona_default_images/${agePrefix}_${genderPrefix}_${persona.skin_tone}.png`,
-      name: persona.name,
-      role: persona.role,
-      age: persona.age,
-      occupation: persona.occupation,
-      location: persona.location,
-      gender: persona.gender,
-      relationship_status: persona.relationship_status,
-      education: persona.education,
-      buzzwords: persona.buzzwords,
-      personality_01: persona.personality_01,
-      personality_02: persona.personality_02,
-      personality_03: persona.personality_03,
-      personality_04: persona.personality_04,
-      motivation: persona.motivation,
-      goals: persona.goals,
-      pain_points: persona.pain_points,
-      skill_01: persona.skill_01,
-      skill_02: persona.skill_02,
-      skill_03: persona.skill_03,
-      metadata: {},
-    }),
-  })
-
-  if (!res.ok) {
-    throw new Error('Failed to create persona')
-  }
-
-  return await res.json()
-}
-

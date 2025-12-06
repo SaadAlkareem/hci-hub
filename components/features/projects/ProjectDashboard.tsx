@@ -1,13 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { LayoutGrid, List, Plus, Search } from 'lucide-react'
 import type { Project, ProjectWithMembers, IsoPhase } from '@/lib/types/database'
 import { ProjectCard } from './ProjectCard'
 import { ProjectList } from './ProjectList'
+import { TablePagination } from '@/components/ui/table-pagination'
+import { usePagination } from '@/lib/hooks/use-pagination'
 
 interface ProjectDashboardProps {
   projects: (Project | ProjectWithMembers)[]
@@ -28,9 +38,42 @@ export function ProjectDashboard({
   onDeleteProject,
   onViewProject,
 }: ProjectDashboardProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [phaseFilter, setPhaseFilter] = useState<IsoPhase | 'all'>('all')
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const [hasRestoredState, setHasRestoredState] = useState(false)
+
+  // Read state from URL params
+  const viewMode = (searchParams.get('view') as ViewMode) || 'grid'
+  const searchQuery = searchParams.get('search') || ''
+  const phaseFilter = (searchParams.get('phase') as IsoPhase | 'all') || 'all'
+  const currentPage = parseInt(searchParams.get('page') || '1', 10)
+
+  // Restore state from sessionStorage on mount
+  useEffect(() => {
+    if (!hasRestoredState && typeof window !== 'undefined') {
+      const savedState = sessionStorage.getItem('projectsPageState')
+      if (savedState) {
+        try {
+          const state = JSON.parse(savedState)
+          const params = new URLSearchParams()
+          if (state.view) params.set('view', state.view)
+          if (state.page && state.page !== '1') params.set('page', state.page)
+          if (state.search) params.set('search', state.search)
+          if (state.phase && state.phase !== 'all') params.set('phase', state.phase)
+
+          const queryString = params.toString()
+          if (queryString) {
+            router.replace(`?${queryString}`, { scroll: false })
+          }
+          // Clear the saved state after restoring
+          sessionStorage.removeItem('projectsPageState')
+        } catch (e) {
+          console.error('Failed to restore project page state:', e)
+        }
+      }
+      setHasRestoredState(true)
+    }
+  }, [hasRestoredState, router])
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch = searchQuery === '' ||
@@ -41,6 +84,51 @@ export function ProjectDashboard({
 
     return matchesSearch && matchesPhase
   })
+
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Project | ProjectWithMembers>({
+    items: filteredProjects,
+    itemsPerPage: 12,
+    initialPage: currentPage,
+  })
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (pagination.currentPage !== currentPage) {
+      params.set('page', pagination.currentPage.toString())
+      router.replace(`?${params.toString()}`, { scroll: false })
+    }
+  }, [pagination.currentPage])
+
+  // Helper function to update URL params
+  const updateURLParams = (updates: Record<string, string>) => {
+    const params = new URLSearchParams(searchParams.toString())
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value) {
+        params.set(key, value)
+      } else {
+        params.delete(key)
+      }
+    })
+    // Reset to page 1 when filters change
+    if ('search' in updates || 'phase' in updates) {
+      params.set('page', '1')
+    }
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }
+
+  const handleSearchChange = (query: string) => {
+    updateURLParams({ search: query })
+  }
+
+  const handlePhaseFilterChange = (phase: IsoPhase | 'all') => {
+    updateURLParams({ phase: phase === 'all' ? '' : phase })
+  }
+
+  const handleViewModeChange = (mode: ViewMode) => {
+    updateURLParams({ view: mode })
+  }
 
   return (
     <div className="space-y-6">
@@ -67,27 +155,28 @@ export function ProjectDashboard({
           <Input
             placeholder="Search projects..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9"
           />
         </div>
         <div className="flex items-center gap-2">
-          <select
-            value={phaseFilter}
-            onChange={(e) => setPhaseFilter(e.target.value as IsoPhase | 'all')}
-            className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="all">All Phases</option>
-            <option value="understand_context">Context of Use</option>
-            <option value="specify_requirements">Requirements</option>
-            <option value="produce_design_solutions">Design Solutions</option>
-            <option value="evaluate_against_requirements">Evaluation</option>
-          </select>
-          <div className="flex items-center border rounded-md">
+          <Select value={phaseFilter} onValueChange={(value) => handlePhaseFilterChange(value as IsoPhase | 'all')}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All Phases" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Phases</SelectItem>
+              <SelectItem value="understand_context">Context of Use</SelectItem>
+              <SelectItem value="specify_requirements">Requirements</SelectItem>
+              <SelectItem value="produce_design_solutions">Design Solutions</SelectItem>
+              <SelectItem value="evaluate_against_requirements">Evaluation</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex items-center border rounded-md bg-card">
             <Button
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setViewMode('grid')}
+              onClick={() => handleViewModeChange('grid')}
               className="rounded-r-none"
             >
               <LayoutGrid className="h-4 w-4" />
@@ -96,7 +185,7 @@ export function ProjectDashboard({
             <Button
               variant={viewMode === 'list' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setViewMode('list')}
+              onClick={() => handleViewModeChange('list')}
               className="rounded-l-none"
             >
               <List className="h-4 w-4" />
@@ -115,24 +204,48 @@ export function ProjectDashboard({
           onCreateProject={onCreateProject}
         />
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onEdit={onEditProject}
-              onDelete={onDeleteProject}
-              onView={onViewProject}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {pagination.paginatedItems.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onEdit={onEditProject}
+                onDelete={onDeleteProject}
+                onView={onViewProject}
+              />
+            ))}
+          </div>
+          {pagination.totalPages > 1 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
             />
-          ))}
+          )}
         </div>
       ) : (
-        <ProjectList
-          projects={filteredProjects}
-          onEdit={onEditProject}
-          onDelete={onDeleteProject}
-          onView={onViewProject}
-        />
+        <div className="space-y-4">
+          <ProjectList
+            projects={pagination.paginatedItems}
+            onEdit={onEditProject}
+            onDelete={onDeleteProject}
+            onView={onViewProject}
+          />
+          {pagination.totalPages > 1 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
+          )}
+        </div>
       )}
     </div>
   )

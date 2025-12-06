@@ -12,7 +12,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 5 * 60 * 1000, // 5 minutes
             gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
-            refetchOnWindowFocus: true,
+            refetchOnWindowFocus: false, // No refetch on tab switch
             retry: 1,
           },
         },

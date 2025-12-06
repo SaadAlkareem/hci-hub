@@ -1,12 +1,6 @@
 'use client'
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { UserJourneyMapForm } from './UserJourneyMapForm'
 
 interface UserJourneyMapFormDialogProps {
@@ -21,20 +15,18 @@ export function UserJourneyMapFormDialog({
   projectId,
 }: UserJourneyMapFormDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Create User Journey Map</DialogTitle>
-          <DialogDescription>
-            Create a new user journey map to visualize the user experience across different stages.
-            Choose a template to get started quickly.
-          </DialogDescription>
-        </DialogHeader>
-        <UserJourneyMapForm
-          projectId={projectId}
-          onSuccess={() => onOpenChange(false)}
-        />
-      </DialogContent>
-    </Dialog>
+    <FeatureFormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Create User Journey Map"
+      description="Create a new user journey map to visualize the user experience across different stages. Choose a template to get started quickly."
+      showFooter={false}
+      maxWidth="3xl"
+    >
+      <UserJourneyMapForm
+        projectId={projectId}
+        onSuccess={() => onOpenChange(false)}
+      />
+    </FeatureFormDialog>
   )
 }

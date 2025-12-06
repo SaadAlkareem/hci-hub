@@ -130,7 +130,8 @@ For each journey stage, provide:
 4. **Thoughts:** 3-5 thoughts/questions ${persona.name} would have (as array, max 5 items, 50 chars each)
 5. **Emotions:** A decimal rating from 1.0-5.0 (e.g., 3.7, 4.2) representing ${persona.name}'s emotional state. Use decimals for precision (1.0=very negative, 5.0=very positive)
 6. **Pain Points:** 3-5 specific pain points ${persona.name} experiences (as array, max 5 items, 50 chars each)
-7. **Touchpoints:** 3-5 touchpoints/channels ${persona.name} interacts with (as array, max 5 items, 50 chars each)
+7. **Opportunities:** For EACH pain point above, provide a corresponding solution approach or opportunity to address it (as array, same number as pain points, 50 chars each). These should be actionable improvements or solutions.
+8. **Touchpoints:** 3-5 touchpoints/channels ${persona.name} interacts with (as array, max 5 items, 50 chars each)
 
 ---
 

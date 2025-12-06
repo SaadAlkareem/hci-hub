@@ -17,13 +17,9 @@ import {
   UserStoryForm,
 } from "@/components/features/user-stories";
 import { UserStoryFormEnhanced } from "@/components/features/user-stories";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FeaturePageLayout } from "@/components/shared/FeaturePageLayout";
+import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog";
+import { FeatureEmptyState } from "@/components/shared/FeatureEmptyState";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, AlertTriangle, Loader2 } from "lucide-react";
+import { ExternalLink, AlertTriangle, Loader2, Plus, BookOpen } from "lucide-react";
 import type { UserStory } from "@/lib/types/database";
 
 export default function UserStoriesPage() {
@@ -174,72 +170,77 @@ export default function UserStoriesPage() {
   };
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">User Stories</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage and organize your project requirements
-          </p>
+    <FeaturePageLayout
+      title="User Stories"
+      description="Manage and organize your project requirements"
+      action={
+        <Button onClick={handleCreateStory}>
+          <Plus className="mr-2 h-4 w-4" />
+          Create User Story
+        </Button>
+      }
+    >
+      {storiesLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
         </div>
-        <Button onClick={handleCreateStory}>Create User Story</Button>
-      </div>
-
-      {/* User Stories Table */}
-      <UserStoriesTable
-        projectId={project.id}
-        stories={userStories}
-        isLoading={storiesLoading}
-        onEdit={handleEditStory}
-        onDelete={handleDeleteStory}
-        onView={handleViewStory}
-        enableDragDrop={true}
-      />
+      ) : !userStories || userStories.length === 0 ? (
+        <FeatureEmptyState
+          icon={BookOpen}
+          title="No user stories yet"
+          description="Create your first user story to define what your users need and why."
+        />
+      ) : (
+        <UserStoriesTable
+          projectId={project.id}
+          stories={userStories}
+          onEdit={handleEditStory}
+          onDelete={handleDeleteStory}
+          onView={handleViewStory}
+          enableDragDrop={true}
+        />
+      )}
 
       {/* Create User Story Dialog */}
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Create New User Story</DialogTitle>
-            <DialogDescription>
-              Add a new user story to your project. Toggle between manual entry
-              and AI generation.
-            </DialogDescription>
-          </DialogHeader>
-          <UserStoryFormEnhanced
-            projectId={project.id}
-            availableStories={userStories}
-            onSubmit={handleCreateSubmit}
-            isSubmitting={createMutation.isPending}
-            submitLabel="Create User Story"
-          />
-        </DialogContent>
-      </Dialog>
+      <FeatureFormDialog
+        open={showCreateDialog}
+        onOpenChange={setShowCreateDialog}
+        title="Create New User Story"
+        description="Add a new user story to your project. Toggle between manual entry and AI generation."
+        showFooter={false}
+        maxWidth="3xl"
+      >
+        <UserStoryFormEnhanced
+          projectId={project.id}
+          availableStories={userStories}
+          onSubmit={handleCreateSubmit}
+          isSubmitting={createMutation.isPending}
+          submitLabel="Create User Story"
+        />
+      </FeatureFormDialog>
 
       {/* Edit User Story Dialog */}
-      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit User Story</DialogTitle>
-            <DialogDescription>
-              Update the user story details.
-            </DialogDescription>
-          </DialogHeader>
-          {selectedStory && (
-            <UserStoryForm
-              projectId={project.id}
-              defaultValues={selectedStory}
-              availableStories={userStories.filter(
-                (s) => s.id !== selectedStory.id
-              )}
-              onSubmit={handleEditSubmit}
-              isSubmitting={updateMutation.isPending}
-              submitLabel="Update User Story"
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      <FeatureFormDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        title="Edit User Story"
+        description="Update the user story details."
+        showFooter={false}
+        maxWidth="3xl"
+      >
+        {selectedStory && (
+          <UserStoryForm
+            projectId={project.id}
+            defaultValues={selectedStory}
+            availableStories={userStories.filter(
+              (s) => s.id !== selectedStory.id
+            )}
+            onSubmit={handleEditSubmit}
+            isSubmitting={updateMutation.isPending}
+            submitLabel="Update User Story"
+          />
+        )}
+      </FeatureFormDialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
@@ -340,6 +341,6 @@ export default function UserStoriesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </FeaturePageLayout>
   );
 }

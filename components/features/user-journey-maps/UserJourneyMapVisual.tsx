@@ -98,45 +98,44 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       <div className="w-full overflow-x-auto pb-4">
         <div className="min-w-max">
           {/* Grid Container */}
-          <div className="grid gap-0 border rounded-lg overflow-hidden bg-background"
+          <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
                style={{
                  gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
                }}>
 
             {/* Header Row - Stage Names */}
-            <div className="bg-muted/50 p-4 border-b border-r font-semibold sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-semibold sticky left-0 z-10">
               Journey Stages
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="bg-primary/5 p-4 border-b border-r last:border-r-0">
+              <div key={index} className="bg-primary p-4 border-b border-r last:border-r-0">
                 <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="outline" className="text-xs">Stage {index + 1}</Badge>
+                  <Badge variant="outline" className="text-xs bg-white/20 border-white/30 text-white">Stage {index + 1}</Badge>
                   <EmotionIcon value={stage.emotions} />
                 </div>
-                <h3 className="font-bold text-sm mb-1.5 leading-tight">{stage.name}</h3>
-                <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">{stage.description}</p>
+                <h3 className="font-bold text-sm mb-1.5 leading-tight text-white">{stage.name}</h3>
+                <p className="text-xs text-white/90 line-clamp-3 leading-relaxed">{stage.description}</p>
               </div>
             ))}
 
             {/* Touchpoints Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">📍</span>
                 Touchpoints
               </span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-background">
+              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-card">
                 {stage.touchpoints.length > 0 ? (
-                  <div className="space-y-1.5">
+                  <ul className="space-y-1.5">
                     {stage.touchpoints.map((touchpoint, i) => (
-                      <div key={i}>
-                        <Badge variant="secondary" className="text-xs">
-                          {touchpoint}
-                        </Badge>
-                      </div>
+                      <li key={i} className="text-xs flex items-start gap-1.5">
+                        <span className="text-primary mt-0.5 font-bold">•</span>
+                        <span className="leading-relaxed">{touchpoint}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : (
                   <span className="text-xs text-muted-foreground italic">No touchpoints</span>
                 )}
@@ -144,14 +143,14 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             ))}
 
             {/* Actions Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">⚡</span>
                 Actions
               </span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-background">
+              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-card">
                 {stage.actions.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.actions.map((action, i) => (
@@ -168,14 +167,14 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             ))}
 
             {/* Thoughts Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">💭</span>
                 Thoughts
               </span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-blue-50/30 dark:bg-blue-950/10">
+              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-card">
                 {stage.thoughts.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.thoughts.map((thought, i) => (
@@ -191,19 +190,19 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             ))}
 
             {/* Pain Points Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center text-destructive sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">⚠️</span>
                 Pain Points
               </span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-destructive/5">
+              <div key={index} className="p-4 border-b border-r last:border-r-0 bg-card">
                 {stage.painPoints.length > 0 ? (
                   <ul className="space-y-1.5">
                     {stage.painPoints.map((pain, i) => (
-                      <li key={i} className="text-xs flex items-start gap-1.5 text-destructive">
-                        <span className="mt-0.5">⚠</span>
+                      <li key={i} className="text-xs flex items-start gap-1.5">
+                        <span className="text-primary mt-0.5 font-bold">•</span>
                         <span className="leading-relaxed">{pain}</span>
                       </li>
                     ))}
@@ -215,7 +214,7 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             ))}
 
             {/* Emotional Curve Row */}
-            <div className="bg-muted/30 p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
+            <div className="bg-muted p-4 border-b border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">📈</span>
                 Emotional Curve
@@ -367,21 +366,24 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             </div>
 
             {/* Opportunities Row */}
-            <div className="bg-muted/30 p-4 border-r font-medium text-sm flex items-center sticky left-0 z-10">
+            <div className="bg-muted p-4 border-r font-medium text-sm flex items-center sticky left-0 z-10">
               <span className="flex items-center gap-2">
                 <span className="text-lg">💡</span>
                 Opportunities
               </span>
             </div>
             {stages.map((stage, index) => (
-              <div key={index} className="p-4 border-r last:border-r-0 bg-green-500/5">
+              <div key={index} className="p-4 border-r last:border-r-0 bg-card">
                 <div className="text-xs space-y-1.5">
-                  <p className="text-green-700 dark:text-green-400 font-medium">
-                    💡 Enhance {stage.name.toLowerCase()}
-                  </p>
-                  {stage.painPoints.length > 0 && (
-                    <p className="text-muted-foreground leading-relaxed">
-                      Address {stage.painPoints.length} pain point{stage.painPoints.length > 1 ? 's' : ''} to improve experience
+                  {stage.opportunities && stage.opportunities.length > 0 ? (
+                    stage.opportunities.map((opportunity, oppIndex) => (
+                      <p key={oppIndex} className="text-green-700 dark:text-green-400 font-medium leading-relaxed">
+                        • {opportunity}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground italic">
+                      No opportunities identified
                     </p>
                   )}
                 </div>

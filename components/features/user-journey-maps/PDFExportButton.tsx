@@ -33,8 +33,12 @@ export function PDFExportButton({ journeyMap, persona, userStories = [], variant
   const { toast } = useToast()
 
   const hasMoreThanTwoStories = userStories.length > 2
+  // Export is only available when persona is loaded (not null or undefined)
+  const isDataLoaded = persona !== null && persona !== undefined
 
   const handleExportClick = () => {
+    if (!isDataLoaded) return
+
     if (hasMoreThanTwoStories) {
       setShowWarningDialog(true)
     } else {
@@ -159,10 +163,11 @@ export function PDFExportButton({ journeyMap, persona, userStories = [], variant
         variant={variant}
         size={size}
         onClick={handleExportClick}
-        disabled={isExporting}
+        disabled={isExporting || !isDataLoaded}
+        title={!isDataLoaded ? 'Loading data...' : undefined}
       >
         <FileDown className="h-4 w-4 mr-2" />
-        {isExporting ? 'Exporting...' : 'Export PDF'}
+        {isExporting ? 'Exporting...' : !isDataLoaded ? 'Loading...' : 'Export PDF'}
       </Button>
 
       {/* Warning Dialog */}

@@ -71,7 +71,7 @@ export const updateProjectSchema = z.object({
 // Query parameters for GET /api/projects
 export const getProjectsQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().positive().max(100).optional().default(10),
+  limit: z.coerce.number().int().positive().max(100).optional().default(100),
   sort: z.enum(['created_at', 'updated_at', 'start_date', 'name']).optional().default('created_at'),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
   phase: isoPhaseSchema.optional(),

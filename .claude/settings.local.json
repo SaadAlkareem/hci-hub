@@ -19,7 +19,13 @@
       "SlashCommand(/create-spec)",
       "Bash(git commit:*)",
       "Bash(git checkout:*)",
-      "Bash(gh pr create:*)"
+      "Bash(gh pr create:*)",
+      "Bash(git rebase:*)",
+      "Bash(cat:*)",
+      "Bash(GIT_EDITOR=true git rebase:*)",
+      "Bash(git reset:*)",
+      "Bash(npx eslint:*)",
+      "Bash(timeout 30 npm run dev:*)"
     ],
     "deny": [],
     "ask": []

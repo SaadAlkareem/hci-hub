@@ -87,7 +87,7 @@ export function MockupForm({
 
   const form = useForm<MockupFormValues>({
     resolver: zodResolver(mockupFormSchema),
-    mode: "onBlur",
+    mode: "onSubmit",
     defaultValues: mockup
       ? {
           title: mockup.title,

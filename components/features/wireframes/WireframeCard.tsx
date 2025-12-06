@@ -1,15 +1,28 @@
+'use client'
+
 import React from 'react'
 import { Wireframe } from '@/lib/types/database'
-import { FileText, Figma, Image as ImageIcon, Trash2, Eye } from 'lucide-react'
+import { FileText, Figma, Image as ImageIcon, Trash2, Eye, MoreVertical, Pencil } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 interface WireframeCardProps {
   wireframe: Wireframe
   onClick: () => void
   onDelete: (e: React.MouseEvent) => void
+  onEdit?: (wireframe: Wireframe) => void
 }
 
-export function WireframeCard({ wireframe, onClick, onDelete }: WireframeCardProps) {
-  // Storageの画像URLを生成
+export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: WireframeCardProps) {
+  // Storage画像URLを生成
   const getImageUrl = (path: string) => {
     const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     if (!baseUrl) return ''
@@ -20,22 +33,20 @@ export function WireframeCard({ wireframe, onClick, onDelete }: WireframeCardPro
   const renderThumbnail = () => {
     if (wireframe.type === 'upload' && wireframe.file_type === 'image' && wireframe.file_path) {
       return (
-        <div className="w-full h-full relative bg-gray-100 dark:bg-gray-800">
+        <div className="w-full h-full relative bg-muted">
           <img
             src={getImageUrl(wireframe.file_path)}
             alt={wireframe.title}
             className="w-full h-full object-cover"
             loading="lazy"
           />
-          {/* ホバー時のオーバーレイ */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
         </div>
       )
     }
 
     // 画像以外の場合のアイコン表示
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-50 dark:bg-gray-800/50 text-gray-400">
+      <div className="w-full h-full flex items-center justify-center bg-muted/50 text-muted-foreground">
         {wireframe.file_type === 'pdf' ? (
           <FileText className="w-12 h-12 text-red-500" />
         ) : wireframe.type === 'figma' ? (
@@ -47,58 +58,75 @@ export function WireframeCard({ wireframe, onClick, onDelete }: WireframeCardPro
     )
   }
 
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-radix-dropdown-menu-trigger]')) {
+      return
+    }
+    onClick()
+  }
+
   return (
-    <div 
-      className="group relative flex flex-col border rounded-lg overflow-hidden bg-white dark:bg-gray-900 hover:shadow-md transition-all cursor-pointer dark:border-gray-800"
-      onClick={onClick}
+    <Card
+      className="flex flex-col h-full hover:shadow-lg transition-shadow duration-200 cursor-pointer"
+      onClick={handleCardClick}
     >
-      {/* --- サムネイルエリア (アスペクト比 16:9) --- */}
-      <div className="aspect-video w-full border-b dark:border-gray-800 overflow-hidden relative">
-        {renderThumbnail()}
-        
-        {/* ホバー時に表示されるアクションボタン */}
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-          <button
-            onClick={onDelete}
-            className="p-1.5 bg-white text-red-600 rounded-md shadow-sm hover:bg-red-50 border border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-red-400 dark:hover:bg-gray-700"
-            title="Delete wireframe"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium truncate">{wireframe.title}</CardTitle>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className="h-8 w-8 p-0"
+              data-radix-dropdown-menu-trigger
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="sr-only">Open menu</span>
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onClick(); }}>
+              <Eye className="mr-2 h-4 w-4" />
+              View
+            </DropdownMenuItem>
+            {onEdit && (
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(wireframe); }}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-red-600 focus:text-red-600 dark:text-red-500 dark:focus:text-red-500"
+              onClick={(e) => { e.stopPropagation(); onDelete(e); }}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardHeader>
 
-        {/* 真ん中に「View」ボタンを表示 */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          <span className="bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
-            <Eye className="w-3 h-3" /> View
-          </span>
+      <CardContent className="flex-grow pt-0 flex flex-col gap-2">
+        <div className="aspect-video w-full rounded overflow-hidden">
+          {renderThumbnail()}
         </div>
-      </div>
+        <p className="text-xs text-muted-foreground">
+          {new Date(wireframe.created_at).toLocaleDateString()}
+        </p>
+      </CardContent>
 
-      {/* --- 情報エリア --- */}
-      <div className="p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-medium text-sm text-gray-900 dark:text-gray-100 line-clamp-1">
-              {wireframe.title}
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              {new Date(wireframe.created_at).toLocaleDateString()}
-            </p>
-          </div>
-          <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-gray-100 text-gray-600 rounded border dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700">
-            v{wireframe.version}
-          </span>
-        </div>
-
-        {/* ユーザーストーリー紐付けバッジ */}
+      <CardFooter className="pt-2 flex items-center gap-2">
+        <Badge variant="outline" className="text-xs">
+          v{wireframe.version}
+        </Badge>
         {wireframe.user_story_id && (
-          <div className="mt-2 flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded w-fit">
-            <FileText className="w-3 h-3" />
+          <Badge variant="secondary" className="text-xs">
+            <FileText className="mr-1 h-3 w-3" />
             Linked Story
-          </div>
+          </Badge>
         )}
-      </div>
-    </div>
+      </CardFooter>
+    </Card>
   )
 }

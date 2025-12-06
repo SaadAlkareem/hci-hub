@@ -1,20 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ArrowLeft } from 'lucide-react';
+import { Plus, ArrowLeft, Layers } from 'lucide-react';
 import {
   useMockups,
-  useCreateMockup,
-  useUpdateMockup,
   useDeleteMockup,
 } from '@/lib/hooks/use-mockups';
 import {
-  MockupCard,
   MockupFormDialog,
   MockupViewer,
+  MockupList,
 } from '@/components/features/mockups';
+import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout';
+import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState';
 import type { Mockup } from '@/lib/types/database';
 import {
   AlertDialog,
@@ -26,6 +27,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { TablePagination } from '@/components/ui/table-pagination';
+import { usePagination } from '@/lib/hooks/use-pagination';
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -36,6 +39,10 @@ export default function MockupsPage({
   // ✅ React.use() で Promise を解決
   const { projectId } = React.use(params);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+
   // --- (1) State Management ---
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -45,9 +52,23 @@ export default function MockupsPage({
 
   // --- (2) Data Fetching & Mutations ---
   const { data: mockups, isLoading, error } = useMockups(projectId);
-  const createMutation = useCreateMockup(projectId);
-  const updateMutation = useUpdateMockup(projectId, selectedMockup?.id || '');
   const deleteMutation = useDeleteMockup(projectId);
+
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<Mockup>({
+    items: mockups || [],
+    itemsPerPage: 12,
+    initialPage: currentPage,
+  });
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    if (pagination.currentPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('page', pagination.currentPage.toString());
+      router.replace(`?${params.toString()}`, { scroll: false });
+    }
+  }, [pagination.currentPage, currentPage, router, searchParams]);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -102,48 +123,49 @@ export default function MockupsPage({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Mockups</h1>
+    <FeaturePageLayout
+      title="Mockups"
+      description="Manage high-fidelity designs and prototypes"
+      action={
         <Button onClick={handleOpenCreateDialog}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Mockup
+          <Plus className="mr-2 h-4 w-4" />
+          Create Mockup
         </Button>
-      </div>
-
-      {isLoading && <p>Loading mockups...</p>}
-
-      {error && <p className="text-red-600">Error loading mockups: {error.message}</p>}
-
-      {!isLoading && !error && (
-        <>
-          {mockups?.length === 0 && (
-            <div className="text-center py-12 border-2 border-dashed rounded-lg">
-              <h2 className="text-xl font-semibold mb-2">No mockups found</h2>
-              <p className="text-slate-600 dark:text-slate-400 mb-4">
-                Get started by adding your first Figma mockup.
-              </p>
-              <Button onClick={handleOpenCreateDialog}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Mockup
-              </Button>
-            </div>
+      }
+    >
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">Error: {error instanceof Error ? error.message : 'Failed to load mockups'}</p>
+        </div>
+      ) : !mockups || mockups.length === 0 ? (
+        <FeatureEmptyState
+          icon={Layers}
+          title="No mockups yet"
+          description="Get started by adding your first Figma mockup to document your design progress."
+        />
+      ) : (
+        <div className="space-y-4">
+          <MockupList
+            mockups={pagination.paginatedItems}
+            onView={handleViewMockup}
+            onEdit={handleOpenEditDialog}
+            onDelete={handleOpenDeleteDialog}
+          />
+          {pagination.totalPages > 1 && (
+            <TablePagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
+            />
           )}
-
-          {mockups && mockups.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {mockups.map((mockup) => (
-                <MockupCard
-                  key={mockup.id}
-                  mockup={mockup}
-                  onView={() => handleViewMockup(mockup)}
-                  onEdit={() => handleOpenEditDialog(mockup)}
-                  onDelete={() => handleOpenDeleteDialog(mockup)}
-                />
-              ))}
-            </div>
-          )}
-        </>
+        </div>
       )}
 
       {/* Dialogs */}
@@ -186,6 +208,6 @@ export default function MockupsPage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </FeaturePageLayout>
   );
 }

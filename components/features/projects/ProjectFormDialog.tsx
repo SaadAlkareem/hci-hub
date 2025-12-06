@@ -4,14 +4,8 @@ import * as React from "react"
 import { useState } from "react"
 import { toast } from "sonner"
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { DialogTrigger } from "@/components/ui/dialog"
+import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog"
 import { ProjectForm, type ProjectFormValues } from "./ProjectForm"
 import { useCreateProject, useUpdateProject } from "@/lib/hooks/use-projects"
 import type { Project } from "@/lib/types/database"
@@ -89,30 +83,24 @@ export function ProjectFormDialog({
   const isLoading = createMutation.isPending || updateMutation.isPending
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {isEditMode ? 'Edit Project' : 'Create New Project'}
-          </DialogTitle>
-          <DialogDescription>
-            {isEditMode
-              ? 'Update your project details and track progress through the ISO 9241-210 phases.'
-              : 'Create a new HCI project and start tracking your human-centered design process.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="mt-4">
-          <ProjectForm
-            project={project}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            isLoading={isLoading}
-          />
-        </div>
-      </DialogContent>
-    </Dialog>
+    <FeatureFormDialog
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      title={isEditMode ? 'Edit Project' : 'Create New Project'}
+      description={
+        isEditMode
+          ? 'Update your project details and track progress through the ISO 9241-210 phases.'
+          : 'Create a new HCI project and start tracking your human-centered design process.'
+      }
+      maxWidth="3xl"
+      showFooter={false}
+    >
+      <ProjectForm
+        project={project}
+        onSubmit={handleSubmit}
+        onCancel={handleCancel}
+        isLoading={isLoading}
+      />
+    </FeatureFormDialog>
   )
 }
