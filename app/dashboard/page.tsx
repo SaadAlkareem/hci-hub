@@ -94,16 +94,18 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b">
+    <div className="min-h-screen bg-background">
+      <header className={`shadow-md border-b border-border bg-card`}>
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold">HCI Hub</h1>
+            <h1 className="text-2xl font-bold">
+                <span className="text-primary">HCI</span> Hub
+            </h1>
             <p className="text-sm text-muted-foreground">
               Hello, {profile.full_name}!
             </p>
           </div>
-          <Button onClick={handleLogout} variant="outline">
+          <Button onClick={handleLogout}>
             Logout
           </Button>
         </div>

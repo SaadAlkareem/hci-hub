@@ -20,7 +20,6 @@ export function UserStoryCard({ story, onClick }: UserStoryCardProps) {
 
   return (
     <Card
-      className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer"
       onClick={handleClick}
     >
       <CardHeader className="pb-3">

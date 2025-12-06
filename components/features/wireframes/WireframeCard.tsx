@@ -67,7 +67,6 @@ export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: Wirefram
 
   return (
     <Card
-      className="flex flex-col h-full hover:shadow-lg transition-shadow duration-200 cursor-pointer"
       onClick={handleCardClick}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

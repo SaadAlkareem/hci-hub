@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Smile, Frown, Meh } from 'lucide-react'
 import { useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapVisualProps {
   journeyMap: UserJourneyMap
@@ -17,7 +18,7 @@ function EmotionIcon({ value }: { value: number }) {
 }
 
 export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) {
-  const stages = journeyMap.stages
+  const stages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
 
   // Calculate emotion curve path for SVG
   const emotionCurvePath = useMemo(() => {
@@ -95,13 +96,17 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
       <Separator />
 
       {/* Visual Journey Map Grid */}
-      <div className="w-full overflow-x-auto pb-4">
-        <div className="min-w-max">
-          {/* Grid Container */}
-          <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
-               style={{
-                 gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
-               }}>
+      <div className="relative w-full">
+        <div className="w-full overflow-x-auto pb-4 scroll-smooth" style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'hsl(var(--primary)) transparent'
+        }}>
+          <div className="min-w-max">
+            {/* Grid Container */}
+            <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
+                 style={{
+                   gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
+                 }}>
 
             {/* Header Row - Stage Names */}
             <div className="bg-muted p-4 border-b border-r font-semibold sticky left-0 z-10">
@@ -374,22 +379,24 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             </div>
             {stages.map((stage, index) => (
               <div key={index} className="p-4 border-r last:border-r-0 bg-card">
-                <div className="text-xs space-y-1.5">
+                <ul className="space-y-1.5">
                   {stage.opportunities && stage.opportunities.length > 0 ? (
                     stage.opportunities.map((opportunity, oppIndex) => (
-                      <p key={oppIndex} className="text-green-700 dark:text-green-400 font-medium leading-relaxed">
-                        • {opportunity}
-                      </p>
+                      <li key={oppIndex} className="text-xs flex items-start gap-1.5">
+                        <span className="text-primary mt-0.5 font-bold">•</span>
+                        <span className="leading-relaxed">{opportunity}</span>
+                      </li>
                     ))
                   ) : (
-                    <p className="text-muted-foreground italic">
+                    <li className="text-xs text-muted-foreground italic list-none">
                       No opportunities identified
-                    </p>
+                    </li>
                   )}
-                </div>
+                </ul>
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>

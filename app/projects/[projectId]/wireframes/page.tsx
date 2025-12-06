@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { Plus, ArrowLeft, Layers } from 'lucide-react'
+import { Plus, Layers, Download, ExternalLink, Maximize, Minimize } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   WireframeViewer,
   WireframeList,
@@ -12,6 +13,7 @@ import { useWireframes, useDeleteWireframe } from '@/lib/hooks/use-wireframes'
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import { Button } from '@/components/ui/button'
+import { BackButton } from '@/components/ui/back-button'
 import { Wireframe } from '@/lib/types/database'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
@@ -27,6 +29,8 @@ export default function ProjectWireframesPage() {
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const viewerRef = useRef<HTMLDivElement>(null)
 
   // --- データ取得 & 削除フック ---
   const { data: wireframes, isLoading, error } = useWireframes(projectId)
@@ -48,6 +52,32 @@ export default function ProjectWireframesPage() {
     }
   }, [pagination.currentPage, currentPage, router, searchParams])
 
+  // Fullscreen toggle function
+  const toggleFullscreen = () => {
+    if (!viewerRef.current) return
+
+    if (!document.fullscreenElement) {
+      viewerRef.current.requestFullscreen().catch((err) => {
+        toast.error(`Failed to enter fullscreen: ${err.message}`)
+      })
+      setIsFullscreen(true)
+    } else {
+      document.exitFullscreen()
+      setIsFullscreen(false)
+    }
+  }
+
+  // Listen for fullscreen changes (ESC key, etc.)
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement)
+    }
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+    }
+  }, [])
+
   // --- イベントハンドラ ---
   
   const handleDelete = async (e: React.MouseEvent, id: string) => {
@@ -64,16 +94,67 @@ export default function ProjectWireframesPage() {
 
   // 1. 詳細画面 (Viewer)
   if (viewingWireframe) {
+    // Helper function to get storage URL
+    const getStorageUrl = (path: string) => {
+      const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (!baseUrl) return ''
+      return `${baseUrl}/storage/v1/object/public/wireframes/${path}`
+    }
+
+    const fileUrl = viewingWireframe.file_path ? getStorageUrl(viewingWireframe.file_path) : ''
+
     return (
-      <div className="space-y-4">
-        <button
-          onClick={() => setViewingWireframe(null)}
-          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to list
-        </button>
-        <WireframeViewer wireframe={viewingWireframe} />
+      <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+        <div className="mb-4 flex items-center gap-3 px-2">
+          <BackButton onClick={() => setViewingWireframe(null)} />
+          {viewingWireframe.type === 'upload' && fileUrl && (
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+            >
+              <a
+                href={fileUrl}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download
+              </a>
+            </Button>
+          )}
+          {viewingWireframe.type === 'figma' && viewingWireframe.figma_url && (
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+            >
+              <a
+                href={viewingWireframe.figma_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Open in Figma
+              </a>
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+            {isFullscreen ? (
+              <>
+                <Minimize className="h-4 w-4 mr-2" />
+                Exit Fullscreen
+              </>
+            ) : (
+              <>
+                <Maximize className="h-4 w-4 mr-2" />
+                Fullscreen
+              </>
+            )}
+          </Button>
+        </div>
+        <WireframeViewer wireframe={viewingWireframe} viewerRef={viewerRef} />
       </div>
     )
   }
