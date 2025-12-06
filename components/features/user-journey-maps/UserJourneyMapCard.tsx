@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useDeleteUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
+import { JourneyStageTracker } from './JourneyStageTracker'
 
 interface UserJourneyMapCardProps {
   journeyMap: UserJourneyMap
@@ -130,16 +131,8 @@ export function UserJourneyMapCard({ journeyMap }: UserJourneyMapCardProps) {
               )}
             </div>
 
-            {/* Preview of stage names */}
-            <div className="flex flex-wrap gap-1 text-sm text-muted-foreground">
-              {sortedStages.slice(0, 4).map((stage, index) => (
-                <span key={index}>
-                  {stage.name}
-                  {index < Math.min(3, sortedStages.length - 1) && ' →'}
-                </span>
-              ))}
-              {sortedStages.length > 4 && <span>...</span>}
-            </div>
+            {/* Journey Stage Progress Circles */}
+            <JourneyStageTracker stages={sortedStages} />
 
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
               <Calendar className="h-4 w-4" />
