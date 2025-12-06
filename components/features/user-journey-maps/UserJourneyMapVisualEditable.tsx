@@ -623,15 +623,15 @@ export function UserJourneyMapVisualEditable({
                 <div className="flex flex-col gap-2 items-center">
                   <div className="flex items-center gap-1.5">
                     <Smile className="h-3 w-3 text-green-500" />
-                    <span className="text-xs text-muted-foreground">4-5 Satisfied</span>
+                    <span className="text-xs text-muted-foreground">3.5 - 5 Satisfied</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Meh className="h-3 w-3 text-yellow-500" />
-                    <span className="text-xs text-muted-foreground">3 Neutral</span>
+                    <span className="text-xs text-muted-foreground">2.5 - 3.4 Neutral</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Frown className="h-3 w-3 text-red-500" />
-                    <span className="text-xs text-muted-foreground">1-2 Frustrated</span>
+                    <span className="text-xs text-muted-foreground">1 - 2.4 Frustrated</span>
                   </div>
                 </div>
               </div>
