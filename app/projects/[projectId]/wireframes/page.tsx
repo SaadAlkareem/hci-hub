@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { Plus, ArrowLeft, Layers } from 'lucide-react'
+import { Plus, Layers } from 'lucide-react'
 import {
   WireframeViewer,
   WireframeList,
@@ -12,6 +12,7 @@ import { useWireframes, useDeleteWireframe } from '@/lib/hooks/use-wireframes'
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import { Button } from '@/components/ui/button'
+import { BackButton } from '@/components/ui/back-button'
 import { Wireframe } from '@/lib/types/database'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
@@ -66,13 +67,7 @@ export default function ProjectWireframesPage() {
   if (viewingWireframe) {
     return (
       <div className="space-y-4">
-        <button
-          onClick={() => setViewingWireframe(null)}
-          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to list
-        </button>
+        <BackButton onClick={() => setViewingWireframe(null)} />
         <WireframeViewer wireframe={viewingWireframe} />
       </div>
     )

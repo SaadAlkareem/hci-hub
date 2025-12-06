@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/ui/back-button";
 import { ApiResponse, Persona } from "@/lib/types/database";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProgressBar from "@/components/ui/progress-bar";
@@ -187,9 +188,7 @@ export default function PersonaDetailPage() {
 
               <div className="flex justify-between items-center mt-4">
         {/* Left-aligned back button */}
-        <Button variant="ghost" className="bg-[#DC3C05]" onClick={() => router.back()}>
-          ← Back
-        </Button>
+        <BackButton/>
 
         {/* Right-aligned buttons */}
         <div className="flex gap-2">

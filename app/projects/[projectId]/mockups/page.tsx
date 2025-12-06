@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Layers } from 'lucide-react';
+import { BackButton } from '@/components/ui/back-button';
+import { Plus, Layers } from 'lucide-react';
 import {
   useMockups,
   useDeleteMockup,
@@ -113,10 +114,7 @@ export default function MockupsPage({
   if (viewingMockup) {
     return (
       <div className="space-y-4">
-        <Button variant="outline" size="sm" onClick={handleCloseViewer}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to List
-        </Button>
+        <BackButton onClick={handleCloseViewer} />
         <MockupViewer mockup={viewingMockup} />
       </div>
     );

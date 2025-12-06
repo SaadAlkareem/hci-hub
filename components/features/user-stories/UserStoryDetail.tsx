@@ -23,7 +23,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  ArrowLeft,
   Edit,
   Trash2,
   Target,
@@ -36,6 +35,7 @@ import { format } from "date-fns";
 import type { UserStory } from "@/lib/types/database";
 import { UserStoryForm } from "./UserStoryForm";
 import { DependencyList } from "./DependencyList";
+import { BackButton } from "@/components/ui/back-button";
 import {
   useUserStories,
   useUserStoryJourneyMapDependencies,
@@ -136,10 +136,7 @@ export function UserStoryDetail({
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={handleBack}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to List
-          </Button>
+          <BackButton onClick={handleBack} />
         </div>
 
         <Card>
@@ -177,10 +174,7 @@ export function UserStoryDetail({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={handleBack}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to List
-        </Button>
+        <BackButton onClick={handleBack} />
         <div className="flex items-center gap-2">
           {onUpdate && (
             <Button variant="outline" size="sm" onClick={handleEdit}>
