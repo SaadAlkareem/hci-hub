@@ -17,6 +17,9 @@ export default function UserJourneyMapDetailPage() {
   const journeyMapId = params.journeyMapId as string
   const [currentJourneyMap, setCurrentJourneyMap] = useState<UserJourneyMap | null>(null)
 
+  // NEW: track whether the editable view is in edit mode
+  const [isEditing, setIsEditing] = useState(false)
+
   // Fetch data
   const { data: journeyMaps, isLoading, error } = useUserJourneyMaps(projectId)
   const { data: personas = [] } = usePersonas(projectId)
@@ -49,9 +52,6 @@ export default function UserJourneyMapDetailPage() {
   if (isLoading) {
     return (
       <div className="container mx-auto py-6">
-        <div className="mb-6">
-          <BackButton />
-        </div>
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -87,15 +87,20 @@ export default function UserJourneyMapDetailPage() {
 
   return (
     <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+      {/* Buttons bleiben im DOM, werden bei Edit invisible, damit Titel-Position exakt gleich bleibt */}
       <div className="mb-4 flex items-center gap-3 px-2">
-        <BackButton />
-        {(currentJourneyMap || selectedMap) && (
-          <PDFExportButton
-            journeyMap={currentJourneyMap || selectedMap}
-            persona={persona}
-            userStories={timelineUserStories}
-          />
-        )}
+        <div className={isEditing ? 'invisible pointer-events-none' : ''}>
+          <BackButton />
+        </div>
+        <div className={`${isEditing ? 'invisible pointer-events-none' : ''}`}>
+          {(currentJourneyMap || selectedMap) && (
+            <PDFExportButton
+              journeyMap={currentJourneyMap || selectedMap}
+              persona={persona}
+              userStories={timelineUserStories}
+            />
+          )}
+        </div>
       </div>
       <UserJourneyMapVisualEditable
         journeyMap={selectedMap}
@@ -104,6 +109,7 @@ export default function UserJourneyMapDetailPage() {
           // Optionally refresh or show success message
         }}
         onJourneyMapChange={(updatedMap) => setCurrentJourneyMap(updatedMap)}
+        onEditingChange={(editing) => setIsEditing(editing)} // <-- hier wird der Edit-Status empfangen
       />
     </div>
   )

@@ -21,6 +21,7 @@ interface UserJourneyMapVisualEditableProps {
   projectId: string
   onSaveComplete?: () => void
   onJourneyMapChange?: (journeyMap: UserJourneyMap) => void
+  onEditingChange?: (isEditing: boolean) => void
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -33,7 +34,8 @@ export function UserJourneyMapVisualEditable({
   journeyMap,
   projectId,
   onSaveComplete,
-  onJourneyMapChange
+  onJourneyMapChange,
+  onEditingChange, // <-- neu: Prop entnehmen
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
@@ -82,6 +84,13 @@ export function UserJourneyMapVisualEditable({
       onJourneyMapChange(debouncedJourneyMap)
     }
   }, [debouncedJourneyMap, onJourneyMapChange])
+
+  // Inform parent when edit mode changes
+  useEffect(() => {
+    if (onEditingChange) {
+      onEditingChange(isEditing)
+    }
+  }, [isEditing, onEditingChange])
 
   // Update a specific stage field
   const updateStage = useCallback((stageIndex: number, updates: Partial<JourneyStage>) => {

@@ -117,7 +117,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     backgroundColor: '#f9fafb',
                     border: '1px solid #e5e7eb',
                     borderRadius: '4px',
-                    fontSize: '9px',
+                    fontSize: '10px',
                     color: TEXT_PRIMARY,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -126,17 +126,18 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                   }}
                 >
                   <span style={{
-                    width: '16px',
-                    height: '16px',
+                    width: '20px',
+                    height: '20px',
                     borderRadius: '50%',
                     backgroundColor: PRIMARY_COLOR,
                     color: '#ffffff',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '8px',
+                    fontSize: '10px',
                     fontWeight: '700',
-                    flexShrink: 0
+                    flexShrink: 0,
+                    paddingBottom: '12px'
                   }}>
                     {idx + 1}
                   </span>
