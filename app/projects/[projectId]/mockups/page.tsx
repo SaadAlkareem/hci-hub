@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Layers } from 'lucide-react';
@@ -38,6 +39,10 @@ export default function MockupsPage({
   // ✅ React.use() で Promise を解決
   const { projectId } = React.use(params);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+
   // --- (1) State Management ---
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -53,7 +58,17 @@ export default function MockupsPage({
   const pagination = usePagination<Mockup>({
     items: mockups || [],
     itemsPerPage: 12,
+    initialPage: currentPage,
   });
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    if (pagination.currentPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('page', pagination.currentPage.toString());
+      router.replace(`?${params.toString()}`, { scroll: false });
+    }
+  }, [pagination.currentPage, currentPage, router, searchParams]);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {

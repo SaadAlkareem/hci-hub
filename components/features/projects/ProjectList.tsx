@@ -67,7 +67,7 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -128,7 +128,11 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
             </TableRow>
           ) : (
             sortedProjects.map((project) => (
-              <TableRow key={project.id} className="cursor-pointer hover:bg-muted/50">
+              <TableRow
+                key={project.id}
+                className="cursor-pointer hover:bg-muted/50"
+                onClick={() => onView?.(project)}
+              >
                 <TableCell className="font-medium max-w-xs">
                   <div className="truncate">{project.name}</div>
                   {project.description && (
@@ -147,7 +151,7 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
                 <TableCell className="text-muted-foreground">
                   {format(new Date(project.updated_at), 'MMM dd, yyyy')}
                 </TableCell>
-                <TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">

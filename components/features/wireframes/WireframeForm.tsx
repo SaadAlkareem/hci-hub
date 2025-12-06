@@ -2,10 +2,50 @@
 
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Upload, Link as LinkIcon, Loader2 } from 'lucide-react'
-import { FileDropzone } from '@/components/ui/file-dropzone' // 先ほど作ったもの
-import { useCreateWireframe } from '@/lib/hooks/use-wireframes' // Phase 5で作ったもの
-import { CreateWireframeData } from '@/lib/types/database' // Phase 2で作ったもの
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Upload, Link as LinkIcon } from 'lucide-react'
+import { FileDropzone } from '@/components/ui/file-dropzone'
+import { useCreateWireframe } from '@/lib/hooks/use-wireframes'
+import { CreateWireframeData } from '@/lib/types/database'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { isFigmaUrl } from '@/lib/utils/figma'
+
+// Zod schema for wireframe form
+const wireframeFormSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'Title is required.')
+    .max(200, 'Title must be within 200 characters.')
+    .trim(),
+  description: z
+    .string()
+    .max(2000, 'Description must be within 2000 characters.')
+    .nullable()
+    .optional(),
+  figma_url: z
+    .string()
+    .url('Please enter a valid URL format.')
+    .refine(isFigmaUrl, 'Please enter a valid Figma URL (figma.com/file/...).')
+    .optional()
+    .or(z.literal('')),
+  file: z.instanceof(File).optional(),
+  type: z.enum(['upload', 'figma'] as const),
+  version: z.number().min(1).optional(),
+})
+
+type WireframeFormValues = z.infer<typeof wireframeFormSchema>
 
 interface WireframeFormProps {
   projectId: string
@@ -16,179 +56,205 @@ interface WireframeFormProps {
 export function WireframeForm({ projectId, onSuccess, onCancel }: WireframeFormProps) {
   const [mode, setMode] = useState<'upload' | 'figma'>('upload')
   const { mutate: createWireframe, isPending } = useCreateWireframe(projectId)
-  
-  const { 
-    register, 
-    handleSubmit, 
-    setValue, 
-    watch, 
-    formState: { errors },
-    reset
-  } = useForm<CreateWireframeData>({
+
+  const form = useForm<WireframeFormValues>({
+    resolver: zodResolver(wireframeFormSchema),
+    mode: 'onSubmit',
     defaultValues: {
+      title: '',
+      description: '',
+      figma_url: '',
       type: 'upload',
-      version: 1
-    }
+      version: 1,
+    },
   })
 
-  // フォーム送信時の処理
-  const onSubmit = (data: CreateWireframeData) => {
-    // データの整形（モードに合わせて不要なデータを消すなど）
-    const submitData = {
-      ...data,
+  const handleSubmit = async (data: WireframeFormValues) => {
+    const submitData: CreateWireframeData = {
+      title: data.title,
+      description: data.description?.trim() === '' ? null : data.description,
       type: mode,
-      // uploadモードならfigma_urlは送らない、逆も然り
       figma_url: mode === 'figma' ? data.figma_url : undefined,
-      file: mode === 'upload' ? data.file : undefined
+      file: mode === 'upload' ? data.file : undefined,
+      version: data.version,
     }
 
     createWireframe(submitData, {
       onSuccess: () => {
-        reset()
-        if (onSuccess) onSuccess()
-      }
+        form.reset()
+        onSuccess?.()
+      },
     })
   }
 
-  // ファイル選択時の処理
-  const handleFileSelect = (file: File) => {
-    setValue('file', file, { shouldValidate: true })
+  const handleModeChange = (newMode: 'upload' | 'figma') => {
+    setMode(newMode)
+    form.setValue('type', newMode)
   }
 
-  const selectedFile = watch('file')
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* --- モード切替タブ --- */}
-      <div className="flex p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
-        <button
-          type="button"
-          onClick={() => {
-            setMode('upload')
-            setValue('type', 'upload')
-          }}
-          className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${
-            mode === 'upload' 
-              ? 'bg-white dark:bg-gray-700 shadow-sm text-blue-600 dark:text-blue-400' 
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          <Upload className="w-4 h-4" />
-          Upload File
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode('figma')
-            setValue('type', 'figma')
-          }}
-          className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${
-            mode === 'figma' 
-              ? 'bg-white dark:bg-gray-700 shadow-sm text-purple-600 dark:text-purple-400' 
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          <LinkIcon className="w-4 h-4" />
-          Figma Link
-        </button>
-      </div>
-
-      {/* --- メイン入力エリア --- */}
-      <div className="space-y-4">
-        {/* タイトル入力 */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Title <span className="text-red-500">*</span></label>
-          <input
-            {...register('title', { required: 'Title is required' })}
-            className="w-full p-2 border rounded-md dark:bg-gray-900 dark:border-gray-700"
-            placeholder="e.g. Homepage Draft v1"
-          />
-          {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title.message}</p>}
-        </div>
-
-        {/* ファイルアップロード または Figma URL入力 */}
-        <div>
-          <label className="block text-sm font-medium mb-1">
-            {mode === 'upload' ? 'Wireframe File' : 'Figma URL'} <span className="text-red-500">*</span>
-          </label>
-          
-          {mode === 'upload' ? (
-            // Upload Mode
-            <div className="space-y-2">
-              <FileDropzone
-                onFileSelect={handleFileSelect}
-                selectedFile={selectedFile}
-                onClear={() => setValue('file', undefined)}
-              />
-              {/* 隠しinputでバリデーションを効かせる */}
-              <input 
-                type="hidden" 
-                {...register('file', { required: mode === 'upload' && 'File is required' })} 
-              />
-              {errors.file && <p className="text-red-500 text-xs mt-1">{errors.file.message}</p>}
-            </div>
-          ) : (
-            // Figma Mode
-            <div>
-              <input
-                {...register('figma_url', { 
-                  required: mode === 'figma' && 'Figma URL is required',
-                  pattern: {
-                    value: /https:\/\/([\w\.-]+\.)?figma.com\/(file|design|proto)\/.+/,
-                    message: 'Please enter a valid Figma URL'
-                  }
-                })}
-                className="w-full p-2 border rounded-md dark:bg-gray-900 dark:border-gray-700"
-                placeholder="https://www.figma.com/file/..."
-              />
-              {errors.figma_url && <p className="text-red-500 text-xs mt-1">{errors.figma_url.message}</p>}
-            </div>
-          )}
-        </div>
-
-        {/* 説明文 (任意) */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Description</label>
-          <textarea
-            {...register('description')}
-            rows={3}
-            className="w-full p-2 border rounded-md dark:bg-gray-900 dark:border-gray-700"
-            placeholder="Add notes about this wireframe..."
-          />
-        </div>
-
-        {/* バージョン (任意) */}
-        <div className="w-1/3">
-          <label className="block text-sm font-medium mb-1">Version</label>
-          <input
-            type="number"
-            {...register('version')}
-            min={1}
-            className="w-full p-2 border rounded-md dark:bg-gray-900 dark:border-gray-700"
-          />
-        </div>
-      </div>
-
-      {/* --- アクションボタン --- */}
-      <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-        {onCancel && (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        {/* Mode Toggle Tabs */}
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={onCancel}
-            className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md dark:text-gray-300 dark:hover:bg-gray-800"
+            onClick={() => handleModeChange('upload')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm font-medium rounded-md border transition-all ${
+              mode === 'upload'
+                ? 'bg-card border-border shadow-sm text-blue-600 dark:text-blue-400'
+                : 'bg-card border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground'
+            }`}
           >
-            Cancel
+            <Upload className="w-4 h-4" />
+            Upload File
           </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange('figma')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm font-medium rounded-md border transition-all ${
+              mode === 'figma'
+                ? 'bg-card border-border shadow-sm text-purple-600 dark:text-purple-400'
+                : 'bg-card border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground'
+            }`}
+          >
+            <LinkIcon className="w-4 h-4" />
+            Figma Link
+          </button>
+        </div>
+
+        {/* Title Field */}
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title *</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="e.g. Homepage Draft v1"
+                  {...field}
+                  disabled={isPending}
+                />
+              </FormControl>
+              <FormDescription>
+                A clear name for this wireframe (max 200 characters)
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* File Upload or Figma URL Field */}
+        {mode === 'upload' ? (
+          <FormField
+            control={form.control}
+            name="file"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Wireframe File *</FormLabel>
+                <FormControl>
+                  <FileDropzone
+                    onFileSelect={(file) => field.onChange(file)}
+                    selectedFile={field.value}
+                    onClear={() => field.onChange(undefined)}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Upload your wireframe sketch or design file
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : (
+          <FormField
+            control={form.control}
+            name="figma_url"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Figma URL *</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="https://www.figma.com/file/..."
+                    {...field}
+                    disabled={isPending}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Must be a valid Figma file, prototype, or design link
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         )}
-        <button
-          type="submit"
-          disabled={isPending}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"
-        >
-          {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-          {isPending ? 'Saving...' : 'Save Wireframe'}
-        </button>
-      </div>
-    </form>
+
+        {/* Description Field */}
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Add notes about this wireframe..."
+                  className="resize-none h-24"
+                  {...field}
+                  value={field.value ?? ''}
+                  disabled={isPending}
+                />
+              </FormControl>
+              <FormDescription>
+                Additional details about this wireframe (optional, up to 2000 characters)
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Version Field */}
+        <FormField
+          control={form.control}
+          name="version"
+          render={({ field }) => (
+            <FormItem className="w-1/3">
+              <FormLabel>Version</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  min={1}
+                  {...field}
+                  onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                  disabled={isPending}
+                />
+              </FormControl>
+              <FormDescription>
+                Version number
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Action Buttons */}
+        <div className="flex justify-end gap-2 pt-4">
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Saving...' : 'Save Wireframe'}
+          </Button>
+        </div>
+      </form>
+    </Form>
   )
 }

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { useCreatePersona } from '@/lib/hooks/use-personas'
 
 interface PersonaFormDialogProps {
@@ -94,19 +95,11 @@ export function PersonaFormDialog({
 
           <div className="flex items-center justify-between">
             <Label htmlFor="ai-toggle">Generate with AI</Label>
-            <button
-              type="button"
-              onClick={() => setGenerateWithAI(!generateWithAI)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                generateWithAI ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  generateWithAI ? 'translate-x-6' : 'translate-x-1'
-                }`}
-              />
-            </button>
+            <Switch
+              id="ai-toggle"
+              checked={generateWithAI}
+              onCheckedChange={setGenerateWithAI}
+            />
           </div>
     </FeatureFormDialog>
   )

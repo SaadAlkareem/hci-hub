@@ -50,7 +50,7 @@ export function GenerationModeToggle({
             "hover:bg-muted/50",
             value === "manual"
               ? "border-primary bg-primary/5 outline-none ring-2 ring-ring ring-offset-2"
-              : "border-border bg-background",
+              : "border-border bg-card",
             disabled && "opacity-50 cursor-not-allowed"
           )}
         >
@@ -93,7 +93,7 @@ export function GenerationModeToggle({
             "hover:bg-muted/50",
             value === "ai"
               ? "border-primary bg-primary/5 outline-none ring-2 ring-ring ring-offset-2"
-              : "border-border bg-background",
+              : "border-border bg-card",
             disabled && "opacity-50 cursor-not-allowed"
           )}
         >

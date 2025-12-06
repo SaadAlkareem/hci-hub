@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Plus, ArrowLeft, Layers } from 'lucide-react'
 import {
   WireframeViewer,
@@ -20,6 +20,10 @@ export default function ProjectWireframesPage() {
   const params = useParams()
   const projectId = params.projectId as string
 
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const currentPage = parseInt(searchParams.get('page') || '1', 10)
+
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
@@ -32,7 +36,17 @@ export default function ProjectWireframesPage() {
   const pagination = usePagination<Wireframe>({
     items: wireframes || [],
     itemsPerPage: 12,
+    initialPage: currentPage,
   })
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    if (pagination.currentPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('page', pagination.currentPage.toString())
+      router.replace(`?${params.toString()}`, { scroll: false })
+    }
+  }, [pagination.currentPage, currentPage, router, searchParams])
 
   // --- イベントハンドラ ---
   

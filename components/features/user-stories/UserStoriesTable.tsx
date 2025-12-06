@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   flexRender,
   getCoreRowModel,
@@ -138,11 +139,15 @@ export function UserStoriesTable({
   onView,
   enableDragDrop = true,
 }: UserStoriesTableProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [pagination, setPagination] = useState({
-    pageIndex: 0,
+    pageIndex: currentPage - 1, // React Table uses 0-indexed pages
     pageSize: 12,
   });
   const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories);
@@ -151,6 +156,24 @@ export function UserStoriesTable({
   useEffect(() => {
     setOrderedStories(stories);
   }, [stories]);
+
+  // Sync pagination with URL
+  useEffect(() => {
+    const newPageIndex = currentPage - 1;
+    if (pagination.pageIndex !== newPageIndex) {
+      setPagination(prev => ({ ...prev, pageIndex: newPageIndex }));
+    }
+  }, [currentPage]);
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    const urlPage = pagination.pageIndex + 1;
+    if (urlPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('page', urlPage.toString());
+      router.replace(`?${params.toString()}`, { scroll: false });
+    }
+  }, [pagination.pageIndex]);
 
   // React Query mutation for updating story order
   const updateStoryOrder = useUpdateStoryOrder(projectId);
@@ -454,7 +477,7 @@ export function UserStoriesTable({
       </div>
 
       {/* Table */}
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

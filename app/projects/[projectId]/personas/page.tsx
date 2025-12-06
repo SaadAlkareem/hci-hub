@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Persona } from '@/lib/types/database'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
@@ -31,6 +31,8 @@ export default function PersonasPage() {
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null)
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const currentPage = parseInt(searchParams.get('page') || '1', 10)
 
   // Use TanStack Query hooks for data fetching and mutations
   const { data: personas, isLoading, error } = usePersonas(project?.id || '')
@@ -40,7 +42,17 @@ export default function PersonasPage() {
   const pagination = usePagination<Persona>({
     items: personas || [],
     itemsPerPage: 12,
+    initialPage: currentPage,
   })
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    if (pagination.currentPage !== currentPage) {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('page', pagination.currentPage.toString())
+      router.replace(`?${params.toString()}`, { scroll: false })
+    }
+  }, [pagination.currentPage, currentPage, router, searchParams])
 
   const handleDelete = async () => {
     if (!selectedPersona) return

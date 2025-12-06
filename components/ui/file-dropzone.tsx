@@ -40,34 +40,34 @@ export function FileDropzone({
   // ファイルが選択されている場合の表示
   if (selectedFile) {
     return (
-      <div className="relative border rounded-lg p-4 bg-gray-50 dark:bg-gray-900 flex items-center gap-4">
-        <div className="bg-white dark:bg-gray-800 p-2 rounded border shadow-sm">
+      <div className="relative border border-border rounded-lg p-4 bg-card flex items-center gap-4">
+        <div className="bg-secondary p-2 rounded border border-border shadow-sm">
           {selectedFile.type.startsWith('image/') ? (
             // 画像プレビュー
-            <img 
-              src={URL.createObjectURL(selectedFile)} 
-              alt="Preview" 
+            <img
+              src={URL.createObjectURL(selectedFile)}
+              alt="Preview"
               className="w-10 h-10 object-cover rounded"
               onLoad={(e) => URL.revokeObjectURL(e.currentTarget.src)} // メモリ解放
             />
           ) : (
             // PDFアイコン
-            <FileIcon className="w-10 h-10 text-red-500" />
+            <FileIcon className="w-10 h-10 text-primary" />
           )}
         </div>
-        
+
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">{selectedFile.name}</p>
-          <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
+          <p className="text-xs text-muted-foreground">{formatFileSize(selectedFile.size)}</p>
         </div>
 
         {onClear && !disabled && (
           <button
             type="button"
             onClick={onClear}
-            className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
+            className="p-1 hover:bg-accent rounded-full transition-colors"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="w-5 h-5 text-muted-foreground" />
           </button>
         )}
       </div>
@@ -82,24 +82,24 @@ export function FileDropzone({
       <div
         {...getRootProps()}
         className={`
-          border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors
-          ${isDragActive 
-            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-            : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600'
+          border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all
+          ${isDragActive
+            ? 'border-primary bg-accent'
+            : 'border-border hover:border-muted-foreground hover:bg-accent/50'
           }
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
         `}
       >
         <input {...getInputProps()} />
-        <div className="flex flex-col items-center gap-2">
-          <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-full">
-            <UploadCloud className="w-6 h-6 text-gray-500" />
+        <div className="flex flex-col items-center gap-3">
+          <div className="p-3 bg-secondary rounded-full">
+            <UploadCloud className="w-6 h-6 text-primary" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-medium">
+            <p className="text-sm font-medium text-foreground">
               {isDragActive ? 'Drop the file here' : 'Click or drag file to upload'}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               PNG, JPG or PDF (max 10MB)
             </p>
           </div>
@@ -108,11 +108,11 @@ export function FileDropzone({
 
       {/* エラーメッセージ表示 */}
       {rejection && (
-        <div className="flex items-center gap-2 text-sm text-red-500 bg-red-50 dark:bg-red-900/20 p-2 rounded">
+        <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 p-2 rounded">
           <AlertCircle className="w-4 h-4" />
           <span>
-            {rejection.errors[0].code === 'file-too-large' 
-              ? 'File is too large (Max 10MB)' 
+            {rejection.errors[0].code === 'file-too-large'
+              ? 'File is too large (Max 10MB)'
               : 'Invalid file type'}
           </span>
         </div>
