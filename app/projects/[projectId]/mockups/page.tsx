@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/ui/back-button';
-import { Plus, Layers } from 'lucide-react';
+import { Plus, Layers, ExternalLink, Maximize, Minimize } from 'lucide-react';
 import {
   useMockups,
   useDeleteMockup,
@@ -50,6 +50,8 @@ export default function MockupsPage({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedMockup, setSelectedMockup] = useState<Mockup | null>(null);
   const [viewingMockup, setViewingMockup] = useState<Mockup | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const viewerRef = React.useRef<HTMLDivElement>(null);
 
   // --- (2) Data Fetching & Mutations ---
   const { data: mockups, isLoading, error } = useMockups(projectId);
@@ -70,6 +72,32 @@ export default function MockupsPage({
       router.replace(`?${params.toString()}`, { scroll: false });
     }
   }, [pagination.currentPage, currentPage, router, searchParams]);
+
+  // Fullscreen toggle function
+  const toggleFullscreen = () => {
+    if (!viewerRef.current) return;
+
+    if (!document.fullscreenElement) {
+      viewerRef.current.requestFullscreen().catch((err) => {
+        toast.error(`Failed to enter fullscreen: ${err.message}`);
+      });
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen();
+      setIsFullscreen(false);
+    }
+  };
+
+  // Listen for fullscreen changes (ESC key, etc.)
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -113,9 +141,34 @@ export default function MockupsPage({
   // --- (4) JSX ---
   if (viewingMockup) {
     return (
-      <div className="space-y-4">
-        <BackButton onClick={handleCloseViewer} />
-        <MockupViewer mockup={viewingMockup} />
+      <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+        <div className="mb-4 flex items-center gap-3 px-2">
+          <BackButton onClick={handleCloseViewer} />
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+          >
+            <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open in Figma
+            </a>
+          </Button>
+          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+            {isFullscreen ? (
+              <>
+                <Minimize className="h-4 w-4 mr-2" />
+                Exit Fullscreen
+              </>
+            ) : (
+              <>
+                <Maximize className="h-4 w-4 mr-2" />
+                Fullscreen
+              </>
+            )}
+          </Button>
+        </div>
+        <MockupViewer mockup={viewingMockup} viewerRef={viewerRef} />
       </div>
     );
   }
