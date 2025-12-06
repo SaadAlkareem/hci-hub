@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Smile, Frown, Meh } from 'lucide-react'
 import { useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapVisualProps {
   journeyMap: UserJourneyMap
@@ -17,7 +18,7 @@ function EmotionIcon({ value }: { value: number }) {
 }
 
 export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) {
-  const stages = journeyMap.stages
+  const stages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
 
   // Calculate emotion curve path for SVG
   const emotionCurvePath = useMemo(() => {

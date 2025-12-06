@@ -14,6 +14,7 @@ import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { useToast } from '@/hooks/use-toast'
 import { useDebounce } from '@/lib/hooks/use-debounce'
 import Image from 'next/image'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
@@ -37,7 +38,7 @@ export function UserJourneyMapVisualEditable({
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
-  const [editedStages, setEditedStages] = useState<JourneyStage[]>(journeyMap.stages)
+  const [editedStages, setEditedStages] = useState<JourneyStage[]>(sortStagesByOrder(journeyMap.stages))
   const [draggedStageIndex, setDraggedStageIndex] = useState<number | null>(null)
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
@@ -115,14 +116,17 @@ export function UserJourneyMapVisualEditable({
       painPoints: stage.painPoints.filter(item => item.trim() !== ''),
     }))
 
+    // Sort stages before saving
+    const sortedStages = sortStagesByOrder(cleanedStages)
+
     updateJourneyMap({
       title: editedTitle,
       description: editedDescription,
-      stages: cleanedStages,
+      stages: sortedStages,
     }, {
       onSuccess: () => {
-        // Update edited stages with cleaned data to remove empty lines from UI
-        setEditedStages(cleanedStages)
+        // Update edited stages with sorted and cleaned data
+        setEditedStages(sortedStages)
         toast({
           title: 'Success',
           description: 'Journey map updated successfully',

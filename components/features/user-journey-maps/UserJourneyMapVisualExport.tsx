@@ -1,7 +1,8 @@
 'use client'
 
 import { UserJourneyMap, Persona, UserStory } from '@/lib/types/database'
-import { forwardRef } from 'react'
+import { forwardRef, useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapVisualExportProps {
   journeyMap: UserJourneyMap
@@ -25,7 +26,7 @@ const EMOTION_ROW_HEIGHT = 80 // Smaller fixed height for Emotion row
 
 export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourneyMapVisualExportProps>(
   ({ journeyMap, persona, userStories }, ref) => {
-    const stages = journeyMap.stages
+    const stages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
     const stageCount = stages.length
 
     // Calculate dynamic column width (minimum 150px per stage)
