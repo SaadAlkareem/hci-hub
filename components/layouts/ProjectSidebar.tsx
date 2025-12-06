@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
@@ -17,6 +17,7 @@ interface NavItem {
 export function ProjectSidebar() {
   const { project, isLoading } = useCurrentProject()
   const pathname = usePathname()
+  const router = useRouter()
   const [isCollapsed, setIsCollapsed] = useState(false)
 
   if (!project) return null
@@ -68,13 +69,13 @@ export function ProjectSidebar() {
       <div className="p-4 border-b flex items-center justify-between overflow-hidden">
         {!isCollapsed ? (
           <>
-            <Link
-              href="/dashboard"
+            <button
+              onClick={() => router.back()}
               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden"
             >
               <ArrowLeft className="h-4 w-4 flex-shrink-0" />
               <span className="whitespace-nowrap">Back to Projects</span>
-            </Link>
+            </button>
             <Button
               variant="ghost"
               size="sm"
