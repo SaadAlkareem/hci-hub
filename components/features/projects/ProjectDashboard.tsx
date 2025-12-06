@@ -48,6 +48,19 @@ export function ProjectDashboard({
   const phaseFilter = (searchParams.get('phase') as IsoPhase | 'all') || 'all'
   const currentPage = parseInt(searchParams.get('page') || '1', 10)
 
+  // Save current state to sessionStorage whenever it changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const currentState = {
+        view: viewMode,
+        page: currentPage.toString(),
+        search: searchQuery,
+        phase: phaseFilter,
+      }
+      sessionStorage.setItem('projectsPageState', JSON.stringify(currentState))
+    }
+  }, [viewMode, currentPage, searchQuery, phaseFilter])
+
   // Restore state from sessionStorage on mount
   useEffect(() => {
     if (!hasRestoredState && typeof window !== 'undefined') {
