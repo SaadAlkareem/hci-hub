@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { ProjectDashboard } from '@/components/features/projects/ProjectDashboard'
 import { ProjectFormDialog } from '@/components/features/projects/ProjectFormDialog'
@@ -20,6 +20,7 @@ import {
 
 export default function ProjectsPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { data, isLoading } = useProjects({ limit: 1000 })
   const deleteMutation = useDeleteProject()
 
@@ -40,6 +41,14 @@ export default function ProjectsPage() {
   }
 
   const handleViewProject = (project: Project) => {
+    // Save current state to sessionStorage before navigating
+    const currentState = {
+      view: searchParams.get('view') || 'grid',
+      page: searchParams.get('page') || '1',
+      search: searchParams.get('search') || '',
+      phase: searchParams.get('phase') || 'all',
+    }
+    sessionStorage.setItem('projectsPageState', JSON.stringify(currentState))
     router.push(`/projects/${project.id}`)
   }
 

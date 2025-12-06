@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,12 +40,40 @@ export function ProjectDashboard({
 }: ProjectDashboardProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [hasRestoredState, setHasRestoredState] = useState(false)
 
   // Read state from URL params
   const viewMode = (searchParams.get('view') as ViewMode) || 'grid'
   const searchQuery = searchParams.get('search') || ''
   const phaseFilter = (searchParams.get('phase') as IsoPhase | 'all') || 'all'
   const currentPage = parseInt(searchParams.get('page') || '1', 10)
+
+  // Restore state from sessionStorage on mount
+  useEffect(() => {
+    if (!hasRestoredState && typeof window !== 'undefined') {
+      const savedState = sessionStorage.getItem('projectsPageState')
+      if (savedState) {
+        try {
+          const state = JSON.parse(savedState)
+          const params = new URLSearchParams()
+          if (state.view) params.set('view', state.view)
+          if (state.page && state.page !== '1') params.set('page', state.page)
+          if (state.search) params.set('search', state.search)
+          if (state.phase && state.phase !== 'all') params.set('phase', state.phase)
+
+          const queryString = params.toString()
+          if (queryString) {
+            router.replace(`?${queryString}`, { scroll: false })
+          }
+          // Clear the saved state after restoring
+          sessionStorage.removeItem('projectsPageState')
+        } catch (e) {
+          console.error('Failed to restore project page state:', e)
+        }
+      }
+      setHasRestoredState(true)
+    }
+  }, [hasRestoredState, router])
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch = searchQuery === '' ||
