@@ -82,7 +82,6 @@ export function MockupCard({
     // onClick でカード全体をクリック可能に
     // cursor-pointer でマウスカーソルを指マークに
     <Card
-      className="flex flex-col h-full hover:shadow-lg transition-shadow duration-200 cursor-pointer"
       onClick={handleCardClick}
     >
       {/* --- カードヘッダー: タイトルとドロップダウンメニュー --- */}

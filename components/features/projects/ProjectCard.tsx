@@ -32,7 +32,6 @@ export function ProjectCard({ project, onEdit, onDelete, onView }: ProjectCardPr
 
   return (
     <Card
-      className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer"
       onClick={handleCardClick}
     >
       <CardHeader>

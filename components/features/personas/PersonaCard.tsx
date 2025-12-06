@@ -29,7 +29,6 @@ export function PersonaCard({ persona, onView, onEdit, onDelete }: PersonaCardPr
 
   return (
     <Card
-      className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer"
       onClick={handleCardClick}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

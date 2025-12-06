@@ -73,7 +73,6 @@ export function UserJourneyMapCard({ journeyMap }: UserJourneyMapCardProps) {
   return (
     <>
       <Card
-        className="hover:shadow-md transition-shadow cursor-pointer"
         onClick={handleCardClick}
       >
         <CardHeader>
