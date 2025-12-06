@@ -143,6 +143,36 @@ export function ProjectDashboard({
     updateURLParams({ view: mode })
   }
 
+  const handleNextPage = () => {
+    if (pagination.canNextPage) {
+      const nextPage = pagination.currentPage + 1
+      // Save state immediately before URL updates
+      const currentState = {
+        view: viewMode,
+        page: nextPage.toString(),
+        search: searchQuery,
+        phase: phaseFilter,
+      }
+      sessionStorage.setItem('projectsPageState', JSON.stringify(currentState))
+      pagination.nextPage()
+    }
+  }
+
+  const handlePreviousPage = () => {
+    if (pagination.canPreviousPage) {
+      const prevPage = pagination.currentPage - 1
+      // Save state immediately before URL updates
+      const currentState = {
+        view: viewMode,
+        page: prevPage.toString(),
+        search: searchQuery,
+        phase: phaseFilter,
+      }
+      sessionStorage.setItem('projectsPageState', JSON.stringify(currentState))
+      pagination.previousPage()
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -233,8 +263,8 @@ export function ProjectDashboard({
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
-              onPreviousPage={pagination.previousPage}
-              onNextPage={pagination.nextPage}
+              onPreviousPage={handlePreviousPage}
+              onNextPage={handleNextPage}
               canPreviousPage={pagination.canPreviousPage}
               canNextPage={pagination.canNextPage}
             />
@@ -252,8 +282,8 @@ export function ProjectDashboard({
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
-              onPreviousPage={pagination.previousPage}
-              onNextPage={pagination.nextPage}
+              onPreviousPage={handlePreviousPage}
+              onNextPage={handleNextPage}
               canPreviousPage={pagination.canPreviousPage}
               canNextPage={pagination.canNextPage}
             />
