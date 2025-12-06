@@ -4,7 +4,8 @@ import { UserJourneyMap } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Trash2, Eye, Sparkles, MoreVertical } from 'lucide-react'
+import { Trash2, Eye, Sparkles, MoreVertical, Calendar } from 'lucide-react'
+import { format } from 'date-fns'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,12 +95,18 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onView?.(journeyMap)}>
+                <DropdownMenuItem onClick={(e) => {
+                  e.stopPropagation()
+                  onView?.(journeyMap)
+                }}>
                   <Eye className="mr-2 h-4 w-4" />
                   View Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setShowDeleteDialog(true)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setShowDeleteDialog(true)
+                  }}
                   className="text-destructive focus:text-destructive"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
@@ -133,8 +140,9 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
               {journeyMap.stages.length > 4 && <span>...</span>}
             </div>
 
-            <div className="text-xs text-muted-foreground">
-              Created {new Date(journeyMap.created_at).toLocaleDateString()}
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Calendar className="h-4 w-4" />
+              <span>{format(new Date(journeyMap.created_at), 'MMM dd, yyyy')}</span>
             </div>
           </div>
         </CardContent>
