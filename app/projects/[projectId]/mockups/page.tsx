@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/ui/back-button';
-import { Plus, Layers, ExternalLink, Maximize, Minimize } from 'lucide-react';
+import { Plus, Layers, ExternalLink, Maximize, Minimize, Trash2 } from 'lucide-react';
 import {
   useMockups,
   useDeleteMockup,
@@ -18,18 +18,11 @@ import {
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout';
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState';
 import type { Mockup } from '@/lib/types/database';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { usePagination } from '@/lib/hooks/use-pagination';
+import { useFullscreen } from '@/lib/hooks/use-fullscreen';
+import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -50,11 +43,12 @@ export default function MockupsPage({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedMockup, setSelectedMockup] = useState<Mockup | null>(null);
   const [viewingMockup, setViewingMockup] = useState<Mockup | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const viewerRef = React.useRef<HTMLDivElement>(null);
+  const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef);
 
   // --- (2) Data Fetching & Mutations ---
-  const { data: mockups, isLoading, error } = useMockups(projectId);
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { data: mockups, isLoading, error } = useMockups(project?.id || '');
   const deleteMutation = useDeleteMockup(projectId);
 
   // Use pagination hook with 12 items per page
@@ -72,32 +66,6 @@ export default function MockupsPage({
       router.replace(`?${params.toString()}`, { scroll: false });
     }
   }, [pagination.currentPage, currentPage, router, searchParams]);
-
-  // Fullscreen toggle function
-  const toggleFullscreen = () => {
-    if (!viewerRef.current) return;
-
-    if (!document.fullscreenElement) {
-      viewerRef.current.requestFullscreen().catch((err) => {
-        toast.error(`Failed to enter fullscreen: ${err.message}`);
-      });
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
-    }
-  };
-
-  // Listen for fullscreen changes (ESC key, etc.)
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -131,6 +99,10 @@ export default function MockupsPage({
         toast.success('Mockup deleted successfully!');
         setDeleteDialogOpen(false);
         setSelectedMockup(null);
+        // Close viewer if we're viewing the deleted mockup
+        if (viewingMockup?.id === selectedMockup.id) {
+          setViewingMockup(null);
+        }
       },
       onError: (error) => {
         toast.error(`Failed to delete mockup: ${error.message}`);
@@ -138,37 +110,60 @@ export default function MockupsPage({
     });
   };
 
+  if (isLoadingProject) {
+    return (
+        <div className="flex items-center justify-center h-full">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+    )
+  }
   // --- (4) JSX ---
   if (viewingMockup) {
     return (
       <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
-        <div className="mb-4 flex items-center gap-3 px-2">
+        <div className="mb-4 px-2">
           <BackButton onClick={handleCloseViewer} />
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-          >
-            <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-4 w-4 mr-2" />
-              Open in Figma
-            </a>
-          </Button>
-          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-            {isFullscreen ? (
-              <>
-                <Minimize className="h-4 w-4 mr-2" />
-                Exit Fullscreen
-              </>
-            ) : (
-              <>
-                <Maximize className="h-4 w-4 mr-2" />
-                Fullscreen
-              </>
-            )}
-          </Button>
         </div>
-        <MockupViewer mockup={viewingMockup} viewerRef={viewerRef} />
+        <MockupViewer
+          mockup={viewingMockup}
+          viewerRef={viewerRef}
+          actions={
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+              >
+                <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Open in Figma
+                </a>
+              </Button>
+              <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+                {isFullscreen ? (
+                  <>
+                    <Minimize className="h-4 w-4 mr-2" />
+                    Exit Fullscreen
+                  </>
+                ) : (
+                  <>
+                    <Maximize className="h-4 w-4 mr-2" />
+                    Fullscreen
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleOpenDeleteDialog(viewingMockup)}
+                className="text-red-600 hover:text-red-700"
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </Button>
+            </>
+          }
+        />
       </div>
     );
   }
@@ -238,27 +233,14 @@ export default function MockupsPage({
         }}
       />
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the mockup &quot;{selectedMockup?.title}&quot;.
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              disabled={deleteMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemName={selectedMockup?.title || ''}
+        itemType="mockup"
+        onConfirm={confirmDelete}
+        isDeleting={deleteMutation.isPending}
+      />
     </FeaturePageLayout>
   );
 }
