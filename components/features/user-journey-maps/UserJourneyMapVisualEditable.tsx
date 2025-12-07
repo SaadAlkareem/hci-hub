@@ -23,6 +23,8 @@ interface UserJourneyMapVisualEditableProps {
   onSaveComplete?: () => void
   onJourneyMapChange?: (journeyMap: UserJourneyMap) => void
   onEditingChange?: (isEditing: boolean) => void
+  hideTopEditButton?: boolean
+  actions?: React.ReactNode
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -37,6 +39,8 @@ export function UserJourneyMapVisualEditable({
   onSaveComplete,
   onJourneyMapChange,
   onEditingChange, // <-- neu: Prop entnehmen
+  hideTopEditButton = false,
+  actions,
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
@@ -260,74 +264,85 @@ export function UserJourneyMapVisualEditable({
               <span>Created: {format(new Date(journeyMap.created_at), "MMM dd, yyyy")}</span>
             </div>
             {/* Edit/Save buttons here on small screens */}
-            <div className="flex gap-2 ml-auto sm:hidden">
-              {isEditing ? (
-                <>
+            {!hideTopEditButton && (
+              <div className="flex gap-2 ml-auto sm:hidden">
+                {isEditing ? (
+                  <>
+                    <Button
+                      onClick={handleCancel}
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleSave}
+                      size="sm"
+                      disabled={isPending}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      {isPending ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                  </>
+                ) : (
                   <Button
-                    onClick={handleCancel}
+                    onClick={() => setIsEditing(true)}
                     variant="outline"
                     size="sm"
-                    disabled={isPending}
                   >
-                    <X className="h-4 w-4 mr-2" />
-                    Cancel
+                    <Edit2 className="h-4 w-4 mr-2" />
+                    Edit
                   </Button>
-                  <Button
-                    onClick={handleSave}
-                    size="sm"
-                    disabled={isPending}
-                  >
-                    <Save className="h-4 w-4 mr-2" />
-                    {isPending ? 'Saving...' : 'Save Changes'}
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  onClick={() => setIsEditing(true)}
-                  variant="outline"
-                  size="sm"
-                >
-                  <Edit2 className="h-4 w-4 mr-2" />
-                  Edit
-                </Button>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
+        {/* Actions buttons at title level */}
+        {actions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {actions}
+          </div>
+        )}
+
         {/* Edit/Save buttons on larger screens */}
-        <div className="hidden sm:flex gap-2 shrink-0">
-          {isEditing ? (
-            <>
+        {!hideTopEditButton && (
+          <div className="hidden sm:flex gap-2 shrink-0">
+            {isEditing ? (
+              <>
+                <Button
+                  onClick={handleCancel}
+                  variant="outline"
+                  size="sm"
+                  disabled={isPending}
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  size="sm"
+                  disabled={isPending}
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </>
+            ) : (
               <Button
-                onClick={handleCancel}
+                onClick={() => setIsEditing(true)}
                 variant="outline"
                 size="sm"
-                disabled={isPending}
               >
-                <X className="h-4 w-4 mr-2" />
-                Cancel
+                <Edit2 className="h-4 w-4 mr-2" />
+                Edit
               </Button>
-              <Button
-                onClick={handleSave}
-                size="sm"
-                disabled={isPending}
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {isPending ? 'Saving...' : 'Save Changes'}
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={() => setIsEditing(true)}
-              variant="outline"
-              size="sm"
-            >
-              <Edit2 className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       <Separator />

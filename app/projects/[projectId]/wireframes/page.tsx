@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { Plus, Layers, Download, ExternalLink, Maximize, Minimize } from 'lucide-react'
+import { Plus, Layers, Download, ExternalLink, Maximize, Minimize, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   WireframeViewer,
@@ -105,56 +105,72 @@ export default function ProjectWireframesPage() {
 
     return (
       <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
-        <div className="mb-4 flex items-center gap-3 px-2">
+        <div className="mb-4 px-2">
           <BackButton onClick={() => setViewingWireframe(null)} />
-          {viewingWireframe.type === 'upload' && fileUrl && (
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-            >
-              <a
-                href={fileUrl}
-                download
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Download
-              </a>
-            </Button>
-          )}
-          {viewingWireframe.type === 'figma' && viewingWireframe.figma_url && (
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-            >
-              <a
-                href={viewingWireframe.figma_url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink className="h-4 w-4 mr-2" />
-                Open in Figma
-              </a>
-            </Button>
-          )}
-          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-            {isFullscreen ? (
-              <>
-                <Minimize className="h-4 w-4 mr-2" />
-                Exit Fullscreen
-              </>
-            ) : (
-              <>
-                <Maximize className="h-4 w-4 mr-2" />
-                Fullscreen
-              </>
-            )}
-          </Button>
         </div>
-        <WireframeViewer wireframe={viewingWireframe} viewerRef={viewerRef} />
+        <WireframeViewer
+          wireframe={viewingWireframe}
+          viewerRef={viewerRef}
+          actions={
+            <>
+              {viewingWireframe.type === 'upload' && fileUrl && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                >
+                  <a
+                    href={fileUrl}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download
+                  </a>
+                </Button>
+              )}
+              {viewingWireframe.type === 'figma' && viewingWireframe.figma_url && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                >
+                  <a
+                    href={viewingWireframe.figma_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Open in Figma
+                  </a>
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+                {isFullscreen ? (
+                  <>
+                    <Minimize className="h-4 w-4 mr-2" />
+                    Exit Fullscreen
+                  </>
+                ) : (
+                  <>
+                    <Maximize className="h-4 w-4 mr-2" />
+                    Fullscreen
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => handleDelete(e, viewingWireframe.id)}
+                className="text-red-600 hover:text-red-700"
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </Button>
+            </>
+          }
+        />
       </div>
     )
   }
