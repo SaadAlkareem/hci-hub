@@ -165,16 +165,16 @@ export async function POST(
     // Auto-calculate priority_order if not provided
     let priorityOrder = userStoryData.priority_order
     if (priorityOrder === undefined || priorityOrder === null) {
-      // Get the max priority_order for this project
-      const { data: maxStory } = await supabase
+      // Get the min priority_order for this project (new stories appear first)
+      const { data: minStory } = await supabase
         .from('user_stories')
         .select('priority_order')
         .eq('project_id', projectId)
-        .order('priority_order', { ascending: false })
+        .order('priority_order', { ascending: true })
         .limit(1)
         .single()
 
-      priorityOrder = maxStory ? maxStory.priority_order + 1000 : 1000
+      priorityOrder = minStory ? minStory.priority_order - 1000 : 1000
     }
 
     // Create user story
