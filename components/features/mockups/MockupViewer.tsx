@@ -11,10 +11,11 @@ import { format } from 'date-fns';
 interface MockupViewerProps {
   mockup: Mockup; // 表示する Mockup データ
   viewerRef?: React.RefObject<HTMLDivElement | null>; // Optional ref for fullscreen
+  actions?: React.ReactNode; // Action buttons at title level
 }
 
 // --- ここから MockupViewer コンポーネント本体 ---
-export function MockupViewer({ mockup, viewerRef }: MockupViewerProps) {
+export function MockupViewer({ mockup, viewerRef, actions }: MockupViewerProps) {
 
 
   // (6) ここから下が「見た目」を定義する JSX コードです
@@ -32,6 +33,13 @@ export function MockupViewer({ mockup, viewerRef }: MockupViewerProps) {
             <span>{format(new Date(mockup.created_at), 'MMM dd, yyyy')}</span>
           </div>
         </div>
+
+        {/* Actions buttons at title level */}
+        {actions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {actions}
+          </div>
+        )}
       </div>
 
       <Separator />

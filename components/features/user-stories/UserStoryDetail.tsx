@@ -169,28 +169,9 @@ export function UserStoryDetail({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Back Button */}
+      <div>
         <BackButton onClick={handleBack} />
-        <div className="flex items-center gap-2">
-          {onUpdate && (
-            <Button variant="outline" size="sm" onClick={handleEdit}>
-              <Edit className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
-          )}
-          {onDelete && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowDeleteDialog(true)}
-              className="text-red-600 hover:text-red-700"
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
-            </Button>
-          )}
-        </div>
       </div>
 
       {/* Main Content */}
@@ -220,12 +201,33 @@ export function UserStoryDetail({
                 </Badge>
               </div>
             </div>
-            {story.story_points && (
-              <div className="flex-shrink-0 flex flex-col items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary">
-                <div className="text-2xl font-bold">{story.story_points}</div>
-                <div className="text-xs">points</div>
-              </div>
-            )}
+
+            {/* Action Buttons and Story Points */}
+            <div className="flex items-center gap-2 shrink-0">
+              {onUpdate && (
+                <Button variant="outline" size="sm" onClick={handleEdit}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit
+                </Button>
+              )}
+              {onDelete && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              )}
+              {story.story_points && (
+                <div className="flex-shrink-0 flex flex-col items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary">
+                  <div className="text-2xl font-bold">{story.story_points}</div>
+                  <div className="text-xs">points</div>
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
 

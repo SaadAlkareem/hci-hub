@@ -8,9 +8,10 @@ import { format } from 'date-fns'
 interface WireframeViewerProps {
   wireframe: Wireframe
   viewerRef?: React.RefObject<HTMLDivElement | null>
+  actions?: React.ReactNode
 }
 
-export function WireframeViewer({ wireframe, viewerRef }: WireframeViewerProps) {
+export function WireframeViewer({ wireframe, viewerRef, actions }: WireframeViewerProps) {
   // Supabase Storageの公開URLを構築
   // 環境変数 NEXT_PUBLIC_SUPABASE_URL が設定されている前提です
   const getStorageUrl = (path: string) => {
@@ -48,6 +49,13 @@ export function WireframeViewer({ wireframe, viewerRef }: WireframeViewerProps) 
             )}
           </div>
         </div>
+
+        {/* Actions buttons at title level */}
+        {actions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {actions}
+          </div>
+        )}
       </div>
 
       <Separator />
