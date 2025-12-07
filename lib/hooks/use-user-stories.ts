@@ -221,6 +221,8 @@ async function fetchStoryDependencies(
     throw new Error(data.error.message);
   }
 
+  const result = data.data;
+  console.log("dependencies: ", result);
   return data.data!;
 }
 
@@ -459,7 +461,10 @@ export function useStoryDependencies(
   return useQuery({
     queryKey: userStoryKeys.dependencies(projectId, storyId),
     queryFn: () => fetchStoryDependencies(projectId, storyId),
-    enabled: options.enabled !== undefined ? options.enabled : (!!projectId && !!storyId),
+    enabled:
+      options.enabled !== undefined
+        ? options.enabled
+        : !!projectId && !!storyId,
   });
 }
 
@@ -510,6 +515,52 @@ export function useUserStoryJourneyMapDependencies(
       storyId,
     ],
     queryFn: () => fetchJourneyMapDependencies(projectId, storyId),
+    enabled:
+      options.enabled !== undefined
+        ? options.enabled
+        : !!projectId && !!storyId,
+    // Cache for 30 seconds - dependency info changes infrequently
+    staleTime: 30000,
+  });
+}
+
+// Incoming Story Dependencies Hook
+interface IncomingStoryDependency {
+  story: UserStory;
+  type: "blocks" | "requires" | "relates_to";
+}
+
+interface IncomingDependenciesResponse {
+  incoming: IncomingStoryDependency[];
+  count: number;
+}
+
+async function fetchIncomingStoryDependencies(
+  projectId: string,
+  storyId: string
+): Promise<IncomingDependenciesResponse> {
+  // Fetch all dependencies and return only incoming ones
+  const response = await fetchStoryDependencies(projectId, storyId);
+
+  return {
+    incoming: response.incoming,
+    count: response.incoming.length,
+  };
+}
+
+export function useUserStoryIncomingDependencies(
+  projectId: string,
+  storyId: string,
+  options: { enabled?: boolean } = {}
+) {
+  return useQuery({
+    queryKey: [
+      ...userStoryKeys.all,
+      "incoming-dependencies",
+      projectId,
+      storyId,
+    ],
+    queryFn: () => fetchIncomingStoryDependencies(projectId, storyId),
     enabled:
       options.enabled !== undefined
         ? options.enabled
