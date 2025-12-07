@@ -466,8 +466,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
               {/* Tips during AI call */}
               {USE_AI_API && currentProgress >= 40 && currentProgress < 75 && (
-                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 rounded-md animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
-                  <p className="text-xs text-blue-700 dark:text-blue-400">
+                <div className="mt-4 p-3 bg-muted/50 border border-border rounded-md animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
+                  <p className="text-xs text-muted-foreground">
                     💡 <strong>Tip:</strong> The AI is analyzing your persona and user stories to create personalized journey stages.
                     This usually takes 10-30 seconds depending on complexity.
                   </p>
