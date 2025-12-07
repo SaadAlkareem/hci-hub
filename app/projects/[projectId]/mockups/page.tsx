@@ -120,51 +120,63 @@ export default function MockupsPage({
   // --- (4) JSX ---
   if (viewingMockup) {
     return (
-      <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
-        <div className="mb-4 px-2">
-          <BackButton onClick={handleCloseViewer} />
+      <>
+        <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+          <div className="mb-4 px-2">
+            <BackButton onClick={handleCloseViewer} />
+          </div>
+          <MockupViewer
+            mockup={viewingMockup}
+            viewerRef={viewerRef}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                >
+                  <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Open in Figma
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+                  {isFullscreen ? (
+                    <>
+                      <Minimize className="h-4 w-4 mr-2" />
+                      Exit Fullscreen
+                    </>
+                  ) : (
+                    <>
+                      <Maximize className="h-4 w-4 mr-2" />
+                      Fullscreen
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenDeleteDialog(viewingMockup)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              </>
+            }
+          />
         </div>
-        <MockupViewer
-          mockup={viewingMockup}
-          viewerRef={viewerRef}
-          actions={
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-              >
-                <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Open in Figma
-                </a>
-              </Button>
-              <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-                {isFullscreen ? (
-                  <>
-                    <Minimize className="h-4 w-4 mr-2" />
-                    Exit Fullscreen
-                  </>
-                ) : (
-                  <>
-                    <Maximize className="h-4 w-4 mr-2" />
-                    Fullscreen
-                  </>
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleOpenDeleteDialog(viewingMockup)}
-                className="text-red-600 hover:text-red-700"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete
-              </Button>
-            </>
-          }
+
+        {/* Delete Confirmation Dialog */}
+        <DeleteConfirmDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          itemName={selectedMockup?.title || ''}
+          itemType="mockup"
+          onConfirm={confirmDelete}
+          isDeleting={deleteMutation.isPending}
         />
-      </div>
+      </>
     );
   }
 
