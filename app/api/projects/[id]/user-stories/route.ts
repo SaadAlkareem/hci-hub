@@ -174,7 +174,7 @@ export async function POST(
         .limit(1)
         .single()
 
-      priorityOrder = maxStory ? maxStory.priority_order + 1000 : 1000
+      priorityOrder = maxStory ? maxStory.priority_order + 1 : 1
     }
 
     // Create user story
