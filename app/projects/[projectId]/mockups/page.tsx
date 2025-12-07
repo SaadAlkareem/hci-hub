@@ -18,18 +18,10 @@ import {
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout';
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState';
 import type { Mockup } from '@/lib/types/database';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { usePagination } from '@/lib/hooks/use-pagination';
+import { useFullscreen } from '@/lib/hooks/use-fullscreen';
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -50,8 +42,8 @@ export default function MockupsPage({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedMockup, setSelectedMockup] = useState<Mockup | null>(null);
   const [viewingMockup, setViewingMockup] = useState<Mockup | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const viewerRef = React.useRef<HTMLDivElement>(null);
+  const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef);
 
   // --- (2) Data Fetching & Mutations ---
   const { data: mockups, isLoading, error } = useMockups(projectId);
@@ -72,32 +64,6 @@ export default function MockupsPage({
       router.replace(`?${params.toString()}`, { scroll: false });
     }
   }, [pagination.currentPage, currentPage, router, searchParams]);
-
-  // Fullscreen toggle function
-  const toggleFullscreen = () => {
-    if (!viewerRef.current) return;
-
-    if (!document.fullscreenElement) {
-      viewerRef.current.requestFullscreen().catch((err) => {
-        toast.error(`Failed to enter fullscreen: ${err.message}`);
-      });
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
-    }
-  };
-
-  // Listen for fullscreen changes (ESC key, etc.)
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -258,27 +224,14 @@ export default function MockupsPage({
         }}
       />
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the mockup &quot;{selectedMockup?.title}&quot;.
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              disabled={deleteMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemName={selectedMockup?.title || ''}
+        itemType="mockup"
+        onConfirm={confirmDelete}
+        isDeleting={deleteMutation.isPending}
+      />
     </FeaturePageLayout>
   );
 }

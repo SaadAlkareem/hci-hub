@@ -17,6 +17,8 @@ import { BackButton } from '@/components/ui/back-button'
 import { Wireframe } from '@/lib/types/database'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
+import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
+import { useFullscreen } from '@/lib/hooks/use-fullscreen'
 
 export default function ProjectWireframesPage() {
   const params = useParams()
@@ -29,12 +31,14 @@ export default function ProjectWireframesPage() {
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [selectedWireframe, setSelectedWireframe] = useState<Wireframe | null>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
+  const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef)
 
   // --- データ取得 & 削除フック ---
   const { data: wireframes, isLoading, error } = useWireframes(projectId)
-  const { mutate: deleteWireframe } = useDeleteWireframe(projectId)
+  const deleteMutation = useDeleteWireframe(projectId)
 
   // Use pagination hook with 12 items per page
   const pagination = usePagination<Wireframe>({
@@ -52,42 +56,38 @@ export default function ProjectWireframesPage() {
     }
   }, [pagination.currentPage, currentPage, router, searchParams])
 
-  // Fullscreen toggle function
-  const toggleFullscreen = () => {
-    if (!viewerRef.current) return
+  // --- イベントハンドラ ---
 
-    if (!document.fullscreenElement) {
-      viewerRef.current.requestFullscreen().catch((err) => {
-        toast.error(`Failed to enter fullscreen: ${err.message}`)
-      })
-      setIsFullscreen(true)
-    } else {
-      document.exitFullscreen()
-      setIsFullscreen(false)
+  const handleOpenDeleteDialog = (wireframe: Wireframe) => {
+    setSelectedWireframe(wireframe)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDelete = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation()
+    const wireframe = wireframes?.find(w => w.id === id)
+    if (wireframe) {
+      handleOpenDeleteDialog(wireframe)
     }
   }
 
-  // Listen for fullscreen changes (ESC key, etc.)
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement)
-    }
-    document.addEventListener('fullscreenchange', handleFullscreenChange)
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange)
-    }
-  }, [])
+  const confirmDelete = () => {
+    if (!selectedWireframe) return
 
-  // --- イベントハンドラ ---
-  
-  const handleDelete = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation()
-    if (confirm('Are you sure you want to delete this wireframe?')) {
-      deleteWireframe(id)
-      if (viewingWireframe?.id === id) {
-        setViewingWireframe(null)
-      }
-    }
+    deleteMutation.mutate(selectedWireframe.id, {
+      onSuccess: () => {
+        toast.success('Wireframe deleted successfully!')
+        setDeleteDialogOpen(false)
+        setSelectedWireframe(null)
+        // Close viewer if we're viewing the deleted wireframe
+        if (viewingWireframe?.id === selectedWireframe.id) {
+          setViewingWireframe(null)
+        }
+      },
+      onError: (error) => {
+        toast.error(`Failed to delete wireframe: ${error.message}`)
+      },
+    })
   }
 
   // --- 画面レンダリング ---
@@ -162,7 +162,7 @@ export default function ProjectWireframesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={(e) => handleDelete(e, viewingWireframe.id)}
+                onClick={() => handleOpenDeleteDialog(viewingWireframe)}
                 className="text-red-600 hover:text-red-700"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
@@ -226,6 +226,16 @@ export default function ProjectWireframesPage() {
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         projectId={projectId}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemName={selectedWireframe?.title || ''}
+        itemType="wireframe"
+        onConfirm={confirmDelete}
+        isDeleting={deleteMutation.isPending}
       />
     </FeaturePageLayout>
   )
