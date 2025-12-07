@@ -225,10 +225,10 @@ export function UserStoriesTable({
     setOrderedStories(reorderedStories);
 
     // Calculate new priority_order values
-    // Use a spacing of 1000 to allow for future insertions
+    // Use sequential numbering (1, 2, 3...) for clean ordering
     const updates = reorderedStories.map((story, index) => ({
       id: story.id,
-      priority_order: (index + 1) * 1000,
+      priority_order: (index + 1),
     }));
 
     // Send update to backend
