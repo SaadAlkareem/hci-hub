@@ -305,6 +305,12 @@ export function useUpdateUserStory(projectId: string) {
       );
       // Invalidate lists to reflect changes
       queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() });
+
+      // 🔁 NEW: refresh dependencies for this story
+      queryClient.invalidateQueries({
+        queryKey: userStoryKeys.dependencies(projectId, variables.storyId),
+      });
+
       toast.success("User story updated successfully");
     },
     onError: (error: Error, variables, context) => {

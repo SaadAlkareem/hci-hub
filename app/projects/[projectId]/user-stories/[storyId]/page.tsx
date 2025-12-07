@@ -83,6 +83,12 @@ export default function UserStoryDetailPage({
     if (data.status !== undefined) updateInput.status = data.status;
     if (data.story_points !== undefined)
       updateInput.story_points = data.story_points;
+    if (data.dependencies !== undefined) {
+      console.log("there are dep to be updated: ", data.dependencies);
+      updateInput.dependencies = data.dependencies;
+    } else {
+      console.log("there are not dep to be updated: ");
+    }
 
     await updateMutation.mutateAsync({ storyId, data: updateInput });
   };

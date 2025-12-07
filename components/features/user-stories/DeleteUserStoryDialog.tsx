@@ -176,9 +176,6 @@ export function DeleteUserStoryDialog({
                           >
                             {formatPriority(dep.story.priority ?? "")}
                           </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            ({dep.type})
-                          </span>
                         </div>
                       </div>
                       <Link
