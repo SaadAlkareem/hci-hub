@@ -11,12 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Edit,
-  Trash2,
-  Target,
-  Calendar,
-} from "lucide-react";
+import { Edit, Trash2, Target, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import type { UserStory } from "@/lib/types/database";
 import { UserStoryForm } from "./UserStoryForm";
@@ -47,11 +42,11 @@ interface UserStoryDetailProps {
     story: UserStory;
     outgoing: Array<{
       story: UserStory;
-      type: 'blocks' | 'requires' | 'relates_to';
+      type: "blocks" | "requires" | "relates_to";
     }>;
     incoming: Array<{
       story: UserStory;
-      type: 'blocks' | 'requires' | 'relates_to';
+      type: "blocks" | "requires" | "relates_to";
     }>;
   };
 }
@@ -125,7 +120,7 @@ export function UserStoryDetail({
               isSubmitting={isUpdating}
               submitLabel="Save Changes"
             />
-            <div className="mt-4">
+            <div className="-mt-8">
               <Button
                 variant="outline"
                 onClick={handleCancelEdit}
@@ -293,4 +288,3 @@ export function UserStoryDetail({
     </div>
   );
 }
-
