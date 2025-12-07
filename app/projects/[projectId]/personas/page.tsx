@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Persona } from '@/lib/types/database'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
@@ -23,6 +23,7 @@ import { Users, Plus } from 'lucide-react'
 import { usePersonas, useDeletePersona } from '@/lib/hooks/use-personas'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
+import { usePageState } from '@/lib/hooks/use-page-state'
 
 export default function PersonasPage() {
   const { project, isLoading: isLoadingProject } = useCurrentProject()
@@ -31,8 +32,12 @@ export default function PersonasPage() {
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null)
 
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const currentPage = parseInt(searchParams.get('page') || '1', 10)
+
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'personasPageState',
+    defaultValues: { page: '1' },
+  })
 
   // Use TanStack Query hooks for data fetching and mutations
   const { data: personas, isLoading, error } = usePersonas(project?.id || '')
@@ -42,17 +47,16 @@ export default function PersonasPage() {
   const pagination = usePagination<Persona>({
     items: personas || [],
     itemsPerPage: 12,
-    initialPage: currentPage,
+    initialPage: parseInt(pageState.page, 10),
   })
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    if (pagination.currentPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString())
-      params.set('page', pagination.currentPage.toString())
-      router.replace(`?${params.toString()}`, { scroll: false })
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
-  }, [pagination.currentPage, currentPage, router, searchParams])
+  }, [pagination.currentPage])
 
   const handleDelete = async () => {
     if (!selectedPersona) return

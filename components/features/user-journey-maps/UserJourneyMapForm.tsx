@@ -40,18 +40,12 @@ import { useToast } from '@/hooks/use-toast'
 import { useState, useRef, useEffect } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
 import { StageSelector } from './StageSelector'
-import { Loader2, CheckCircle2 } from 'lucide-react'
-import { Progress } from '@/components/ui/progress'
+import { LoadingProgress, type LoadingStep } from '@/components/shared/LoadingProgress'
+import { Loader2 } from 'lucide-react'
 
 interface UserJourneyMapFormProps {
   projectId: string
   onSuccess?: () => void
-}
-
-interface LoadingStep {
-  message: string
-  progress: number
-  completed: boolean
 }
 
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
@@ -423,58 +417,13 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           </div>
 
           {/* Loading Progress Indicator */}
-          {loadingSteps.length > 0 && (
-            <div
-              ref={loadingIndicatorRef}
-              className="mt-6 p-6 bg-muted/50 rounded-lg border border-border space-y-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-300"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-sm font-semibold flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                  Creating Your Journey Map
-                </h4>
-                <span className="text-sm text-muted-foreground font-mono">
-                  {currentProgress}%
-                </span>
-              </div>
-
-              {/* Progress Bar */}
-              <Progress value={currentProgress} className="h-2" />
-
-              {/* Loading Steps */}
-              <div className="space-y-3 mt-4">
-                {loadingSteps.map((step, index) => (
-                  <div
-                    key={index}
-                    className={`flex items-start gap-3 transition-all duration-300 ${
-                      step.completed ? 'opacity-60' : 'opacity-100'
-                    }`}
-                  >
-                    {step.completed ? (
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    ) : (
-                      <div className="h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin mt-0.5 flex-shrink-0" />
-                    )}
-                    <div className="flex-1">
-                      <p className={`text-sm ${step.completed ? 'text-muted-foreground line-through' : 'text-foreground font-medium'}`}>
-                        {step.message}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Tips during AI call */}
-              {USE_AI_API && currentProgress >= 40 && currentProgress < 75 && (
-                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 rounded-md animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
-                  <p className="text-xs text-blue-700 dark:text-blue-400">
-                    💡 <strong>Tip:</strong> The AI is analyzing your persona and user stories to create personalized journey stages.
-                    This usually takes 10-30 seconds depending on complexity.
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+          <LoadingProgress
+            ref={loadingIndicatorRef}
+            title="Creating Your Journey Map"
+            progress={currentProgress}
+            steps={loadingSteps}
+            tip={USE_AI_API ? "The AI is analyzing your persona and user stories to create personalized journey stages. This usually takes 10-30 seconds depending on complexity." : undefined}
+          />
         </form>
       </Form>
 

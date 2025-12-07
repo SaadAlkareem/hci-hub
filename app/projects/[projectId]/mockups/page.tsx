@@ -22,7 +22,8 @@ import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { usePagination } from '@/lib/hooks/use-pagination';
 import { useFullscreen } from '@/lib/hooks/use-fullscreen';
-import {useCurrentProject} from "@/lib/contexts/ProjectContext";
+import { useCurrentProject } from "@/lib/contexts/ProjectContext";
+import { usePageState } from '@/lib/hooks/use-page-state';
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -34,8 +35,6 @@ export default function MockupsPage({
   const { projectId } = React.use(params);
 
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
 
   // --- (1) State Management ---
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -51,21 +50,26 @@ export default function MockupsPage({
   const { data: mockups, isLoading, error } = useMockups(project?.id || '');
   const deleteMutation = useDeleteMockup(projectId);
 
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'mockupsPageState',
+    defaultValues: { page: '1' },
+  });
+
   // Use pagination hook with 12 items per page
   const pagination = usePagination<Mockup>({
     items: mockups || [],
     itemsPerPage: 12,
-    initialPage: currentPage,
+    initialPage: parseInt(pageState.page, 10),
   });
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    if (pagination.currentPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set('page', pagination.currentPage.toString());
-      router.replace(`?${params.toString()}`, { scroll: false });
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
-  }, [pagination.currentPage, currentPage, router, searchParams]);
+  }, [pagination.currentPage]);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {
@@ -120,51 +124,63 @@ export default function MockupsPage({
   // --- (4) JSX ---
   if (viewingMockup) {
     return (
-      <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
-        <div className="mb-4 px-2">
-          <BackButton onClick={handleCloseViewer} />
+      <>
+        <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+          <div className="mb-4 px-2">
+            <BackButton onClick={handleCloseViewer} />
+          </div>
+          <MockupViewer
+            mockup={viewingMockup}
+            viewerRef={viewerRef}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                >
+                  <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Open in Figma
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+                  {isFullscreen ? (
+                    <>
+                      <Minimize className="h-4 w-4 mr-2" />
+                      Exit Fullscreen
+                    </>
+                  ) : (
+                    <>
+                      <Maximize className="h-4 w-4 mr-2" />
+                      Fullscreen
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenDeleteDialog(viewingMockup)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              </>
+            }
+          />
         </div>
-        <MockupViewer
-          mockup={viewingMockup}
-          viewerRef={viewerRef}
-          actions={
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-              >
-                <a href={viewingMockup.figma_url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Open in Figma
-                </a>
-              </Button>
-              <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-                {isFullscreen ? (
-                  <>
-                    <Minimize className="h-4 w-4 mr-2" />
-                    Exit Fullscreen
-                  </>
-                ) : (
-                  <>
-                    <Maximize className="h-4 w-4 mr-2" />
-                    Fullscreen
-                  </>
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleOpenDeleteDialog(viewingMockup)}
-                className="text-red-600 hover:text-red-700"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete
-              </Button>
-            </>
-          }
+
+        {/* Delete Confirmation Dialog */}
+        <DeleteConfirmDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          itemName={selectedMockup?.title || ''}
+          itemType="mockup"
+          onConfirm={confirmDelete}
+          isDeleting={deleteMutation.isPending}
         />
-      </div>
+      </>
     );
   }
 
