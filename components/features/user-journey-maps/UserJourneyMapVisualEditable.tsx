@@ -6,8 +6,9 @@ import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles } from 'lucide-react'
+import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles, Calendar } from 'lucide-react'
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import { format } from 'date-fns'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
@@ -246,7 +247,7 @@ export function UserJourneyMapVisualEditable({
               )}
             </>
           )}
-          <div className="flex gap-2 mt-3 flex-wrap">
+          <div className="flex gap-2 mt-3 flex-wrap items-center">
             <Badge variant="secondary">{editedStages.length} stages</Badge>
             {journeyMap.ai_optimize_timeline && (
               <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
@@ -254,9 +255,10 @@ export function UserJourneyMapVisualEditable({
                 AI Optimized
               </Badge>
             )}
-            <Badge variant="outline">
-              Created {new Date(journeyMap.created_at).toLocaleDateString()}
-            </Badge>
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Calendar className="h-4 w-4" />
+              <span>Created: {format(new Date(journeyMap.created_at), "MMM dd, yyyy")}</span>
+            </div>
             {/* Edit/Save buttons here on small screens */}
             <div className="flex gap-2 ml-auto sm:hidden">
               {isEditing ? (
@@ -282,6 +284,7 @@ export function UserJourneyMapVisualEditable({
               ) : (
                 <Button
                   onClick={() => setIsEditing(true)}
+                  variant="outline"
                   size="sm"
                 >
                   <Edit2 className="h-4 w-4 mr-2" />
@@ -317,6 +320,7 @@ export function UserJourneyMapVisualEditable({
           ) : (
             <Button
               onClick={() => setIsEditing(true)}
+              variant="outline"
               size="sm"
             >
               <Edit2 className="h-4 w-4 mr-2" />
