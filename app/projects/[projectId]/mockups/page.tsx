@@ -22,7 +22,8 @@ import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { usePagination } from '@/lib/hooks/use-pagination';
 import { useFullscreen } from '@/lib/hooks/use-fullscreen';
-import {useCurrentProject} from "@/lib/contexts/ProjectContext";
+import { useCurrentProject } from "@/lib/contexts/ProjectContext";
+import { usePageState } from '@/lib/hooks/use-page-state';
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -34,8 +35,6 @@ export default function MockupsPage({
   const { projectId } = React.use(params);
 
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
 
   // --- (1) State Management ---
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -51,21 +50,26 @@ export default function MockupsPage({
   const { data: mockups, isLoading, error } = useMockups(project?.id || '');
   const deleteMutation = useDeleteMockup(projectId);
 
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'mockupsPageState',
+    defaultValues: { page: '1' },
+  });
+
   // Use pagination hook with 12 items per page
   const pagination = usePagination<Mockup>({
     items: mockups || [],
     itemsPerPage: 12,
-    initialPage: currentPage,
+    initialPage: parseInt(pageState.page, 10),
   });
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    if (pagination.currentPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set('page', pagination.currentPage.toString());
-      router.replace(`?${params.toString()}`, { scroll: false });
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
-  }, [pagination.currentPage, currentPage, router, searchParams]);
+  }, [pagination.currentPage]);
 
   // --- (3) Event Handlers ---
   const handleOpenCreateDialog = () => {

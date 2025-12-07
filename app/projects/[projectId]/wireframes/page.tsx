@@ -19,6 +19,7 @@ import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { useFullscreen } from '@/lib/hooks/use-fullscreen'
+import { usePageState } from '@/lib/hooks/use-page-state'
 import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 export default function ProjectWireframesPage() {
@@ -26,8 +27,6 @@ export default function ProjectWireframesPage() {
   const projectId = params.projectId as string
 
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const currentPage = parseInt(searchParams.get('page') || '1', 10)
 
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
@@ -38,25 +37,30 @@ export default function ProjectWireframesPage() {
   const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef)
 
   // --- データ取得 & 削除フック ---
-    const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
   const { data: wireframes, isLoading, error } = useWireframes(project?.id || '')
   const deleteMutation = useDeleteWireframe(projectId)
+
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'wireframesPageState',
+    defaultValues: { page: '1' },
+  })
 
   // Use pagination hook with 12 items per page
   const pagination = usePagination<Wireframe>({
     items: wireframes || [],
     itemsPerPage: 12,
-    initialPage: currentPage,
+    initialPage: parseInt(pageState.page, 10),
   })
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    if (pagination.currentPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString())
-      params.set('page', pagination.currentPage.toString())
-      router.replace(`?${params.toString()}`, { scroll: false })
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
-  }, [pagination.currentPage, currentPage, router, searchParams])
+  }, [pagination.currentPage])
 
   // --- イベントハンドラ ---
 

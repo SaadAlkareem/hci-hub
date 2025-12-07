@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { usePageState } from "@/lib/hooks/use-page-state";
 import {
   flexRender,
   getCoreRowModel,
@@ -140,14 +141,18 @@ export function UserStoriesTable({
   enableDragDrop = true,
 }: UserStoriesTableProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState, isRestored } = usePageState({
+    storageKey: 'userStoriesPageState',
+    defaultValues: { page: '1' },
+  });
 
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [pagination, setPagination] = useState({
-    pageIndex: currentPage - 1, // React Table uses 0-indexed pages
+    pageIndex: 0, // Will be synced from pageState after restoration
     pageSize: 12,
   });
   const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories);
@@ -157,23 +162,31 @@ export function UserStoriesTable({
     setOrderedStories(stories);
   }, [stories]);
 
-  // Sync pagination with URL
+  // Sync pagination.pageIndex with pageState (especially after restoration)
   useEffect(() => {
-    const newPageIndex = currentPage - 1;
+    // Only sync after state has been restored from sessionStorage
+    if (!isRestored) return;
+
+    const newPageIndex = parseInt(pageState.page, 10) - 1;
     if (pagination.pageIndex !== newPageIndex) {
       setPagination(prev => ({ ...prev, pageIndex: newPageIndex }));
     }
-  }, [currentPage]);
+  }, [pageState.page, isRestored]);
 
-  // Update URL when pagination changes
-  useEffect(() => {
-    const urlPage = pagination.pageIndex + 1;
-    if (urlPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set('page', urlPage.toString());
-      router.replace(`?${params.toString()}`, { scroll: false });
-    }
-  }, [pagination.pageIndex]);
+  // Handle pagination changes from React Table
+  const handlePaginationChange = useCallback((updater: any) => {
+    setPagination((prev) => {
+      const newPagination = typeof updater === 'function' ? updater(prev) : updater;
+
+      // Update page state when page index changes
+      const newPageNumber = (newPagination.pageIndex + 1).toString();
+      if (newPageNumber !== pageState.page) {
+        updateState({ page: newPageNumber });
+      }
+
+      return newPagination;
+    });
+  }, [pageState.page, updateState]);
 
   // React Query mutation for updating story order
   const updateStoryOrder = useUpdateStoryOrder(projectId);
@@ -430,7 +443,7 @@ export function UserStoriesTable({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onPaginationChange: setPagination,
+    onPaginationChange: handlePaginationChange,
     state: {
       sorting,
       columnFilters,
