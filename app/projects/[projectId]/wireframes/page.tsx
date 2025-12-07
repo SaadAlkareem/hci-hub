@@ -19,6 +19,7 @@ import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { useFullscreen } from '@/lib/hooks/use-fullscreen'
+import { usePageState } from '@/lib/hooks/use-page-state'
 import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 export default function ProjectWireframesPage() {
@@ -26,8 +27,6 @@ export default function ProjectWireframesPage() {
   const projectId = params.projectId as string
 
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const currentPage = parseInt(searchParams.get('page') || '1', 10)
 
   // State management
   const [viewingWireframe, setViewingWireframe] = useState<Wireframe | null>(null)
@@ -38,25 +37,30 @@ export default function ProjectWireframesPage() {
   const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef)
 
   // --- データ取得 & 削除フック ---
-    const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
   const { data: wireframes, isLoading, error } = useWireframes(project?.id || '')
   const deleteMutation = useDeleteWireframe(projectId)
+
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'wireframesPageState',
+    defaultValues: { page: '1' },
+  })
 
   // Use pagination hook with 12 items per page
   const pagination = usePagination<Wireframe>({
     items: wireframes || [],
     itemsPerPage: 12,
-    initialPage: currentPage,
+    initialPage: parseInt(pageState.page, 10),
   })
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    if (pagination.currentPage !== currentPage) {
-      const params = new URLSearchParams(searchParams.toString())
-      params.set('page', pagination.currentPage.toString())
-      router.replace(`?${params.toString()}`, { scroll: false })
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
-  }, [pagination.currentPage, currentPage, router, searchParams])
+  }, [pagination.currentPage])
 
   // --- イベントハンドラ ---
 
@@ -114,74 +118,86 @@ export default function ProjectWireframesPage() {
     const fileUrl = viewingWireframe.file_path ? getStorageUrl(viewingWireframe.file_path) : ''
 
     return (
-      <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
-        <div className="mb-4 px-2">
-          <BackButton onClick={() => setViewingWireframe(null)} />
-        </div>
-        <WireframeViewer
-          wireframe={viewingWireframe}
-          viewerRef={viewerRef}
-          actions={
-            <>
-              {viewingWireframe.type === 'upload' && fileUrl && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  asChild
-                >
-                  <a
-                    href={fileUrl}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
+      <>
+        <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
+          <div className="mb-4 px-2">
+            <BackButton onClick={() => setViewingWireframe(null)} />
+          </div>
+          <WireframeViewer
+            wireframe={viewingWireframe}
+            viewerRef={viewerRef}
+            actions={
+              <>
+                {viewingWireframe.type === 'upload' && fileUrl && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
                   >
-                    <Download className="h-4 w-4 mr-2" />
-                    Download
-                  </a>
-                </Button>
-              )}
-              {viewingWireframe.type === 'figma' && viewingWireframe.figma_url && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  asChild
-                >
-                  <a
-                    href={viewingWireframe.figma_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    Open in Figma
-                  </a>
-                </Button>
-              )}
-              <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-                {isFullscreen ? (
-                  <>
-                    <Minimize className="h-4 w-4 mr-2" />
-                    Exit Fullscreen
-                  </>
-                ) : (
-                  <>
-                    <Maximize className="h-4 w-4 mr-2" />
-                    Fullscreen
-                  </>
+                    <a
+                      href={fileUrl}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </a>
+                  </Button>
                 )}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleOpenDeleteDialog(viewingWireframe)}
-                className="text-red-600 hover:text-red-700"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete
-              </Button>
-            </>
-          }
+                {viewingWireframe.type === 'figma' && viewingWireframe.figma_url && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                  >
+                    <a
+                      href={viewingWireframe.figma_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Open in Figma
+                    </a>
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={toggleFullscreen}>
+                  {isFullscreen ? (
+                    <>
+                      <Minimize className="h-4 w-4 mr-2" />
+                      Exit Fullscreen
+                    </>
+                  ) : (
+                    <>
+                      <Maximize className="h-4 w-4 mr-2" />
+                      Fullscreen
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenDeleteDialog(viewingWireframe)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              </>
+            }
+          />
+        </div>
+
+        {/* Delete Confirmation Dialog */}
+        <DeleteConfirmDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          itemName={selectedWireframe?.title || ''}
+          itemType="wireframe"
+          onConfirm={confirmDelete}
+          isDeleting={deleteMutation.isPending}
         />
-      </div>
+      </>
     )
   }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import {
@@ -13,31 +13,39 @@ import { useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import { Map } from 'lucide-react'
 import { TablePagination } from '@/components/ui/table-pagination'
-import {useCurrentProject} from "@/lib/contexts/ProjectContext";
+import { useCurrentProject } from "@/lib/contexts/ProjectContext"
+import { usePagination } from '@/lib/hooks/use-pagination'
+import { usePageState } from '@/lib/hooks/use-page-state'
+import { UserJourneyMap } from '@/lib/types/database'
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
   const projectId = params.projectId as string
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [currentPage, setCurrentPage] = useState(1)
-  const pageSize = 12
 
   const { project, isLoading: isLoadingProject } = useCurrentProject()
   const { data: journeyMaps, isLoading, error } = useUserJourneyMaps(project?.id || '')
 
-  // Pagination logic
-  const totalPages = journeyMaps ? Math.ceil(journeyMaps.length / pageSize) : 0
-  const startIndex = (currentPage - 1) * pageSize
-  const endIndex = startIndex + pageSize
-  const paginatedJourneyMaps = journeyMaps?.slice(startIndex, endIndex) || []
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'journeyMapsPageState',
+    defaultValues: { page: '1' },
+  })
 
-  const handlePreviousPage = () => {
-    setCurrentPage((prev) => Math.max(prev - 1, 1))
-  }
+  // Use pagination hook with 12 items per page
+  const pagination = usePagination<UserJourneyMap>({
+    items: journeyMaps || [],
+    itemsPerPage: 12,
+    initialPage: parseInt(pageState.page, 10),
+  })
 
-  const handleNextPage = () => {
-    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-  }
+  // Sync pagination with page state
+  useEffect(() => {
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
+    }
+  }, [pagination.currentPage])
 
   if (isLoadingProject) {
     return (
@@ -75,16 +83,16 @@ export default function UserJourneyMapsPage() {
       ) : (
         <div className="space-y-4">
           <UserJourneyMapList
-            journeyMaps={paginatedJourneyMaps}
+            journeyMaps={pagination.paginatedItems}
           />
-          {journeyMaps.length > pageSize && (
+          {pagination.totalPages > 1 && (
             <TablePagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPreviousPage={handlePreviousPage}
-              onNextPage={handleNextPage}
-              canPreviousPage={currentPage > 1}
-              canNextPage={currentPage < totalPages}
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPreviousPage={pagination.previousPage}
+              onNextPage={pagination.nextPage}
+              canPreviousPage={pagination.canPreviousPage}
+              canNextPage={pagination.canNextPage}
             />
           )}
         </div>
