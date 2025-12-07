@@ -13,6 +13,7 @@ import { useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import { Map } from 'lucide-react'
 import { TablePagination } from '@/components/ui/table-pagination'
+import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 export default function UserJourneyMapsPage() {
   const params = useParams()
@@ -21,7 +22,8 @@ export default function UserJourneyMapsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 12
 
-  const { data: journeyMaps, isLoading, error } = useUserJourneyMaps(projectId)
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { data: journeyMaps, isLoading, error } = useUserJourneyMaps(project?.id || '')
 
   // Pagination logic
   const totalPages = journeyMaps ? Math.ceil(journeyMaps.length / pageSize) : 0
@@ -35,6 +37,14 @@ export default function UserJourneyMapsPage() {
 
   const handleNextPage = () => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+  }
+
+  if (isLoadingProject) {
+    return (
+        <div className="flex items-center justify-center h-full">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+    )
   }
 
   return (

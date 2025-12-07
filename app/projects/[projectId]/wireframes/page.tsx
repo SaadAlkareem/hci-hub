@@ -19,6 +19,7 @@ import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { useFullscreen } from '@/lib/hooks/use-fullscreen'
+import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 export default function ProjectWireframesPage() {
   const params = useParams()
@@ -37,7 +38,8 @@ export default function ProjectWireframesPage() {
   const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef)
 
   // --- データ取得 & 削除フック ---
-  const { data: wireframes, isLoading, error } = useWireframes(projectId)
+    const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { data: wireframes, isLoading, error } = useWireframes(project?.id || '')
   const deleteMutation = useDeleteWireframe(projectId)
 
   // Use pagination hook with 12 items per page
@@ -88,6 +90,14 @@ export default function ProjectWireframesPage() {
         toast.error(`Failed to delete wireframe: ${error.message}`)
       },
     })
+  }
+
+  if (isLoadingProject) {
+    return (
+        <div className="flex items-center justify-center h-full">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+    )
   }
 
   // --- 画面レンダリング ---

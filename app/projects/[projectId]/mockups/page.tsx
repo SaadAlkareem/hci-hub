@@ -22,6 +22,7 @@ import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { usePagination } from '@/lib/hooks/use-pagination';
 import { useFullscreen } from '@/lib/hooks/use-fullscreen';
+import {useCurrentProject} from "@/lib/contexts/ProjectContext";
 
 // --- 修正版ページコンポーネント ---
 export default function MockupsPage({
@@ -46,7 +47,8 @@ export default function MockupsPage({
   const { isFullscreen, toggleFullscreen } = useFullscreen(viewerRef);
 
   // --- (2) Data Fetching & Mutations ---
-  const { data: mockups, isLoading, error } = useMockups(projectId);
+  const { project, isLoading: isLoadingProject } = useCurrentProject()
+  const { data: mockups, isLoading, error } = useMockups(project?.id || '');
   const deleteMutation = useDeleteMockup(projectId);
 
   // Use pagination hook with 12 items per page
@@ -108,6 +110,13 @@ export default function MockupsPage({
     });
   };
 
+  if (isLoadingProject) {
+    return (
+        <div className="flex items-center justify-center h-full">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+    )
+  }
   // --- (4) JSX ---
   if (viewingMockup) {
     return (
