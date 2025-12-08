@@ -49,24 +49,24 @@
   - [x] 5.7 Add proper cache invalidation and error handling
   - [ ] 5.8 Test hooks with React Query DevTools (manual test during UI development)
 
-- [ ] 6. UI Components - Invitation Management
-  - [ ] 6.1 Create `components/features/projects/InvitationStatusBadge.tsx`
-  - [ ] 6.2 Create `components/features/projects/PendingInvitationsList.tsx` using existing Table component
-  - [ ] 6.3 Add DropdownMenu for actions (revoke) - **USE existing dropdown-menu.tsx**
-  - [ ] 6.4 Create `components/features/projects/InviteMemberDialog.tsx` using FeatureFormDialog
-  - [ ] 6.5 Implement email input with validation and role selection
-  - [ ] 6.6 Integrate toast notifications (sonner) for success/error feedback
-  - [ ] 6.7 Test components in isolation with mock data
+- [x] 6. UI Components - Invitation Management
+  - [x] 6.1 Create `components/features/projects/InvitationStatusBadge.tsx`
+  - [x] 6.2 Create `components/features/projects/PendingInvitationsList.tsx` using existing Table component
+  - [x] 6.3 Add DropdownMenu for actions (revoke) - **USE existing dropdown-menu.tsx**
+  - [x] 6.4 Create `components/features/projects/InviteMemberDialog.tsx` using FeatureFormDialog
+  - [x] 6.5 Implement email input with validation and role selection
+  - [x] 6.6 Integrate toast notifications (sonner) for success/error feedback
+  - [ ] 6.7 Test components in isolation with mock data (manual test - requires UI page)
 
-- [ ] 7. Team Management Page
-  - [ ] 7.1 Create `app/projects/[projectId]/team/page.tsx`
-  - [ ] 7.2 Use FeaturePageLayout wrapper for consistent styling
-  - [ ] 7.3 Display current members section (reuse existing member display logic)
-  - [ ] 7.4 Integrate PendingInvitationsList component
-  - [ ] 7.5 Add InviteMemberDialog trigger button
-  - [ ] 7.6 Implement loading and error states with Skeleton and ErrorDisplay
-  - [ ] 7.7 Add "Team" navigation link to project layout/navigation
-  - [ ] 7.8 Test team page with various invitation states (pending, accepted, expired)
+- [x] 7. Team Management Page
+  - [x] 7.1 Create `app/projects/[projectId]/team/page.tsx`
+  - [x] 7.2 Use FeaturePageLayout wrapper for consistent styling
+  - [x] 7.3 Display current members section (reuse existing member display logic)
+  - [x] 7.4 Integrate PendingInvitationsList component
+  - [x] 7.5 Add InviteMemberDialog trigger button
+  - [x] 7.6 Implement loading and error states with Skeleton and ErrorDisplay
+  - [x] 7.7 Add "Team" navigation link to project layout/navigation
+  - [ ] 7.8 Test team page with various invitation states (manual test - requires running app)
 
 - [ ] 8. Invitation Acceptance Page
   - [ ] 8.1 Create `app/invitations/[token]/accept/page.tsx`

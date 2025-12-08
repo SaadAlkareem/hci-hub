@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers, UserCog } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Button } from '@/components/ui/button'
 
@@ -77,6 +77,11 @@ export function ProjectSidebar() {
       name: 'Wireframes',
       href: `/projects/${projectId}/wireframes`,
       icon: Layers,
+    },
+    {
+      name: 'Team',
+      href: `/projects/${projectId}/team`,
+      icon: UserCog,
     },
   ]
 

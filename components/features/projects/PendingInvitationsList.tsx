@@ -56,15 +56,6 @@ export function PendingInvitationsList({
     )
   }
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2)
-  }
-
   const formatExpirationDate = (dateString: string) => {
     const date = new Date(dateString)
     const now = new Date()
