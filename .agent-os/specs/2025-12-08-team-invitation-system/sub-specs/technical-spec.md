@@ -192,6 +192,78 @@ Create following existing page structure (`app/projects/[projectId]/`):
 - **Security**: Test unauthorized access attempts to invitation management endpoints
 - **Edge Cases**: Test duplicate invitations, expired tokens, revoked invitations
 
+## Component Architecture Reference
+
+### Existing Project Structure
+
+```
+components/
+├── ui/                          # shadcn/ui components (DO NOT recreate)
+│   ├── dialog.tsx               ✓ Use for modals
+│   ├── dropdown-menu.tsx        ✓ CRITICAL: Use for action menus
+│   ├── form.tsx                 ✓ Use for form fields
+│   ├── table.tsx                ✓ Use for data tables
+│   ├── badge.tsx                ✓ Use for status indicators
+│   ├── button.tsx               ✓ Use for all buttons
+│   ├── input.tsx                ✓ Use for text inputs
+│   └── ...
+├── shared/                      # Reusable feature components
+│   ├── FeatureFormDialog.tsx    ✓ Standard dialog wrapper
+│   ├── DeleteConfirmDialog.tsx  ✓ Confirmation dialogs
+│   ├── FeaturePageLayout.tsx    ✓ Page layout wrapper
+│   └── ...
+└── features/
+    └── projects/                # Project-specific components
+        ├── MemberSelector.tsx   ✓ EXTEND for invitations
+        ├── ProjectFormDialog.tsx ✓ Reference pattern
+        ├── ProjectCard.tsx
+        ├── ProjectList.tsx
+        └── ...
+```
+
+### New Components Location
+
+```
+components/features/projects/
+├── InviteMemberDialog.tsx       ← NEW (email invitation form)
+├── PendingInvitationsList.tsx   ← NEW (invitation table)
+├── InvitationStatusBadge.tsx    ← NEW (status badge wrapper)
+└── MemberSelector.tsx           ← MODIFY (add invite option)
+
+app/
+├── projects/[projectId]/
+│   └── team/
+│       └── page.tsx             ← NEW (team management page)
+└── invitations/[token]/
+    └── accept/
+        └── page.tsx             ← NEW (acceptance page)
+```
+
+### Import Pattern Examples
+
+```typescript
+// ✓ CORRECT: Reuse existing UI components
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog"
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+
+// ✓ CORRECT: Reuse shared components
+import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog"
+import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog"
+
+// ✓ CORRECT: Extend existing feature components
+import { MemberSelector } from "@/components/features/projects/MemberSelector"
+
+// ✓ CORRECT: Use existing hooks
+import { useProfiles } from "@/lib/hooks/use-profiles"
+import { toast } from "sonner"
+
+// ✗ INCORRECT: DO NOT create duplicates
+// import { CustomDialog } from "./CustomDialog"  ← NO
+// import { CustomDropdown } from "./CustomDropdown"  ← NO
+```
+
 ## External Dependencies
 
 ### Resend Email Service
