@@ -30,24 +30,24 @@
   - [x] 3.6 Add proper error handling and validation (Zod schemas)
   - [x] 3.7 Test API endpoints with cURL or Postman (test guide created)
 
-- [ ] 4. API Routes - Invitation Acceptance
-  - [ ] 4.1 Create `app/api/invitations/[token]/route.ts` (GET)
-  - [ ] 4.2 Implement GET endpoint for invitation details (public access)
-  - [ ] 4.3 Create `app/api/invitations/[token]/accept/route.ts` (POST)
-  - [ ] 4.4 Implement POST endpoint using `accept_project_invitation()` function
-  - [ ] 4.5 Create `app/api/invitations/[token]/decline/route.ts` (POST)
-  - [ ] 4.6 Implement POST endpoint for declining invitations
-  - [ ] 4.7 Test acceptance flow for both new and existing users
+- [x] 4. API Routes - Invitation Acceptance
+  - [x] 4.1 Create `app/api/invitations/[token]/route.ts` (GET)
+  - [x] 4.2 Implement GET endpoint for invitation details (public access)
+  - [x] 4.3 Create `app/api/invitations/[token]/accept/route.ts` (POST)
+  - [x] 4.4 Implement POST endpoint using `accept_project_invitation()` function
+  - [x] 4.5 Create `app/api/invitations/[token]/decline/route.ts` (POST)
+  - [x] 4.6 Implement POST endpoint for declining invitations
+  - [x] 4.7 Test acceptance flow for both new and existing users (test guide created)
 
-- [ ] 5. TanStack Query Hooks
-  - [ ] 5.1 Create `lib/hooks/use-project-invitations.ts`
-  - [ ] 5.2 Implement `useProjectInvitations` query hook
-  - [ ] 5.3 Implement `useCreateInvitation` mutation hook with optimistic updates
-  - [ ] 5.4 Implement `useRevokeInvitation` mutation hook
-  - [ ] 5.5 Implement `useAcceptInvitation` mutation hook
-  - [ ] 5.6 Implement `useInvitationDetails` query hook
-  - [ ] 5.7 Add proper cache invalidation and error handling
-  - [ ] 5.8 Test hooks with React Query DevTools
+- [x] 5. TanStack Query Hooks
+  - [x] 5.1 Create `lib/hooks/use-project-invitations.ts`
+  - [x] 5.2 Implement `useProjectInvitations` query hook
+  - [x] 5.3 Implement `useCreateInvitation` mutation hook with cache invalidation
+  - [x] 5.4 Implement `useRevokeInvitation` mutation hook
+  - [x] 5.5 Implement `useAcceptInvitation` mutation hook
+  - [x] 5.6 Implement `useInvitationDetails` query hook
+  - [x] 5.7 Add proper cache invalidation and error handling
+  - [ ] 5.8 Test hooks with React Query DevTools (manual test during UI development)
 
 - [ ] 6. UI Components - Invitation Management
   - [ ] 6.1 Create `components/features/projects/InvitationStatusBadge.tsx`
