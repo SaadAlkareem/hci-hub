@@ -106,7 +106,7 @@ async function fetchInvitationByToken(token: string) {
     throw new Error(errorData.error?.message || 'Failed to fetch invitation')
   }
 
-  const data: ApiResponse<{ invitation: any }> = await res.json()
+  const data: ApiResponse<{ invitation: ProjectInvitationWithInviter & { is_expired: boolean; project: { id: string; name: string; description: string | null }; inviter: { id: string; full_name: string; email: string } } }> = await res.json()
 
   if (data.error) {
     throw new Error(data.error.message)

@@ -18,7 +18,7 @@ export async function GET(
     const { token } = await context.params
     const supabase = await createClient()
 
-    // Fetch invitation with project and inviter information
+    // Fetch invitation first
     const { data: invitation, error } = await supabase
       .from('project_invitations')
       .select(`
@@ -29,8 +29,8 @@ export async function GET(
         message,
         expires_at,
         invited_at,
-        project:projects(id, name, description),
-        inviter:profiles!project_invitations_inviter_id_fkey(id, full_name, email)
+        inviter_id,
+        project_id
       `)
       .eq('token', token)
       .single()
@@ -39,29 +39,50 @@ export async function GET(
       return errorResponse('Invitation not found', 404)
     }
 
+    // Fetch project details
+    const { data: project } = await supabase
+      .from('projects')
+      .select('id, name, description')
+      .eq('id', invitation.project_id)
+      .single()
+
+    // Fetch inviter profile
+    const { data: inviter } = await supabase
+      .from('profiles')
+      .select('id, full_name, email')
+      .eq('id', invitation.inviter_id)
+      .single()
+
+    // Combine the data
+    const fullInvitation = {
+      ...invitation,
+      project,
+      inviter,
+    }
+
     // Check if invitation has expired
-    const expiresAt = new Date(invitation.expires_at)
-    const isExpired = expiresAt < new Date() || invitation.status === 'expired'
+    const expiresAt = new Date(fullInvitation.expires_at)
+    const isExpired = expiresAt < new Date() || fullInvitation.status === 'expired'
 
     // Check if invitation has been revoked
-    if (invitation.status === 'revoked') {
+    if (fullInvitation.status === 'revoked') {
       return errorResponse('Invitation has been revoked', 410, 'INVITATION_REVOKED')
     }
 
     // Check if invitation has already been accepted
-    if (invitation.status === 'accepted') {
+    if (fullInvitation.status === 'accepted') {
       return errorResponse('Invitation already accepted', 410, 'INVITATION_ACCEPTED')
     }
 
     // Check if invitation has been declined
-    if (invitation.status === 'declined') {
+    if (fullInvitation.status === 'declined') {
       return errorResponse('Invitation was declined', 410, 'INVITATION_DECLINED')
     }
 
     // Check if invitation has expired
     if (isExpired) {
       // Update status to expired if not already
-      if (invitation.status === 'pending') {
+      if (fullInvitation.status === 'pending') {
         await supabase
           .from('project_invitations')
           .update({ status: 'expired', updated_at: new Date().toISOString() })
@@ -72,16 +93,16 @@ export async function GET(
 
     return successResponse({
       invitation: {
-        id: invitation.id,
-        email: invitation.invitee_email,
-        status: invitation.status,
-        role: invitation.role,
-        message: invitation.message,
-        expires_at: invitation.expires_at,
-        invited_at: invitation.invited_at,
+        id: fullInvitation.id,
+        email: fullInvitation.invitee_email,
+        status: fullInvitation.status,
+        role: fullInvitation.role,
+        message: fullInvitation.message,
+        expires_at: fullInvitation.expires_at,
+        invited_at: fullInvitation.invited_at,
         is_expired: isExpired,
-        project: invitation.project,
-        inviter: invitation.inviter,
+        project: fullInvitation.project,
+        inviter: fullInvitation.inviter,
       },
     })
   } catch (error) {

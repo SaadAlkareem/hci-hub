@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { loginSchema, type LoginFormData } from '@/lib/validations/auth'
 import { createClient } from '@/lib/supabase/client'
@@ -11,12 +11,24 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Mail } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function LoginPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [redirectUrl, setRedirectUrl] = useState<string | null>(null)
+
+  // Get redirect URL from query params (for invitation flow)
+  useEffect(() => {
+    const redirect = searchParams.get('redirect')
+    if (redirect) {
+      setRedirectUrl(redirect)
+    }
+  }, [searchParams])
 
   const {
     register,
@@ -50,7 +62,12 @@ export default function LoginPage() {
 
       if (authData.user) {
         toast.success('Login successful!')
-        router.push('/dashboard')
+        // Redirect to invitation acceptance page if redirect URL is present
+        if (redirectUrl) {
+          router.push(redirectUrl)
+        } else {
+          router.push('/dashboard')
+        }
         router.refresh()
       }
     } catch (error) {
@@ -69,6 +86,16 @@ export default function LoginPage() {
           <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Show invitation alert if redirect URL is present */}
+          {redirectUrl && redirectUrl.includes('/invitations/') && (
+            <Alert className="mb-4">
+              <Mail className="h-4 w-4" />
+              <AlertDescription>
+                Log in to accept your project invitation
+              </AlertDescription>
+            </Alert>
+          )}
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -123,7 +150,10 @@ export default function LoginPage() {
 
           <div className="mt-4 text-center text-sm">
             Don&apos;t have an account?{' '}
-            <Link href="/auth/register" className="text-primary hover:underline">
+            <Link
+              href={redirectUrl ? `/auth/register?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/register'}
+              className="text-primary hover:underline"
+            >
               Create account
             </Link>
           </div>

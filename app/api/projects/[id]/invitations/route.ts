@@ -52,13 +52,10 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const statusFilter = searchParams.get('status')
 
-    // Fetch invitations with inviter profile
+    // First, fetch invitations
     let query = supabase
       .from('project_invitations')
-      .select(`
-        *,
-        inviter:profiles!project_invitations_inviter_id_fkey(*)
-      `)
+      .select('*')
       .eq('project_id', id)
       .order('created_at', { ascending: false })
 
@@ -73,7 +70,32 @@ export async function GET(
       return errorResponse('Failed to fetch invitations', 500)
     }
 
-    return successResponse({ invitations })
+    // If no invitations, return empty array
+    if (!invitations || invitations.length === 0) {
+      return successResponse({ invitations: [] })
+    }
+
+    // Fetch inviter profiles separately
+    const inviterIds = [...new Set(invitations.map(inv => inv.inviter_id))]
+    const { data: profiles, error: profilesError } = await supabase
+      .from('profiles')
+      .select('id, full_name, email')
+      .in('id', inviterIds)
+
+    if (profilesError) {
+      console.error('Error fetching inviter profiles:', profilesError)
+      // Return invitations without inviter details rather than failing completely
+      return successResponse({ invitations })
+    }
+
+    // Map profiles to invitations
+    const profileMap = new Map(profiles?.map(p => [p.id, p]) || [])
+    const invitationsWithInviter = invitations.map(inv => ({
+      ...inv,
+      inviter: profileMap.get(inv.inviter_id) || null,
+    }))
+
+    return successResponse({ invitations: invitationsWithInviter })
   } catch (error) {
     console.error('Unexpected error in GET /api/projects/[id]/invitations:', error)
     return errorResponse('Internal server error', 500)
