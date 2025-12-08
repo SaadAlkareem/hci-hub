@@ -11,14 +11,15 @@
   - [x] 1.6 Implement `mark_expired_invitations()` utility function
   - [x] 1.7 Create rollback migration `20251208002_rollback_project_invitations.sql`
   - [x] 1.8 Test migration execution and verify table structure in Supabase
+  - [x] 1.9 Update schema with invited_at column and 14-day expiration (migration 20251208003)
 
-- [ ] 2. TypeScript Types & Email Service
-  - [ ] 2.1 Add invitation types to `lib/types/database.ts` (ProjectInvitation, InvitationStatus)
-  - [ ] 2.2 Install Resend package: `npm install resend`
-  - [ ] 2.3 Add `RESEND_API_KEY` to `.env.local` and `.env.example`
-  - [ ] 2.4 Create email service at `lib/services/email-service.ts`
-  - [ ] 2.5 Implement `sendInvitationEmail()` function with plain text template
-  - [ ] 2.6 Test email delivery with Resend test API key
+- [x] 2. TypeScript Types & Email Service
+  - [x] 2.1 Add invitation types to `lib/types/database.ts` (ProjectInvitation, InvitationStatus)
+  - [x] 2.2 Install Resend package: `npm install resend`
+  - [x] 2.3 Add `RESEND_API_KEY` to `.env.local` and `.env.example`
+  - [x] 2.4 Create email service at `lib/services/email-service.ts`
+  - [x] 2.5 Implement `sendInvitationEmail()` function with plain text template
+  - [ ] 2.6 Test email delivery with Resend test API key (manual test - requires API key)
 
 - [ ] 3. API Routes - Invitation Management
   - [ ] 3.1 Create `app/api/projects/[id]/invitations/route.ts` (POST, GET)
