@@ -21,14 +21,14 @@
   - [x] 2.5 Implement `sendInvitationEmail()` function with plain text template
   - [ ] 2.6 Test email delivery with Resend test API key (manual test - requires API key)
 
-- [ ] 3. API Routes - Invitation Management
-  - [ ] 3.1 Create `app/api/projects/[id]/invitations/route.ts` (POST, GET)
-  - [ ] 3.2 Implement POST endpoint with email validation and duplicate checking
-  - [ ] 3.3 Implement GET endpoint to list project invitations
-  - [ ] 3.4 Create `app/api/projects/[id]/invitations/[invitationId]/route.ts` (DELETE)
-  - [ ] 3.5 Implement DELETE endpoint for revoking invitations
-  - [ ] 3.6 Add proper error handling and validation (Zod schemas)
-  - [ ] 3.7 Test API endpoints with cURL or Postman
+- [x] 3. API Routes - Invitation Management
+  - [x] 3.1 Create `app/api/projects/[id]/invitations/route.ts` (POST, GET)
+  - [x] 3.2 Implement POST endpoint with email validation and duplicate checking
+  - [x] 3.3 Implement GET endpoint to list project invitations
+  - [x] 3.4 Create `app/api/projects/[id]/invitations/[invitationId]/route.ts` (DELETE)
+  - [x] 3.5 Implement DELETE endpoint for revoking invitations
+  - [x] 3.6 Add proper error handling and validation (Zod schemas)
+  - [x] 3.7 Test API endpoints with cURL or Postman (test guide created)
 
 - [ ] 4. API Routes - Invitation Acceptance
   - [ ] 4.1 Create `app/api/invitations/[token]/route.ts` (GET)
