@@ -2,15 +2,15 @@
 
 ## Tasks
 
-- [ ] 1. Database Schema & Migration
-  - [ ] 1.1 Create migration file `20251208001_add_project_invitations.sql`
-  - [ ] 1.2 Implement `project_invitations` table with all columns and constraints
-  - [ ] 1.3 Add indexes for performance (project_id, email, token, status)
-  - [ ] 1.4 Create RLS policies for secure invitation access
-  - [ ] 1.5 Implement `accept_project_invitation()` database function
-  - [ ] 1.6 Implement `mark_expired_invitations()` utility function
-  - [ ] 1.7 Create rollback migration `20251208002_rollback_project_invitations.sql`
-  - [ ] 1.8 Test migration execution and verify table structure in Supabase
+- [x] 1. Database Schema & Migration
+  - [x] 1.1 Create migration file `20251208001_add_project_invitations.sql`
+  - [x] 1.2 Implement `project_invitations` table with all columns and constraints
+  - [x] 1.3 Add indexes for performance (project_id, email, token, status)
+  - [x] 1.4 Create RLS policies for secure invitation access
+  - [x] 1.5 Implement `accept_project_invitation()` database function
+  - [x] 1.6 Implement `mark_expired_invitations()` utility function
+  - [x] 1.7 Create rollback migration `20251208002_rollback_project_invitations.sql`
+  - [x] 1.8 Test migration execution and verify table structure in Supabase
 
 - [ ] 2. TypeScript Types & Email Service
   - [ ] 2.1 Add invitation types to `lib/types/database.ts` (ProjectInvitation, InvitationStatus)
