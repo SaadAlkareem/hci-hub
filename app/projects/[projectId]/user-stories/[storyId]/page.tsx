@@ -83,6 +83,9 @@ export default function UserStoryDetailPage({
     if (data.status !== undefined) updateInput.status = data.status;
     if (data.story_points !== undefined)
       updateInput.story_points = data.story_points;
+    if (data.dependencies !== undefined) {
+      updateInput.dependencies = data.dependencies;
+    }
 
     await updateMutation.mutateAsync({ storyId, data: updateInput });
   };
@@ -94,7 +97,7 @@ export default function UserStoryDetailPage({
   };
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="w-full h-full py-4 px-2 sm:px-3 lg:px-4">
       <UserStoryDetail
         story={story}
         projectId={projectId}

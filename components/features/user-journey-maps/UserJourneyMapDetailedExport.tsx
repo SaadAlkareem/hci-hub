@@ -1,7 +1,8 @@
 'use client'
 
 import { UserJourneyMap } from '@/lib/types/database'
-import { forwardRef } from 'react'
+import { forwardRef, useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapDetailedExportProps {
   journeyMap: UserJourneyMap
@@ -14,8 +15,10 @@ const EXPORT_HEIGHT_PER_STAGE = 160 // Height per stage in portrait mode (optimi
 
 export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourneyMapDetailedExportProps>(
   ({ journeyMap }, ref) => {
+    const sortedStages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
+
     // Calculate height: header + all stages stacked vertically
-    const calculatedHeight = 150 + (journeyMap.stages.length * EXPORT_HEIGHT_PER_STAGE) + 40
+    const calculatedHeight = 150 + (sortedStages.length * EXPORT_HEIGHT_PER_STAGE) + 40
     const exportHeight = calculatedHeight
 
     return (
@@ -46,7 +49,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
           )}
           <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
             <span style={{ padding: '4px 12px', backgroundColor: '#f3f4f6', borderRadius: '6px', fontSize: '12px', color: '#374151' }}>
-              {journeyMap.stages.length} stages
+              {sortedStages.length} stages
             </span>
             <span style={{ padding: '4px 12px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '12px', color: '#6b7280' }}>
               Created {new Date(journeyMap.created_at).toLocaleDateString()}
@@ -60,7 +63,7 @@ export const UserJourneyMapDetailedExport = forwardRef<HTMLDivElement, UserJourn
         <div>
           <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#111827' }}>Journey Stages</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {journeyMap.stages.map((stage, index) => (
+            {sortedStages.map((stage, index) => (
               <div key={index} style={{ border: '1px solid #e5e7eb', borderRadius: '6px', backgroundColor: '#ffffff', overflow: 'hidden' }}>
                 {/* Card Header */}
                 <div style={{ padding: '12px', borderBottom: '1px solid #e5e7eb' }}>

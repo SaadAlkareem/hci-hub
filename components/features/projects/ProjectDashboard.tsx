@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +18,7 @@ import { ProjectCard } from './ProjectCard'
 import { ProjectList } from './ProjectList'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
+import { usePageState } from '@/lib/hooks/use-page-state'
 
 interface ProjectDashboardProps {
   projects: (Project | ProjectWithMembers)[]
@@ -39,41 +40,24 @@ export function ProjectDashboard({
   onViewProject,
 }: ProjectDashboardProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const [hasRestoredState, setHasRestoredState] = useState(false)
 
-  // Read state from URL params
-  const viewMode = (searchParams.get('view') as ViewMode) || 'grid'
-  const searchQuery = searchParams.get('search') || ''
-  const phaseFilter = (searchParams.get('phase') as IsoPhase | 'all') || 'all'
-  const currentPage = parseInt(searchParams.get('page') || '1', 10)
+  // Use page state hook with sessionStorage
+  const { state: pageState, updateState } = usePageState({
+    storageKey: 'projectsPageState',
+    defaultValues: {
+      view: 'grid',
+      page: '1',
+      search: '',
+      phase: 'all'
+    },
+    resetPageOn: ['search', 'phase'], // Reset page when filters change
+  })
 
-  // Restore state from sessionStorage on mount
-  useEffect(() => {
-    if (!hasRestoredState && typeof window !== 'undefined') {
-      const savedState = sessionStorage.getItem('projectsPageState')
-      if (savedState) {
-        try {
-          const state = JSON.parse(savedState)
-          const params = new URLSearchParams()
-          if (state.view) params.set('view', state.view)
-          if (state.page && state.page !== '1') params.set('page', state.page)
-          if (state.search) params.set('search', state.search)
-          if (state.phase && state.phase !== 'all') params.set('phase', state.phase)
-
-          const queryString = params.toString()
-          if (queryString) {
-            router.replace(`?${queryString}`, { scroll: false })
-          }
-          // Clear the saved state after restoring
-          sessionStorage.removeItem('projectsPageState')
-        } catch (e) {
-          console.error('Failed to restore project page state:', e)
-        }
-      }
-      setHasRestoredState(true)
-    }
-  }, [hasRestoredState, router])
+  // Extract state values
+  const viewMode = pageState.view as ViewMode
+  const searchQuery = pageState.search
+  const phaseFilter = pageState.phase as IsoPhase | 'all'
+  const currentPage = parseInt(pageState.page, 10)
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch = searchQuery === '' ||
@@ -92,42 +76,36 @@ export function ProjectDashboard({
     initialPage: currentPage,
   })
 
-  // Update URL when pagination changes
+  // Sync pagination with page state
   useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (pagination.currentPage !== currentPage) {
-      params.set('page', pagination.currentPage.toString())
-      router.replace(`?${params.toString()}`, { scroll: false })
+    const currentPageNum = parseInt(pageState.page, 10)
+    if (pagination.currentPage !== currentPageNum) {
+      updateState({ page: pagination.currentPage.toString() })
     }
   }, [pagination.currentPage])
 
-  // Helper function to update URL params
-  const updateURLParams = (updates: Record<string, string>) => {
-    const params = new URLSearchParams(searchParams.toString())
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value)
-      } else {
-        params.delete(key)
-      }
-    })
-    // Reset to page 1 when filters change
-    if ('search' in updates || 'phase' in updates) {
-      params.set('page', '1')
-    }
-    router.replace(`?${params.toString()}`, { scroll: false })
-  }
-
   const handleSearchChange = (query: string) => {
-    updateURLParams({ search: query })
+    updateState({ search: query })
   }
 
   const handlePhaseFilterChange = (phase: IsoPhase | 'all') => {
-    updateURLParams({ phase: phase === 'all' ? '' : phase })
+    updateState({ phase: phase === 'all' ? 'all' : phase })
   }
 
   const handleViewModeChange = (mode: ViewMode) => {
-    updateURLParams({ view: mode })
+    updateState({ view: mode })
+  }
+
+  const handleNextPage = () => {
+    if (pagination.canNextPage) {
+      pagination.nextPage()
+    }
+  }
+
+  const handlePreviousPage = () => {
+    if (pagination.canPreviousPage) {
+      pagination.previousPage()
+    }
   }
 
   return (
@@ -220,8 +198,8 @@ export function ProjectDashboard({
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
-              onPreviousPage={pagination.previousPage}
-              onNextPage={pagination.nextPage}
+              onPreviousPage={handlePreviousPage}
+              onNextPage={handleNextPage}
               canPreviousPage={pagination.canPreviousPage}
               canNextPage={pagination.canNextPage}
             />
@@ -239,8 +217,8 @@ export function ProjectDashboard({
             <TablePagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
-              onPreviousPage={pagination.previousPage}
-              onNextPage={pagination.nextPage}
+              onPreviousPage={handlePreviousPage}
+              onNextPage={handleNextPage}
               canPreviousPage={pagination.canPreviousPage}
               canNextPage={pagination.canNextPage}
             />

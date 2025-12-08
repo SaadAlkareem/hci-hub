@@ -181,6 +181,9 @@ export async function DELETE(
         journeyMaps: number
         timelineEntries: number
       }
+      updated?: {
+        dependenciesUpdated: number
+      }
     }
 
     return successResponse({
@@ -188,7 +191,8 @@ export async function DELETE(
       cascadeDeleted: {
         journeyMaps: stats.deleted.journeyMaps,
         timelineEntries: stats.deleted.timelineEntries
-      }
+      },
+      dependenciesUpdated: stats.updated?.dependenciesUpdated ?? 0
     })
   } catch (error) {
     console.error('Unexpected error in DELETE /api/projects/[projectId]/user-stories/[storyId]:', error)

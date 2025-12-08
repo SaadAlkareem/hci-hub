@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,34 +11,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
-  ArrowLeft,
-  Edit,
-  Trash2,
-  Target,
-  Calendar,
-  ExternalLink,
-  AlertTriangle,
-  Loader2,
-} from "lucide-react";
+import { Edit, Trash2, Target, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import type { UserStory } from "@/lib/types/database";
 import { UserStoryForm } from "./UserStoryForm";
 import { DependencyList } from "./DependencyList";
-import {
-  useUserStories,
-  useUserStoryJourneyMapDependencies,
-} from "@/lib/hooks/use-user-stories";
+import { BackButton } from "@/components/ui/back-button";
+import { useUserStories } from "@/lib/hooks/use-user-stories";
+import { DeleteUserStoryDialog } from "./DeleteUserStoryDialog";
 import { cn } from "@/lib/utils";
 import {
   getPriorityColor,
@@ -63,11 +42,11 @@ interface UserStoryDetailProps {
     story: UserStory;
     outgoing: Array<{
       story: UserStory;
-      type: 'blocks' | 'requires' | 'relates_to';
+      type: "blocks" | "requires" | "relates_to";
     }>;
     incoming: Array<{
       story: UserStory;
-      type: 'blocks' | 'requires' | 'relates_to';
+      type: "blocks" | "requires" | "relates_to";
     }>;
   };
 }
@@ -88,17 +67,6 @@ export function UserStoryDetail({
   // Fetch available stories for dependency selector
   const { data: storiesData } = useUserStories(projectId);
   const availableStories = storiesData?.items || [];
-
-  // Fetch journey map dependencies for cascade deletion warning
-  const {
-    data: journeyMapDependenciesData,
-    isLoading: journeyMapDependenciesLoading,
-  } = useUserStoryJourneyMapDependencies(projectId, story.id, {
-    enabled: showDeleteDialog,
-  });
-
-  const journeyMapDependencies = journeyMapDependenciesData?.journeyMaps || [];
-  const hasDependencies = (journeyMapDependenciesData?.count || 0) > 0;
 
   const handleBack = () => {
     router.push(`/projects/${projectId}/user-stories`);
@@ -135,12 +103,6 @@ export function UserStoryDetail({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={handleBack}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to List
-          </Button>
-        </div>
 
         <Card>
           <CardHeader>
@@ -158,7 +120,7 @@ export function UserStoryDetail({
               isSubmitting={isUpdating}
               submitLabel="Save Changes"
             />
-            <div className="mt-4">
+            <div className="-mt-8">
               <Button
                 variant="outline"
                 onClick={handleCancelEdit}
@@ -175,31 +137,9 @@ export function UserStoryDetail({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={handleBack}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to List
-        </Button>
-        <div className="flex items-center gap-2">
-          {onUpdate && (
-            <Button variant="outline" size="sm" onClick={handleEdit}>
-              <Edit className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
-          )}
-          {onDelete && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowDeleteDialog(true)}
-              className="text-red-600 hover:text-red-700"
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
-            </Button>
-          )}
-        </div>
+      {/* Back Button */}
+      <div>
+        <BackButton onClick={handleBack} />
       </div>
 
       {/* Main Content */}
@@ -229,12 +169,33 @@ export function UserStoryDetail({
                 </Badge>
               </div>
             </div>
-            {story.story_points && (
-              <div className="flex-shrink-0 flex flex-col items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary">
-                <div className="text-2xl font-bold">{story.story_points}</div>
-                <div className="text-xs">points</div>
-              </div>
-            )}
+
+            {/* Action Buttons and Story Points */}
+            <div className="flex items-center gap-2 shrink-0">
+              {onUpdate && (
+                <Button variant="outline" size="sm" onClick={handleEdit}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit
+                </Button>
+              )}
+              {onDelete && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              )}
+              {story.story_points && (
+                <div className="flex-shrink-0 flex flex-col items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary">
+                  <div className="text-2xl font-bold">{story.story_points}</div>
+                  <div className="text-xs">points</div>
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
 
@@ -316,105 +277,14 @@ export function UserStoryDetail({
       />
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent className="max-w-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete User Story</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete &quot;{story.title}&quot;? This
-              action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          {/* Journey Map Dependencies Warning - Always reserve space */}
-          <div className="">
-            {!journeyMapDependenciesLoading && hasDependencies && (
-              <div className="my-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
-                  <div className="flex-1 space-y-3">
-                    <div>
-                      <h4 className="font-semibold text-destructive mb-1">
-                        Cascade Deletion Warning
-                      </h4>
-                      <p className="text-sm text-foreground/90">
-                        Deleting this user story will also permanently delete
-                        the following {journeyMapDependencies.length} journey{" "}
-                        {journeyMapDependencies.length === 1 ? "map" : "maps"}{" "}
-                        that reference it:
-                      </p>
-                    </div>
-
-                    {/* Scrollable List of Journey Maps */}
-                    <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
-                      {journeyMapDependencies.map((journeyMap) => (
-                        <div
-                          key={journeyMap.id}
-                          className="flex items-center justify-between rounded-md border bg-background p-3 hover:bg-accent/50 transition-colors"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-base truncate">
-                              {journeyMap.title}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              Created{" "}
-                              {new Date(
-                                journeyMap.created_at
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <Link
-                            href={`/projects/${projectId}/user-journey-maps`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ml-3 flex items-center gap-1 text-sm text-primary hover:underline flex-shrink-0"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            View
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              disabled={journeyMapDependenciesLoading || isDeleting}
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={journeyMapDependenciesLoading || isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {journeyMapDependenciesLoading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Checking...
-                </>
-              ) : isDeleting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Deleting...
-                </>
-              ) : hasDependencies ? (
-                `Delete Story & ${journeyMapDependencies.length} Journey ${
-                  journeyMapDependencies.length === 1 ? "Map" : "Maps"
-                }`
-              ) : (
-                "Delete"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteUserStoryDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        story={story}
+        projectId={projectId}
+        onConfirm={handleDelete}
+        isDeleting={isDeleting}
+      />
     </div>
   );
 }
-

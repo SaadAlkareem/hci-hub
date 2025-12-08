@@ -4,7 +4,10 @@ import { UserJourneyMap, JourneyStage } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Smile, Frown, Meh } from 'lucide-react'
+import { Smile, Frown, Meh, Calendar } from 'lucide-react'
+import { useMemo } from 'react'
+import { format } from 'date-fns'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapDetailProps {
   journeyMap: UserJourneyMap
@@ -105,6 +108,8 @@ function StageCard({ stage, index }: { stage: JourneyStage; index: number }) {
 }
 
 export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) {
+  const sortedStages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -113,11 +118,12 @@ export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) 
         {journeyMap.description && (
           <p className="text-muted-foreground">{journeyMap.description}</p>
         )}
-        <div className="flex gap-2 mt-3">
-          <Badge variant="secondary">{journeyMap.stages.length} stages</Badge>
-          <Badge variant="outline">
-            Created {new Date(journeyMap.created_at).toLocaleDateString()}
-          </Badge>
+        <div className="flex gap-2 mt-3 items-center">
+          <Badge variant="secondary">{sortedStages.length} stages</Badge>
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Calendar className="h-4 w-4" />
+            <span>Created: {format(new Date(journeyMap.created_at), "MMM dd, yyyy")}</span>
+          </div>
         </div>
       </div>
 
@@ -127,10 +133,10 @@ export function UserJourneyMapDetail({ journeyMap }: UserJourneyMapDetailProps) 
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Journey Stages</h3>
         <div className="space-y-6">
-          {journeyMap.stages.map((stage, index) => (
+          {sortedStages.map((stage, index) => (
             <div key={index}>
               <StageCard stage={stage} index={index} />
-              {index < journeyMap.stages.length - 1 && (
+              {index < sortedStages.length - 1 && (
                 <div className="flex justify-center my-4">
                   <div className="text-2xl text-muted-foreground">↓</div>
                 </div>

@@ -34,7 +34,8 @@ import type { UserStory, Dependency } from "@/lib/types/database";
 import { useGenerateAIStory } from "@/lib/hooks/use-user-stories";
 import { toast } from "sonner";
 
-const userStoryFormSchema = z.object({
+// Base schema for common fields
+const baseFormSchema = z.object({
   title: z
     .string()
     .min(1, "Title is required")
@@ -58,12 +59,6 @@ const userStoryFormSchema = z.object({
     .min(1, "Benefit is required")
     .max(500, "Benefit must be 500 characters or less")
     .trim(),
-
-  description: z
-    .string()
-    .max(2000, "Description must be 2000 characters or less")
-    .trim()
-    .optional(),
 
   acceptance_criteria: z
     .array(
@@ -101,6 +96,16 @@ const userStoryFormSchema = z.object({
       })
     )
     .default([]),
+});
+
+// Complete form schema with optional description
+// Description is only required for AI generation (validated separately in handleGenerateAI)
+const userStoryFormSchema = baseFormSchema.extend({
+  description: z
+    .string()
+    .max(2000, "Description must be 2000 characters or less")
+    .trim()
+    .optional(),
 });
 
 type UserStoryFormValues = z.infer<typeof userStoryFormSchema>;
@@ -195,10 +200,17 @@ export function UserStoryFormEnhanced({
   };
 
   const handleSubmit: SubmitHandler<UserStoryFormValues> = async (values) => {
-    await onSubmit({
+    const payload = {
       ...values,
       generation_method: generationMode === "ai" ? "ai_generated" : "manual",
-    });
+    };
+
+    // Remove description from payload in manual mode
+    if (generationMode === "manual") {
+      delete payload.description;
+    }
+
+    await onSubmit(payload);
   };
 
   // Watch description changes in AI mode
@@ -288,30 +300,6 @@ export function UserStoryFormEnhanced({
                 : "AI-generated fields - you can edit them below"}
             </p>
           </div>
-
-          {generationMode === "manual" && (
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description (Optional)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      {...field}
-                      placeholder="Additional context or details about this user story..."
-                      disabled={isSubmitting}
-                      rows={3}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Optional context or background information
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
 
           <FormField
             control={form.control}

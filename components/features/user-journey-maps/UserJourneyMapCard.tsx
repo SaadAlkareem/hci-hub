@@ -4,14 +4,17 @@ import { UserJourneyMap } from '@/lib/types/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Trash2, Eye, Sparkles, MoreVertical } from 'lucide-react'
+import { Trash2, Eye, Sparkles, MoreVertical, Calendar } from 'lucide-react'
+import { format } from 'date-fns'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
+import { useRouter } from 'next/navigation'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,16 +27,19 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useDeleteUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { useToast } from '@/hooks/use-toast'
+import { JourneyStageTracker } from './JourneyStageTracker'
 
 interface UserJourneyMapCardProps {
   journeyMap: UserJourneyMap
-  onView?: (journeyMap: UserJourneyMap) => void
 }
 
-export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardProps) {
+export function UserJourneyMapCard({ journeyMap }: UserJourneyMapCardProps) {
+  const router = useRouter()
   const { toast } = useToast()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const deleteMutation = useDeleteUserJourneyMap(journeyMap.project_id)
+
+  const sortedStages = useMemo(() => sortStagesByOrder(journeyMap.stages), [journeyMap.stages])
 
   const handleDelete = async () => {
     try {
@@ -54,23 +60,20 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
 
   // Calculate average emotion across all stages
   const avgEmotion =
-    journeyMap.stages.length > 0
-      ? journeyMap.stages.reduce((sum, stage) => sum + stage.emotions, 0) / journeyMap.stages.length
+    sortedStages.length > 0
+      ? sortedStages.reduce((sum, stage) => sum + stage.emotions, 0) / sortedStages.length
       : 0
 
   const emotionLabel = avgEmotion >= 4 ? 'Positive' : avgEmotion >= 3 ? 'Neutral' : 'Negative'
   const emotionColor = avgEmotion >= 4 ? 'bg-green-500' : avgEmotion >= 3 ? 'bg-yellow-500' : 'bg-red-500'
 
   const handleCardClick = () => {
-    if (onView) {
-      onView(journeyMap)
-    }
+    router.push(`/projects/${journeyMap.project_id}/user-journey-maps/${journeyMap.id}`)
   }
 
   return (
     <>
       <Card
-        className="hover:shadow-md transition-shadow cursor-pointer"
         onClick={handleCardClick}
       >
         <CardHeader>
@@ -94,12 +97,18 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onView?.(journeyMap)}>
+                <DropdownMenuItem onClick={(e) => {
+                  e.stopPropagation()
+                  handleCardClick()
+                }}>
                   <Eye className="mr-2 h-4 w-4" />
                   View Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setShowDeleteDialog(true)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setShowDeleteDialog(true)
+                  }}
                   className="text-destructive focus:text-destructive"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
@@ -112,7 +121,7 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="secondary">{journeyMap.stages.length} stages</Badge>
+              <Badge variant="secondary">{sortedStages.length} stages</Badge>
               <Badge className={emotionColor}>{emotionLabel} Journey</Badge>
               {journeyMap.ai_optimize_timeline && (
                 <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
@@ -122,19 +131,12 @@ export function UserJourneyMapCard({ journeyMap, onView }: UserJourneyMapCardPro
               )}
             </div>
 
-            {/* Preview of stage names */}
-            <div className="flex flex-wrap gap-1 text-sm text-muted-foreground">
-              {journeyMap.stages.slice(0, 4).map((stage, index) => (
-                <span key={index}>
-                  {stage.name}
-                  {index < Math.min(3, journeyMap.stages.length - 1) && ' →'}
-                </span>
-              ))}
-              {journeyMap.stages.length > 4 && <span>...</span>}
-            </div>
+            {/* Journey Stage Progress Circles */}
+            <JourneyStageTracker stages={sortedStages} />
 
-            <div className="text-xs text-muted-foreground">
-              Created {new Date(journeyMap.created_at).toLocaleDateString()}
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Calendar className="h-4 w-4" />
+              <span>{format(new Date(journeyMap.created_at), 'MMM dd, yyyy')}</span>
             </div>
           </div>
         </CardContent>

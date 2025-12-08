@@ -118,7 +118,7 @@ export function DependencySelector({
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="p-0 bg-[#0a0a0a]"
+          className="p-0"
           align="start"
           side="bottom"
           sideOffset={4}
@@ -135,7 +135,7 @@ export function DependencySelector({
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#0a0a0a]">
+              <SelectContent>
                 <TooltipProvider>
                   {(Object.keys(dependencyTypeLabels) as DependencyType[]).map(
                     (type) => (

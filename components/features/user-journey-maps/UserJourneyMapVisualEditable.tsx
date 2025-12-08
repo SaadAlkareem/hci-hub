@@ -6,20 +6,25 @@ import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles } from 'lucide-react'
+import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles, Calendar } from 'lucide-react'
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import { format } from 'date-fns'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
 import { useUserStories } from '@/lib/hooks/use-user-stories'
 import { useToast } from '@/hooks/use-toast'
 import { useDebounce } from '@/lib/hooks/use-debounce'
 import Image from 'next/image'
+import { sortStagesByOrder } from '@/lib/utils/journey-stages'
 
 interface UserJourneyMapVisualEditableProps {
   journeyMap: UserJourneyMap
   projectId: string
   onSaveComplete?: () => void
   onJourneyMapChange?: (journeyMap: UserJourneyMap) => void
+  onEditingChange?: (isEditing: boolean) => void
+  hideTopEditButton?: boolean
+  actions?: React.ReactNode
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -32,12 +37,15 @@ export function UserJourneyMapVisualEditable({
   journeyMap,
   projectId,
   onSaveComplete,
-  onJourneyMapChange
+  onJourneyMapChange,
+  onEditingChange, // <-- neu: Prop entnehmen
+  hideTopEditButton = false,
+  actions,
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
-  const [editedStages, setEditedStages] = useState<JourneyStage[]>(journeyMap.stages)
+  const [editedStages, setEditedStages] = useState<JourneyStage[]>(sortStagesByOrder(journeyMap.stages))
   const [draggedStageIndex, setDraggedStageIndex] = useState<number | null>(null)
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
@@ -82,6 +90,13 @@ export function UserJourneyMapVisualEditable({
     }
   }, [debouncedJourneyMap, onJourneyMapChange])
 
+  // Inform parent when edit mode changes
+  useEffect(() => {
+    if (onEditingChange) {
+      onEditingChange(isEditing)
+    }
+  }, [isEditing, onEditingChange])
+
   // Update a specific stage field
   const updateStage = useCallback((stageIndex: number, updates: Partial<JourneyStage>) => {
     setEditedStages(prev => {
@@ -115,14 +130,17 @@ export function UserJourneyMapVisualEditable({
       painPoints: stage.painPoints.filter(item => item.trim() !== ''),
     }))
 
+    // Sort stages before saving
+    const sortedStages = sortStagesByOrder(cleanedStages)
+
     updateJourneyMap({
       title: editedTitle,
       description: editedDescription,
-      stages: cleanedStages,
+      stages: sortedStages,
     }, {
       onSuccess: () => {
-        // Update edited stages with cleaned data to remove empty lines from UI
-        setEditedStages(cleanedStages)
+        // Update edited stages with sorted and cleaned data
+        setEditedStages(sortedStages)
         toast({
           title: 'Success',
           description: 'Journey map updated successfully',
@@ -207,8 +225,8 @@ export function UserJourneyMapVisualEditable({
   return (
     <div className="space-y-6">
       {/* Header with Edit/Save controls */}
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
           {isEditing ? (
             <div className="space-y-3">
               <Input
@@ -233,7 +251,7 @@ export function UserJourneyMapVisualEditable({
               )}
             </>
           )}
-          <div className="flex gap-2 mt-3">
+          <div className="flex gap-2 mt-3 flex-wrap items-center">
             <Badge variant="secondary">{editedStages.length} stages</Badge>
             {journeyMap.ai_optimize_timeline && (
               <Badge variant="default" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
@@ -241,43 +259,90 @@ export function UserJourneyMapVisualEditable({
                 AI Optimized
               </Badge>
             )}
-            <Badge variant="outline">
-              Created {new Date(journeyMap.created_at).toLocaleDateString()}
-            </Badge>
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Calendar className="h-4 w-4" />
+              <span>Created: {format(new Date(journeyMap.created_at), "MMM dd, yyyy")}</span>
+            </div>
+            {/* Edit/Save buttons here on small screens */}
+            {!hideTopEditButton && (
+              <div className="flex gap-2 ml-auto sm:hidden">
+                {isEditing ? (
+                  <>
+                    <Button
+                      onClick={handleCancel}
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleSave}
+                      size="sm"
+                      disabled={isPending}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      {isPending ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    onClick={() => setIsEditing(true)}
+                    variant="outline"
+                    size="sm"
+                  >
+                    <Edit2 className="h-4 w-4 mr-2" />
+                    Edit
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex gap-2">
-          {isEditing ? (
-            <>
+        {/* Actions buttons at title level */}
+        {actions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {actions}
+          </div>
+        )}
+
+        {/* Edit/Save buttons on larger screens */}
+        {!hideTopEditButton && (
+          <div className="hidden sm:flex gap-2 shrink-0">
+            {isEditing ? (
+              <>
+                <Button
+                  onClick={handleCancel}
+                  variant="outline"
+                  size="sm"
+                  disabled={isPending}
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  size="sm"
+                  disabled={isPending}
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </>
+            ) : (
               <Button
-                onClick={handleCancel}
+                onClick={() => setIsEditing(true)}
                 variant="outline"
                 size="sm"
-                disabled={isPending}
               >
-                <X className="h-4 w-4 mr-2" />
-                Cancel
+                <Edit2 className="h-4 w-4 mr-2" />
+                Edit
               </Button>
-              <Button
-                onClick={handleSave}
-                size="sm"
-                disabled={isPending}
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {isPending ? 'Saving...' : 'Save Changes'}
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={() => setIsEditing(true)}
-              size="sm"
-            >
-              <Edit2 className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       <Separator />
@@ -378,12 +443,16 @@ export function UserJourneyMapVisualEditable({
       <Separator />
 
       {/* Visual Journey Map Grid */}
-      <div className="w-full overflow-x-auto pb-4">
-        <div className="min-w-max">
-          <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
-               style={{
-                 gridTemplateColumns: `200px repeat(${editedStages.length}, minmax(220px, 1fr))`
-               }}>
+      <div className="relative w-full">
+        <div className="w-full overflow-x-auto pb-4 scroll-smooth" style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'hsl(var(--primary)) transparent'
+        }}>
+          <div className="min-w-max">
+            <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
+                 style={{
+                   gridTemplateColumns: `200px repeat(${editedStages.length}, minmax(220px, 1fr))`
+                 }}>
 
             {/* Header Row - Stage Names */}
             <div className="bg-muted p-4 border-b border-r font-semibold sticky left-0 z-10">
@@ -582,15 +651,15 @@ export function UserJourneyMapVisualEditable({
                 <div className="flex flex-col gap-2 items-center">
                   <div className="flex items-center gap-1.5">
                     <Smile className="h-3 w-3 text-green-500" />
-                    <span className="text-xs text-muted-foreground">4-5 Satisfied</span>
+                    <span className="text-xs text-muted-foreground">3.5 - 5 Satisfied</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Meh className="h-3 w-3 text-yellow-500" />
-                    <span className="text-xs text-muted-foreground">3 Neutral</span>
+                    <span className="text-xs text-muted-foreground">2.5 - 3.4 Neutral</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Frown className="h-3 w-3 text-red-500" />
-                    <span className="text-xs text-muted-foreground">1-2 Frustrated</span>
+                    <span className="text-xs text-muted-foreground">1 - 2.4 Frustrated</span>
                   </div>
                 </div>
               </div>
@@ -766,22 +835,24 @@ export function UserJourneyMapVisualEditable({
             </div>
             {editedStages.map((stage, index) => (
               <div key={index} className="p-4 border-r last:border-r-0 bg-card">
-                <div className="text-xs space-y-1.5">
+                <ul className="space-y-1.5">
                   {stage.opportunities && stage.opportunities.length > 0 ? (
                     stage.opportunities.map((opportunity, oppIndex) => (
-                      <p key={oppIndex} className="text-green-700 dark:text-green-400 font-medium leading-relaxed">
-                        • {opportunity}
-                      </p>
+                      <li key={oppIndex} className="text-xs flex items-start gap-1.5">
+                        <span className="text-primary mt-0.5 font-bold">•</span>
+                        <span className="leading-relaxed">{opportunity}</span>
+                      </li>
                     ))
                   ) : (
-                    <p className="text-muted-foreground italic">
+                    <li className="text-xs text-muted-foreground italic list-none">
                       No opportunities identified
-                    </p>
+                    </li>
                   )}
-                </div>
+                </ul>
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>

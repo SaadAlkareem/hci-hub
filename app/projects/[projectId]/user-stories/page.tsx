@@ -2,36 +2,25 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useCurrentProject } from "@/lib/contexts/ProjectContext";
 import {
   useUserStories,
   useCreateUserStory,
   useUpdateUserStory,
   useDeleteUserStory,
-  useUserStoryJourneyMapDependencies,
 } from "@/lib/hooks/use-user-stories";
 import type { UpdateUserStoryInput } from "@/lib/validations/user-story";
 import {
   UserStoriesTable,
   UserStoryForm,
+  UserStoryFormEnhanced,
+  DeleteUserStoryDialog,
 } from "@/components/features/user-stories";
-import { UserStoryFormEnhanced } from "@/components/features/user-stories";
 import { FeaturePageLayout } from "@/components/shared/FeaturePageLayout";
 import { FeatureFormDialog } from "@/components/shared/FeatureFormDialog";
 import { FeatureEmptyState } from "@/components/shared/FeatureEmptyState";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, AlertTriangle, Loader2, Plus, BookOpen } from "lucide-react";
+import { Plus, BookOpen } from "lucide-react";
 import type { UserStory } from "@/lib/types/database";
 
 export default function UserStoriesPage() {
@@ -58,17 +47,6 @@ export default function UserStoriesPage() {
   const createMutation = useCreateUserStory(project?.id || "");
   const updateMutation = useUpdateUserStory(project?.id || "");
   const deleteMutation = useDeleteUserStory(project?.id || "");
-
-  // Fetch journey map dependencies for the selected story
-  const { data: dependenciesData, isLoading: dependenciesLoading } =
-    useUserStoryJourneyMapDependencies(
-      project?.id || "",
-      selectedStory?.id || "",
-      { enabled: showDeleteDialog && !!selectedStory }
-    );
-
-  const journeyMapDependencies = dependenciesData?.journeyMaps || [];
-  const hasDependencies = (dependenciesData?.count || 0) > 0;
 
   if (projectLoading) {
     return (
@@ -243,104 +221,16 @@ export default function UserStoriesPage() {
       </FeatureFormDialog>
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent className="max-w-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete User Story</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete &quot;{selectedStory?.title}
-              &quot;? This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          {/* Journey Map Dependencies Warning - Always reserve space */}
-          <div className="">
-            {!dependenciesLoading && hasDependencies && (
-              <div className="my-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
-                  <div className="flex-1 space-y-3">
-                    <div>
-                      <h4 className="font-semibold text-destructive mb-1">
-                        Cascade Deletion Warning
-                      </h4>
-                      <p className="text-sm text-foreground/90">
-                        Deleting this user story will also permanently delete
-                        the following {journeyMapDependencies.length} journey{" "}
-                        {journeyMapDependencies.length === 1 ? "map" : "maps"}{" "}
-                        that reference it:
-                      </p>
-                    </div>
-
-                    {/* Scrollable List of Journey Maps */}
-                    <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
-                      {journeyMapDependencies.map((journeyMap) => (
-                        <div
-                          key={journeyMap.id}
-                          className="flex items-center justify-between rounded-md border bg-background p-3 hover:bg-accent/50 transition-colors"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-base truncate">
-                              {journeyMap.title}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              Created{" "}
-                              {new Date(
-                                journeyMap.created_at
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <Link
-                            href={`/projects/${project.id}/user-journey-maps`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ml-3 flex items-center gap-1 text-sm text-primary hover:underline flex-shrink-0"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            View
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              disabled={dependenciesLoading || deleteMutation.isPending}
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={dependenciesLoading || deleteMutation.isPending}
-            >
-              {dependenciesLoading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Checking...
-                </>
-              ) : deleteMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Deleting...
-                </>
-              ) : hasDependencies ? (
-                `Delete Story & ${journeyMapDependencies.length} Journey ${
-                  journeyMapDependencies.length === 1 ? "Map" : "Maps"
-                }`
-              ) : (
-                "Delete"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {selectedStory && (
+        <DeleteUserStoryDialog
+          open={showDeleteDialog}
+          onOpenChange={setShowDeleteDialog}
+          story={selectedStory}
+          projectId={project.id}
+          onConfirm={handleConfirmDelete}
+          isDeleting={deleteMutation.isPending}
+        />
+      )}
     </FeaturePageLayout>
   );
 }

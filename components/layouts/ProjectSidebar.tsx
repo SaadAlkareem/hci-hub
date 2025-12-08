@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -18,6 +18,29 @@ export function ProjectSidebar() {
   const { project, isLoading } = useCurrentProject()
   const pathname = usePathname()
   const [isCollapsed, setIsCollapsed] = useState(false)
+  const [dashboardUrl, setDashboardUrl] = useState('/dashboard')
+
+  // Get the saved URL params from sessionStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedState = sessionStorage.getItem('projectsPageState')
+      if (savedState) {
+        try {
+          const state = JSON.parse(savedState)
+          const params = new URLSearchParams()
+          if (state.view && state.view !== 'grid') params.set('view', state.view)
+          if (state.page && state.page !== '1') params.set('page', state.page)
+          if (state.search) params.set('search', state.search)
+          if (state.phase && state.phase !== 'all') params.set('phase', state.phase)
+
+          const queryString = params.toString()
+          setDashboardUrl(queryString ? `/dashboard?${queryString}` : '/dashboard')
+        } catch (e) {
+          console.error('Failed to parse saved state:', e)
+        }
+      }
+    }
+  }, [])
 
   if (!project) return null
 
@@ -69,7 +92,7 @@ export function ProjectSidebar() {
         {!isCollapsed ? (
           <>
             <Link
-              href="/dashboard"
+              href={dashboardUrl}
               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden"
             >
               <ArrowLeft className="h-4 w-4 flex-shrink-0" />

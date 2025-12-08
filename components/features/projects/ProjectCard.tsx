@@ -32,7 +32,6 @@ export function ProjectCard({ project, onEdit, onDelete, onView }: ProjectCardPr
 
   return (
     <Card
-      className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer"
       onClick={handleCardClick}
     >
       <CardHeader>
@@ -57,17 +56,26 @@ export function ProjectCard({ project, onEdit, onDelete, onView }: ProjectCardPr
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {onView && (
-                <DropdownMenuItem onClick={() => onView(project)}>
+                <DropdownMenuItem onClick={(e) => {
+                  e.stopPropagation()
+                  onView(project)
+                }}>
                   View Details
                 </DropdownMenuItem>
               )}
               {onEdit && (
-                <DropdownMenuItem onClick={() => onEdit(project)}>
+                <DropdownMenuItem onClick={(e) => {
+                  e.stopPropagation()
+                  onEdit(project)
+                }}>
                   Edit
                 </DropdownMenuItem>
               )}
               {onDelete && (
-                <DropdownMenuItem onClick={() => onDelete(project)} className="text-red-600">
+                <DropdownMenuItem onClick={(e) => {
+                  e.stopPropagation()
+                  onDelete(project)
+                }} className="text-red-600">
                   Delete
                 </DropdownMenuItem>
               )}
