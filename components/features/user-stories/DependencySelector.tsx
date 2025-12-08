@@ -36,6 +36,7 @@ import type {
   Dependency,
   DependencyType,
 } from "@/lib/types/database";
+import { formatPriority, getPriorityColor } from "@/lib/utils/badge-styles";
 
 interface DependencySelectorProps {
   currentStoryId?: string;
@@ -187,9 +188,12 @@ export function DependencySelector({
                     {story.priority && (
                       <Badge
                         variant="outline"
-                        className="ml-2 capitalize text-xs"
+                        className={cn(
+                          "text-xs",
+                          getPriorityColor(story.priority || "medium")
+                        )}
                       >
-                        {story.priority}
+                        {formatPriority(story.priority || "medium")}
                       </Badge>
                     )}
                   </CommandItem>
