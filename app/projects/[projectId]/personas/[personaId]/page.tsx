@@ -437,11 +437,14 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
     }, [customUrl]);
 
     useEffect(() => {
-      if (!persona.photo_url.startsWith("/persona_default_images/")) {
+      if(persona.photo_url != null){
+        if (!persona.photo_url.startsWith("/persona_default_images/")) {
         setCustomURL(persona.photo_url);
-      } else {
-        setCustomURL(undefined);
-      }
+        } 
+      }else {
+          setCustomURL(undefined);
+        }
+      
     }, [persona.photo_url]);
 
     const defaultImages = [
