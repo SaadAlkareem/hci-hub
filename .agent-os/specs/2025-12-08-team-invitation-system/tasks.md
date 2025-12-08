@@ -1,0 +1,98 @@
+# Spec Tasks
+
+## Tasks
+
+- [ ] 1. Database Schema & Migration
+  - [ ] 1.1 Create migration file `20251208001_add_project_invitations.sql`
+  - [ ] 1.2 Implement `project_invitations` table with all columns and constraints
+  - [ ] 1.3 Add indexes for performance (project_id, email, token, status)
+  - [ ] 1.4 Create RLS policies for secure invitation access
+  - [ ] 1.5 Implement `accept_project_invitation()` database function
+  - [ ] 1.6 Implement `mark_expired_invitations()` utility function
+  - [ ] 1.7 Create rollback migration `20251208002_rollback_project_invitations.sql`
+  - [ ] 1.8 Test migration execution and verify table structure in Supabase
+
+- [ ] 2. TypeScript Types & Email Service
+  - [ ] 2.1 Add invitation types to `lib/types/database.ts` (ProjectInvitation, InvitationStatus)
+  - [ ] 2.2 Install Resend package: `npm install resend`
+  - [ ] 2.3 Add `RESEND_API_KEY` to `.env.local` and `.env.example`
+  - [ ] 2.4 Create email service at `lib/services/email-service.ts`
+  - [ ] 2.5 Implement `sendInvitationEmail()` function with plain text template
+  - [ ] 2.6 Test email delivery with Resend test API key
+
+- [ ] 3. API Routes - Invitation Management
+  - [ ] 3.1 Create `app/api/projects/[id]/invitations/route.ts` (POST, GET)
+  - [ ] 3.2 Implement POST endpoint with email validation and duplicate checking
+  - [ ] 3.3 Implement GET endpoint to list project invitations
+  - [ ] 3.4 Create `app/api/projects/[id]/invitations/[invitationId]/route.ts` (DELETE)
+  - [ ] 3.5 Implement DELETE endpoint for revoking invitations
+  - [ ] 3.6 Add proper error handling and validation (Zod schemas)
+  - [ ] 3.7 Test API endpoints with cURL or Postman
+
+- [ ] 4. API Routes - Invitation Acceptance
+  - [ ] 4.1 Create `app/api/invitations/[token]/route.ts` (GET)
+  - [ ] 4.2 Implement GET endpoint for invitation details (public access)
+  - [ ] 4.3 Create `app/api/invitations/[token]/accept/route.ts` (POST)
+  - [ ] 4.4 Implement POST endpoint using `accept_project_invitation()` function
+  - [ ] 4.5 Create `app/api/invitations/[token]/decline/route.ts` (POST)
+  - [ ] 4.6 Implement POST endpoint for declining invitations
+  - [ ] 4.7 Test acceptance flow for both new and existing users
+
+- [ ] 5. TanStack Query Hooks
+  - [ ] 5.1 Create `lib/hooks/use-project-invitations.ts`
+  - [ ] 5.2 Implement `useProjectInvitations` query hook
+  - [ ] 5.3 Implement `useCreateInvitation` mutation hook with optimistic updates
+  - [ ] 5.4 Implement `useRevokeInvitation` mutation hook
+  - [ ] 5.5 Implement `useAcceptInvitation` mutation hook
+  - [ ] 5.6 Implement `useInvitationDetails` query hook
+  - [ ] 5.7 Add proper cache invalidation and error handling
+  - [ ] 5.8 Test hooks with React Query DevTools
+
+- [ ] 6. UI Components - Invitation Management
+  - [ ] 6.1 Create `components/features/projects/InvitationStatusBadge.tsx`
+  - [ ] 6.2 Create `components/features/projects/PendingInvitationsList.tsx` using existing Table component
+  - [ ] 6.3 Add DropdownMenu for actions (revoke) - **USE existing dropdown-menu.tsx**
+  - [ ] 6.4 Create `components/features/projects/InviteMemberDialog.tsx` using FeatureFormDialog
+  - [ ] 6.5 Implement email input with validation and role selection
+  - [ ] 6.6 Integrate toast notifications (sonner) for success/error feedback
+  - [ ] 6.7 Test components in isolation with mock data
+
+- [ ] 7. Team Management Page
+  - [ ] 7.1 Create `app/projects/[projectId]/team/page.tsx`
+  - [ ] 7.2 Use FeaturePageLayout wrapper for consistent styling
+  - [ ] 7.3 Display current members section (reuse existing member display logic)
+  - [ ] 7.4 Integrate PendingInvitationsList component
+  - [ ] 7.5 Add InviteMemberDialog trigger button
+  - [ ] 7.6 Implement loading and error states with Skeleton and ErrorDisplay
+  - [ ] 7.7 Add "Team" navigation link to project layout/navigation
+  - [ ] 7.8 Test team page with various invitation states (pending, accepted, expired)
+
+- [ ] 8. Invitation Acceptance Page
+  - [ ] 8.1 Create `app/invitations/[token]/accept/page.tsx`
+  - [ ] 8.2 Fetch invitation details using token
+  - [ ] 8.3 Display invitation info (project name, inviter, expiration)
+  - [ ] 8.4 Handle authentication check (redirect to login/register if needed)
+  - [ ] 8.5 Implement accept button with mutation hook
+  - [ ] 8.6 Handle expired/revoked/invalid token states
+  - [ ] 8.7 Redirect to project dashboard after successful acceptance
+  - [ ] 8.8 Test acceptance flow for authenticated and unauthenticated users
+
+- [ ] 9. Authentication Flow Integration
+  - [ ] 9.1 Update `app/auth/login/page.tsx` to handle invitation token query param
+  - [ ] 9.2 Update `app/auth/register/page.tsx` to handle invitation token query param
+  - [ ] 9.3 Preserve invitation token through auth redirects
+  - [ ] 9.4 Auto-accept invitation after successful login/registration
+  - [ ] 9.5 Test complete flow: Email → Accept → Register → Auto-join project
+  - [ ] 9.6 Test complete flow: Email → Accept → Login → Auto-join project
+
+- [ ] 10. Testing & Quality Assurance
+  - [ ] 10.1 Run database migration and verify schema in Supabase Studio
+  - [ ] 10.2 Test email delivery with real Resend API key
+  - [ ] 10.3 Test invitation creation for duplicate emails (expect 409 error)
+  - [ ] 10.4 Test invitation acceptance with expired token (expect 410 error)
+  - [ ] 10.5 Test invitation revocation flow
+  - [ ] 10.6 Verify RLS policies prevent unauthorized access
+  - [ ] 10.7 Run TypeScript build: `npm run build` (verify no errors)
+  - [ ] 10.8 Run linter: `npm run lint` (verify no warnings)
+  - [ ] 10.9 Test responsive design on mobile devices
+  - [ ] 10.10 Verify all toast notifications appear correctly
