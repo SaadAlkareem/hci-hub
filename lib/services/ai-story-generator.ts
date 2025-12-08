@@ -1,5 +1,6 @@
 import OpenAI from 'openai'
 import type { CreateUserStoryInput } from '@/lib/validations/user-story'
+import { getOpenAIKey } from '@/lib/env'
 
 /**
  * OpenAI Story Generator Service
@@ -24,10 +25,17 @@ interface GeneratedStory {
   story_points: number
 }
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
+// Lazy initialization of OpenAI client
+let openaiClient: OpenAI | null = null
+
+function getOpenAIClient(): OpenAI {
+  if (!openaiClient) {
+    openaiClient = new OpenAI({
+      apiKey: getOpenAIKey(),
+    })
+  }
+  return openaiClient
+}
 
 /**
  * Generate a user story from a description using OpenAI GPT-4
@@ -47,9 +55,8 @@ export async function generateUserStory(
 ): Promise<GeneratedStory> {
   const { description } = options
 
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY environment variable is not set')
-  }
+  // Get OpenAI client (will validate API key at runtime)
+  const openai = getOpenAIClient()
 
   try {
     const completion = await openai.chat.completions.create({
