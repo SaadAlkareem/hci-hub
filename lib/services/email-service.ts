@@ -21,9 +21,12 @@ export interface InvitationEmailParams {
 export async function sendInvitationEmail(params: InvitationEmailParams) {
   const { to, inviterName, projectName, acceptUrl, message } = params
 
+  // Use FROM_EMAIL environment variable or fallback to Resend's test domain
+  const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev'
+
   try {
     const { data, error } = await resend.emails.send({
-      from: 'HCI Hub <noreply@hcihub.com>',
+      from: fromEmail,
       to: [to],
       subject: `Invitation to join "${projectName}" on HCI Hub`,
       text: buildPlainTextEmail(inviterName, projectName, acceptUrl, message),
