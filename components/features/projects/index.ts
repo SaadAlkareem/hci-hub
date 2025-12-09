@@ -9,6 +9,7 @@ export { PhaseStatusUpdater } from './PhaseStatusUpdater'
 export { InvitationStatusBadge } from './InvitationStatusBadge'
 export { PendingInvitationsList } from './PendingInvitationsList'
 export { InviteMemberDialog } from './InviteMemberDialog'
+export { GenerateInviteLinkDialog } from './GenerateInviteLinkDialog'
 
 export type { ProjectFormValues } from './ProjectForm'
 export type { SelectedMember } from './MemberSelector'

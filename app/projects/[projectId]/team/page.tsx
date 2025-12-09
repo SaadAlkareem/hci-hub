@@ -8,6 +8,7 @@ import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout'
 import { FeatureEmptyState } from '@/components/shared/FeatureEmptyState'
 import {
   InviteMemberDialog,
+  GenerateInviteLinkDialog,
   PendingInvitationsList,
 } from '@/components/features/projects'
 import {
@@ -43,7 +44,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Users, UserPlus, MoreVertical, UserMinus, Mail } from 'lucide-react'
+import { Users, UserPlus, MoreVertical, UserMinus, Mail, Link as LinkIcon } from 'lucide-react'
 import { useProjectMembers, useRemoveProjectMember } from '@/lib/hooks/use-project-members'
 import { useProjectInvitations } from '@/lib/hooks/use-project-invitations'
 import type { ProjectMemberWithProfile } from '@/lib/types/database'
@@ -51,6 +52,7 @@ import type { ProjectMemberWithProfile } from '@/lib/types/database'
 export default function TeamPage() {
   const { project, isLoading: isLoadingProject } = useCurrentProject()
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false)
+  const [generateLinkDialogOpen, setGenerateLinkDialogOpen] = useState(false)
   const [removeMemberDialogOpen, setRemoveMemberDialogOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<ProjectMemberWithProfile | null>(null)
 
@@ -123,10 +125,16 @@ export default function TeamPage() {
       title="Team Management"
       description="Manage project members and invitations"
       action={
-        <Button onClick={() => setInviteDialogOpen(true)}>
-          <UserPlus className="mr-2 h-4 w-4" />
-          Invite Member
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setGenerateLinkDialogOpen(true)}>
+            <LinkIcon className="mr-2 h-4 w-4" />
+            Generate Link
+          </Button>
+          <Button onClick={() => setInviteDialogOpen(true)}>
+            <UserPlus className="mr-2 h-4 w-4" />
+            Invite Member
+          </Button>
+        </div>
       }
     >
       <div className="space-y-6">
@@ -258,6 +266,16 @@ export default function TeamPage() {
         onOpenChange={setInviteDialogOpen}
         onSuccess={() => {
           setInviteDialogOpen(false)
+        }}
+      />
+
+      {/* Generate Invite Link Dialog */}
+      <GenerateInviteLinkDialog
+        projectId={project.id}
+        open={generateLinkDialogOpen}
+        onOpenChange={setGenerateLinkDialogOpen}
+        onSuccess={() => {
+          // Keep dialog open so user can copy link
         }}
       />
 

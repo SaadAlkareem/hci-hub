@@ -52,11 +52,12 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const statusFilter = searchParams.get('status')
 
-    // First, fetch invitations
+    // First, fetch invitations (exclude link-based invitations with placeholder emails)
     let query = supabase
       .from('project_invitations')
       .select('*')
       .eq('project_id', id)
+      .not('invitee_email', 'like', '%@placeholder.local')
       .order('created_at', { ascending: false })
 
     if (statusFilter) {
@@ -208,26 +209,30 @@ export async function POST(
 
     const inviterName = inviterProfile?.full_name || 'Someone'
 
-    // Send invitation email
-    try {
-      const acceptUrl = `${request.headers.get('origin')}/invitations/${token}/accept`
+    // Send invitation email only if it's a real email (not a placeholder for link-based invites)
+    const isLinkBasedInvite = email.includes('@placeholder.local')
 
-      await sendInvitationEmail({
-        to: email,
-        inviterName,
-        projectName: project.name,
-        acceptUrl,
-        message: message || null,
-      })
-    } catch (emailError) {
-      console.error('Error sending invitation email:', emailError)
-      // Delete the invitation if email fails
-      await supabase
-        .from('project_invitations')
-        .delete()
-        .eq('id', invitation.id)
+    if (!isLinkBasedInvite) {
+      try {
+        const acceptUrl = `${request.headers.get('origin')}/invitations/${token}/accept`
 
-      return errorResponse('Failed to send invitation email', 500)
+        await sendInvitationEmail({
+          to: email,
+          inviterName,
+          projectName: project.name,
+          acceptUrl,
+          message: message || null,
+        })
+      } catch (emailError) {
+        console.error('Error sending invitation email:', emailError)
+        // Delete the invitation if email fails
+        await supabase
+          .from('project_invitations')
+          .delete()
+          .eq('id', invitation.id)
+
+        return errorResponse('Failed to send invitation email', 500)
+      }
     }
 
     return successResponse({
@@ -237,6 +242,7 @@ export async function POST(
         email: invitation.invitee_email,
         status: invitation.status,
         role: invitation.role,
+        token: invitation.token,
         invited_at: invitation.invited_at,
         expires_at: invitation.expires_at,
       },
