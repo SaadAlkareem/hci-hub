@@ -1,6 +1,7 @@
 // File: lib/hooks/use-mockups.ts
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import {
   type Mockup,
   type CreateMockupData,
@@ -28,7 +29,7 @@ export const useMockups = (projectId: string) => {
 
   return useQuery<Mockup[]>({
     queryKey: queryKey,
-    
+
     // ↓↓↓ ここを修正しました ↓↓↓
     queryFn: () => {
       // もしprojectIdがまだ 'undefined' なら、APIを呼ばずに空の配列を返す
@@ -41,6 +42,7 @@ export const useMockups = (projectId: string) => {
     // ↑↑↑ ここまで修正 ↑↑↑
 
     enabled: !!projectId, // Only run query if projectId is available
+    placeholderData: (previousData) => previousData, // Keep previous data while refetching to prevent loading states
   });
 };
 
@@ -49,6 +51,7 @@ export const useMockups = (projectId: string) => {
  */
 export const useMockup = (projectId: string, mockupId: string) => {
   const queryKey = ['mockups', projectId, mockupId];
+  const queryClient = useQueryClient();
 
   return useQuery<Mockup>({
     queryKey: queryKey,
@@ -65,6 +68,12 @@ export const useMockup = (projectId: string, mockupId: string) => {
     // ↑↑↑ ここまで修正 ↑↑↑
 
     enabled: !!projectId && !!mockupId, // Only run if both IDs are available
+    placeholderData: (previousData) => previousData, // Keep previous data while refetching
+    initialData: () => {
+      // Try to use data from the list query cache if available
+      const listData = queryClient.getQueryData<Mockup[]>(['mockups', projectId]);
+      return listData?.find((mockup) => mockup.id === mockupId);
+    },
   });
 };
 
@@ -90,9 +99,11 @@ export const useCreateMockup = (projectId: string) => {
       }
       return res.json();
     },
-    // After success, invalidate the cache to refetch the list
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['mockups', projectId] });
+    // Optimistic update: Add the new mockup to the cache immediately
+    onSuccess: (newMockup) => {
+      queryClient.setQueryData<Mockup[]>(['mockups', projectId], (old) => {
+        return old ? [...old, newMockup] : [newMockup];
+      });
     },
   });
 };
@@ -122,12 +133,16 @@ export const useUpdateMockup = (projectId: string, mockupId: string) => {
       }
       return res.json();
     },
-    // After success, invalidate both the list and the single item queries
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['mockups', projectId] });
-      queryClient.invalidateQueries({
-        queryKey: ['mockups', projectId, mockupId],
+    // Optimistic update: Update both the list and single item cache immediately
+    onSuccess: (updatedMockup) => {
+      // Update the list cache
+      queryClient.setQueryData<Mockup[]>(['mockups', projectId], (old) => {
+        return old?.map((mockup) =>
+          mockup.id === mockupId ? updatedMockup : mockup
+        );
       });
+      // Update the single item cache
+      queryClient.setQueryData(['mockups', projectId, mockupId], updatedMockup);
     },
   });
 };
@@ -152,11 +167,44 @@ export const useDeleteMockup = (projectId: string) => {
         throw new Error(errorBody.error?.message || 'Failed to delete mockup');
       }
       // DELETE returns 204 No Content, so no JSON to parse
-      return;
+      return mockupId;
     },
-    // After success, invalidate the list query
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['mockups', projectId] });
+    // Optimistic update: Remove the mockup from cache immediately
+    onSuccess: (deletedMockupId) => {
+      queryClient.setQueryData<Mockup[]>(['mockups', projectId], (old) => {
+        return old?.filter((mockup) => mockup.id !== deletedMockupId);
+      });
+      // Remove the single item from cache
+      queryClient.removeQueries({ queryKey: ['mockups', projectId, deletedMockupId] });
     },
   });
+};
+
+/**
+ * (Hook 6) Prefetches a mockup to improve loading performance.
+ * Use this on hover or before navigation to preload data.
+ */
+export const usePrefetchMockup = (projectId: string) => {
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    (mockupId: string) => {
+      // First check if we already have this data in the list cache
+      const listData = queryClient.getQueryData<Mockup[]>(['mockups', projectId]);
+      const cachedMockup = listData?.find((mockup) => mockup.id === mockupId);
+
+      if (cachedMockup) {
+        // If we have it in the list cache, set it as the single item cache
+        queryClient.setQueryData(['mockups', projectId, mockupId], cachedMockup);
+      } else {
+        // Otherwise, prefetch from the API
+        queryClient.prefetchQuery({
+          queryKey: ['mockups', projectId, mockupId],
+          queryFn: () => fetcher(`/api/projects/${projectId}/mockups/${mockupId}`),
+          staleTime: 30 * 60 * 1000, // 30 minutes
+        });
+      }
+    },
+    [projectId, queryClient]
+  );
 };
