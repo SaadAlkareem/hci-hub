@@ -180,7 +180,17 @@ export async function POST(
     // Generate unique token for invitation
     const token = randomUUID()
 
-    // Create invitation
+    // Get inviter profile for embedding in invitation
+    const { data: inviterProfile } = await supabase
+      .from('profiles')
+      .select('full_name, email')
+      .eq('id', user.id)
+      .single()
+
+    const inviterName = inviterProfile?.full_name || 'Someone'
+    const inviterEmail = inviterProfile?.email || ''
+
+    // Create invitation with embedded project and inviter data
     const { data: invitation, error: createError } = await supabase
       .from('project_invitations')
       .insert({
@@ -191,6 +201,11 @@ export async function POST(
         message: message || null,
         token,
         status: 'pending',
+        // Embed project and inviter data for easy access
+        project_name: project.name,
+        project_description: project.description,
+        inviter_name: inviterName,
+        inviter_email: inviterEmail,
       })
       .select()
       .single()
@@ -199,15 +214,6 @@ export async function POST(
       console.error('Error creating invitation:', createError)
       return errorResponse('Failed to create invitation', 500)
     }
-
-    // Get inviter profile for email
-    const { data: inviterProfile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
-
-    const inviterName = inviterProfile?.full_name || 'Someone'
 
     // Send invitation email only if it's a real email (not a placeholder for link-based invites)
     const isLinkBasedInvite = email.includes('@placeholder.local')

@@ -18,20 +18,10 @@ export async function GET(
     const { token } = await context.params
     const supabase = await createClient()
 
-    // Fetch invitation first
+    // Fetch invitation (now includes embedded project and inviter names)
     const { data: invitation, error } = await supabase
       .from('project_invitations')
-      .select(`
-        id,
-        invitee_email,
-        status,
-        role,
-        message,
-        expires_at,
-        invited_at,
-        inviter_id,
-        project_id
-      `)
+      .select('*')
       .eq('token', token)
       .single()
 
@@ -39,25 +29,20 @@ export async function GET(
       return errorResponse('Invitation not found', 404)
     }
 
-    // Fetch project details
-    const { data: project } = await supabase
-      .from('projects')
-      .select('id, name, description')
-      .eq('id', invitation.project_id)
-      .single()
-
-    // Fetch inviter profile
-    const { data: inviter } = await supabase
-      .from('profiles')
-      .select('id, full_name, email')
-      .eq('id', invitation.inviter_id)
-      .single()
-
-    // Combine the data
+    // Build the response with embedded data
     const fullInvitation = {
       ...invitation,
-      project,
-      inviter,
+      // Create nested objects for backward compatibility with frontend
+      project: {
+        id: invitation.project_id,
+        name: invitation.project_name,
+        description: invitation.project_description,
+      },
+      inviter: {
+        id: invitation.inviter_id,
+        full_name: invitation.inviter_name,
+        email: invitation.inviter_email,
+      },
     }
 
     // Check if invitation has expired
