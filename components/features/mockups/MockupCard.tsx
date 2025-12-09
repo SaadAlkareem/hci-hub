@@ -139,7 +139,7 @@ export function MockupCard({
               src={mockup.figma_embed_url} // 埋め込み URL を使用
               className="absolute top-0 left-0 w-full h-full border-0"
               title={`${mockup.title} preview`} // アクセシビリティのため
-              sandbox="allow-same-origin" // セキュリティ設定 (スクリプト実行は制限)
+              sandbox="allow-scripts allow-same-origin" // セキュリティ設定 (Figma レンダリングに必要)
               loading="lazy" // 遅延読み込みでパフォーマンス向上
            />
         </div>
