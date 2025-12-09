@@ -76,17 +76,32 @@ WITH CHECK (
 );
 
 -- ============================================================================
--- Step 2: Simplify projects RLS - Only show owned projects
--- Member access is handled at API level
+-- Step 2: Add projects RLS - Owner OR direct membership check
 -- ============================================================================
 
 DROP POLICY IF EXISTS "Users can view projects they have access to" ON public.projects;
+DROP POLICY IF EXISTS "Users can view their own projects" ON public.projects;
+DROP POLICY IF EXISTS "Users can view projects where they are members" ON public.projects;
 
--- Users can ONLY view projects they OWN
--- If they're a member but not owner, the API will handle fetching via joins
+-- Policy 1: View own projects
 CREATE POLICY "Users can view their own projects"
 ON public.projects
 FOR SELECT
 USING (auth.uid() = user_id);
+
+-- Policy 2: View projects where user is a member
+-- This is safe because it directly checks project_members with user_id (no recursion)
+-- When this queries project_members, that table's RLS only checks projects.user_id or self
+CREATE POLICY "Users can view projects where they are members"
+ON public.projects
+FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.project_members pm
+    WHERE pm.project_id = projects.id
+      AND pm.user_id = auth.uid()
+  )
+);
 
 COMMIT;

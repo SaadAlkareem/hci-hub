@@ -85,11 +85,6 @@ export function ProjectSidebar() {
       href: `/projects/${projectId}/wireframes`,
       icon: Layers,
     },
-    {
-      name: 'Team',
-      href: `/projects/${projectId}/team`,
-      icon: UserCog,
-    },
   ]
 
   return (
