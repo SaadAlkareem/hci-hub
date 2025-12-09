@@ -7,11 +7,13 @@ import { cn } from '@/lib/utils'
 import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers, UserCog } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 
 interface NavItem {
   name: string
   href: string
   icon: React.ComponentType<{ className?: string }>
+  separator?: boolean
 }
 
 export function ProjectSidebar() {
@@ -53,6 +55,12 @@ export function ProjectSidebar() {
       icon: LayoutDashboard,
     },
     {
+      name: 'Team',
+      href: `/projects/${projectId}/team`,
+      icon: UserCog,
+      separator: true, // Add separator after this item
+    },
+    {
       name: 'Personas',
       href: `/projects/${projectId}/personas`,
       icon: Users,
@@ -67,11 +75,10 @@ export function ProjectSidebar() {
       href: `/projects/${projectId}/user-journey-maps`,
       icon: Map,
     },
-    // ↓↓↓ このブロックを配列に追加します ↓↓↓
     {
       name: 'Mockups',
       href: `/projects/${projectId}/mockups`,
-      icon: Figma, // Step 1でインポートしたアイコン
+      icon: Figma,
     },
     {
       name: 'Wireframes',
@@ -140,26 +147,30 @@ export function ProjectSidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1">
-        {navItems.map((item) => {
+        {navItems.map((item, index) => {
           const Icon = item.icon
           const isActive = pathname === item.href
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors overflow-hidden',
-                isActive
-                  ? 'bg-secondary text-secondary-foreground'
-                  : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
-                isCollapsed && 'justify-center'
+            <div key={item.href}>
+              <Link
+                href={item.href}
+                className={cn(
+                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors overflow-hidden',
+                  isActive
+                    ? 'bg-secondary text-secondary-foreground'
+                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
+                  isCollapsed && 'justify-center'
+                )}
+                title={isCollapsed ? item.name : undefined}
+              >
+                <Icon className="h-5 w-5 flex-shrink-0" />
+                {!isCollapsed && <span className="whitespace-nowrap">{item.name}</span>}
+              </Link>
+              {item.separator && (
+                <Separator className="my-3" />
               )}
-              title={isCollapsed ? item.name : undefined}
-            >
-              <Icon className="h-5 w-5 flex-shrink-0" />
-              {!isCollapsed && <span className="whitespace-nowrap">{item.name}</span>}
-            </Link>
+            </div>
           )
         })}
       </nav>

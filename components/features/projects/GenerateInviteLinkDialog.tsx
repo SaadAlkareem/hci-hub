@@ -40,7 +40,7 @@ interface GenerateInviteLinkDialogProps {
 
 // Validation schema - only role is required
 const linkFormSchema = z.object({
-  role: z.enum(["member", "admin"]),
+  role: z.enum(["member", "owner"]),
 })
 
 type LinkFormValues = z.infer<typeof linkFormSchema>
@@ -149,7 +149,7 @@ export function GenerateInviteLinkDialog({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="member">Member</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="owner">Owner</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormDescription>

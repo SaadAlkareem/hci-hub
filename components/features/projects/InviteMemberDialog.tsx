@@ -46,7 +46,7 @@ const invitationFormSchema = z.object({
     .email("Please enter a valid email address")
     .toLowerCase()
     .trim(),
-  role: z.enum(["member", "admin"]),
+  role: z.enum(["member", "owner"]),
   message: z.string().max(500, "Message must be 500 characters or less").optional(),
 })
 
@@ -172,7 +172,7 @@ export function InviteMemberDialog({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="member">Member</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="owner">Owner</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormDescription>

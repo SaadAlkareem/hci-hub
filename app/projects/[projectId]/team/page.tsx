@@ -122,7 +122,7 @@ export default function TeamPage() {
 
   return (
     <FeaturePageLayout
-      title="Team Management"
+      title="Team"
       description="Manage project members and invitations"
       action={
         <div className="flex gap-2">
