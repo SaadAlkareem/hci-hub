@@ -255,7 +255,7 @@ export function UserStoryTimeline({
               </SortableContext>
 
               {/* Add button */}
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 pr-4">
                 <Select
                   value=""
                   onValueChange={handleLocalAddStory}

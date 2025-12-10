@@ -7,9 +7,17 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
 import { Slider } from '@/components/ui/slider'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Trash2, Plus, GripVertical } from 'lucide-react'
 import type { JourneyStage } from '@/lib/types/database'
 import { FormLabel, FormDescription } from '@/components/ui/form'
+import { STAGE_ORDER } from '@/lib/utils/journey-stages'
 
 interface ManualStageEditorProps {
   stages: JourneyStage[]
@@ -20,9 +28,11 @@ interface ManualStageEditorProps {
 export function ManualStageEditor({ stages, onChange, disabled = false }: ManualStageEditorProps) {
   const [expandedStage, setExpandedStage] = useState<number | null>(0)
 
-  const addStage = () => {
+  const addStage = (stageName: string) => {
+    if (!stageName) return
+
     const newStage: JourneyStage = {
-      name: `Stage ${stages.length + 1}`,
+      name: stageName,
       description: '',
       touchpoints: [''],
       actions: [''],
@@ -31,9 +41,34 @@ export function ManualStageEditor({ stages, onChange, disabled = false }: Manual
       emotions: 3,
       opportunities: [''],
     }
-    onChange([...stages, newStage])
-    setExpandedStage(stages.length)
+
+    // Find the correct position to insert the stage based on STAGE_ORDER
+    const stageOrderIndex = STAGE_ORDER.indexOf(stageName as typeof STAGE_ORDER[number])
+    let insertIndex = stages.length
+
+    if (stageOrderIndex !== -1) {
+      // Find the first stage that should come after this one
+      insertIndex = stages.findIndex((stage) => {
+        const existingIndex = STAGE_ORDER.indexOf(stage.name as typeof STAGE_ORDER[number])
+        return existingIndex !== -1 && existingIndex > stageOrderIndex
+      })
+
+      // If no stage should come after, append to the end
+      if (insertIndex === -1) {
+        insertIndex = stages.length
+      }
+    }
+
+    const newStages = [...stages]
+    newStages.splice(insertIndex, 0, newStage)
+    onChange(newStages)
+    setExpandedStage(insertIndex)
   }
+
+  // Get available stages that haven't been added yet
+  const availableStages = STAGE_ORDER.filter(
+    (stageName) => !stages.some((stage) => stage.name === stageName)
+  )
 
   const removeStage = (index: number) => {
     const newStages = stages.filter((_, i) => i !== index)
@@ -214,7 +249,7 @@ export function ManualStageEditor({ stages, onChange, disabled = false }: Manual
                   variant="ghost"
                   size="sm"
                   onClick={() => removeStage(stageIndex)}
-                  disabled={disabled || stages.length === 1}
+                  disabled={disabled}
                   className="text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -225,16 +260,29 @@ export function ManualStageEditor({ stages, onChange, disabled = false }: Manual
         ))}
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        onClick={addStage}
-        disabled={disabled}
-        className="w-full"
+      <Select
+        value=""
+        onValueChange={addStage}
+        disabled={disabled || availableStages.length === 0}
       >
-        <Plus className="h-4 w-4 mr-2" />
-        Add Stage
-      </Button>
+        <SelectTrigger className="w-full">
+          <div className="flex items-center justify-center w-full">
+            <Plus className="h-4 w-4 mr-2" />
+            <SelectValue placeholder={availableStages.length === 0 ? "All stages added" : "Add Stage"} />
+          </div>
+        </SelectTrigger>
+        <SelectContent>
+          {availableStages.length === 0 ? (
+            <div className="p-2 text-sm text-muted-foreground">All stages have been added</div>
+          ) : (
+            availableStages.map((stageName) => (
+              <SelectItem key={stageName} value={stageName}>
+                {stageName}
+              </SelectItem>
+            ))
+          )}
+        </SelectContent>
+      </Select>
 
       {stages.length === 0 && (
         <p className="text-sm text-destructive">At least one stage is required</p>

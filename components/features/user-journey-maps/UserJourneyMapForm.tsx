@@ -324,18 +324,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
             // Reset stages when switching modes
             if (mode === 'manual') {
               setSelectedStages([])
+              // Start with no stages in manual mode
               if (manualStages.length === 0) {
-                // Initialize with one empty stage
-                setManualStages([{
-                  name: 'Stage 1',
-                  description: '',
-                  touchpoints: [''],
-                  actions: [''],
-                  thoughts: [''],
-                  painPoints: [''],
-                  emotions: 3,
-                  opportunities: [''],
-                }])
+                setManualStages([])
               }
             } else {
               setManualStages([])
