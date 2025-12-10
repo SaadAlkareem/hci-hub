@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
+import { Sparkles } from 'lucide-react'
 import { useCreatePersona } from '@/lib/hooks/use-personas'
 
 interface PersonaFormDialogProps {
@@ -93,13 +94,22 @@ export function PersonaFormDialog({
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <Label htmlFor="ai-toggle">Generate with AI</Label>
-            <Switch
-              id="ai-toggle"
-              checked={generateWithAI}
-              onCheckedChange={setGenerateWithAI}
-            />
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant={generateWithAI ? "default" : "outline"}
+              size="sm"
+              onClick={() => setGenerateWithAI(!generateWithAI)}
+              disabled={createMutation.isPending}
+              className="h-8 px-3 gap-1.5"
+              title={generateWithAI
+                ? "AI Mode Active: AI will generate complete persona details"
+                : "AI Mode Off: Create persona manually with basic fields"
+              }
+            >
+              <Sparkles className={`h-3.5 w-3.5 ${generateWithAI ? 'text-purple-400' : ''}`} />
+              <span className="text-xs">AI Generate</span>
+            </Button>
           </div>
     </FeatureFormDialog>
   )

@@ -49,7 +49,7 @@ export function GenerationModeToggle({
             "relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
             "hover:bg-muted/50",
             value === "manual"
-              ? "border-primary bg-primary/5 outline-none ring-2 ring-ring ring-offset-2"
+              ? "border-primary bg-primary/5"
               : "border-border bg-card",
             disabled && "opacity-50 cursor-not-allowed"
           )}
@@ -73,11 +73,6 @@ export function GenerationModeToggle({
               Fill in all fields
             </div>
           </div>
-          {value === "manual" && (
-            <div className="absolute top-2 right-2">
-              <div className="h-2 w-2 rounded-full bg-primary" />
-            </div>
-          )}
         </button>
 
         {/* AI Mode */}
@@ -92,7 +87,7 @@ export function GenerationModeToggle({
             "relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
             "hover:bg-muted/50",
             value === "ai"
-              ? "border-primary bg-primary/5 outline-none ring-2 ring-ring ring-offset-2"
+              ? "border-primary bg-primary/5"
               : "border-border bg-card",
             disabled && "opacity-50 cursor-not-allowed"
           )}
@@ -116,11 +111,6 @@ export function GenerationModeToggle({
               Describe your story
             </div>
           </div>
-          {value === "ai" && (
-            <div className="absolute top-2 right-2">
-              <div className="h-2 w-2 rounded-full bg-primary" />
-            </div>
-          )}
         </button>
       </div>
 

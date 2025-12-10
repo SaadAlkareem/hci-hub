@@ -41,6 +41,7 @@ interface UserStoryTimelineProps {
   disabled?: boolean
   aiOptimizeTimeline: boolean
   onAiOptimizeChange: (value: boolean) => void
+  showAiOptimize?: boolean
 }
 
 function SortableStoryItem({
@@ -109,6 +110,7 @@ export function UserStoryTimeline({
   disabled = false,
   aiOptimizeTimeline,
   onAiOptimizeChange,
+  showAiOptimize = true,
 }: UserStoryTimelineProps) {
   const [isMaximized, setIsMaximized] = useState(false)
   const [timelineItems, setTimelineItems] = useState<TimelineItem[]>(() =>
@@ -172,27 +174,35 @@ export function UserStoryTimeline({
     }, [timelineItems])
 
     return (
-      <div className="space-y-2 w-full max-w-full">
+      <div className="space-y-2 w-full">
         {!maximized && (
           <>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <label className="text-sm font-medium">User Stories Timeline *</label>
-                <Button
-                  type="button"
-                  variant={aiOptimizeTimeline ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
-                  disabled={disabled}
-                  className="h-7 px-2 gap-1"
-                  title={aiOptimizeTimeline
-                    ? "AI Mode Active: AI will optimize the timeline order for best user experience"
-                    : "AI Mode Off: Timeline order will be strictly followed as you defined"
-                  }
-                >
-                  <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-yellow-400' : ''}`} />
-                  <span className="text-xs">AI Optimize</span>
-                </Button>
+                {showAiOptimize && (
+                  <Button
+                    type="button"
+                    variant={aiOptimizeTimeline ? "default" : "outline"}
+                    size="sm"
+                    onPointerDown={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      if (!disabled) {
+                        onAiOptimizeChange(!aiOptimizeTimeline)
+                      }
+                    }}
+                    disabled={disabled}
+                    className="h-7 px-2 gap-1"
+                    title={aiOptimizeTimeline
+                      ? "AI Mode Active: AI will optimize the timeline order for best user experience"
+                      : "AI Mode Off: Timeline order will be strictly followed as you defined"
+                    }
+                  >
+                    <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-purple-400' : ''}`} />
+                    <span className="text-xs">AI Optimize</span>
+                  </Button>
+                )}
               </div>
               <Button
                 type="button"
@@ -211,8 +221,8 @@ export function UserStoryTimeline({
         )}
         <div
           ref={scrollContainerRef}
-          className={`w-full max-w-full border rounded-md bg-background ${
-            maximized ? 'h-[400px]' : 'h-[120px]'
+          className={`border rounded-md bg-background ${
+            maximized ? 'h-[400px] w-full' : 'h-[120px] w-[710px]'
           }`}
           style={{ overflowX: 'auto', overflowY: 'hidden' }}
         >
