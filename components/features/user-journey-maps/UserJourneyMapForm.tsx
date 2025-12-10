@@ -316,6 +316,34 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {/* Generation Mode Toggle - First choice */}
+        <GenerationModeToggle
+          value={generationMode}
+          onChange={(mode) => {
+            setGenerationMode(mode)
+            // Reset stages when switching modes
+            if (mode === 'manual') {
+              setSelectedStages([])
+              if (manualStages.length === 0) {
+                // Initialize with one empty stage
+                setManualStages([{
+                  name: 'Stage 1',
+                  description: '',
+                  touchpoints: [''],
+                  actions: [''],
+                  thoughts: [''],
+                  painPoints: [''],
+                  emotions: 3,
+                  opportunities: [''],
+                }])
+              }
+            } else {
+              setManualStages([])
+            }
+          }}
+          disabled={isLoading}
+        />
+
         <FormField
           control={form.control}
           name="title"
@@ -413,12 +441,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           control={form.control}
           name="timeline"
           render={({ field }) => (
-            <FormItem className="w-full max-w-full overflow-hidden">
+            <FormItem className="overflow-hidden">
               <FormLabel>User Story Journey *</FormLabel>
               <FormDescription>
                 Build your journey timeline by adding user stories. Stories can be added multiple times and reordered.
               </FormDescription>
-              <FormControl className="w-full max-w-full overflow-hidden">
+              <FormControl className="overflow-hidden">
                 <UserStoryTimeline
                   userStories={userStories}
                   selectedStoryIds={field.value}
@@ -432,6 +460,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                       shouldTouch: true,
                     })
                   }}
+                  showAiOptimize={generationMode === 'ai'}
                 />
               </FormControl>
               {userStories.length === 0 && (
@@ -442,34 +471,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
               <FormMessage />
             </FormItem>
           )}
-        />
-
-        {/* Generation Mode Toggle */}
-        <GenerationModeToggle
-          value={generationMode}
-          onChange={(mode) => {
-            setGenerationMode(mode)
-            // Reset stages when switching modes
-            if (mode === 'manual') {
-              setSelectedStages([])
-              if (manualStages.length === 0) {
-                // Initialize with one empty stage
-                setManualStages([{
-                  name: 'Stage 1',
-                  description: '',
-                  touchpoints: [''],
-                  actions: [''],
-                  thoughts: [''],
-                  painPoints: [''],
-                  emotions: 3,
-                  opportunities: [''],
-                }])
-              }
-            } else {
-              setManualStages([])
-            }
-          }}
-          disabled={isLoading}
         />
 
         {/* Stage selection - conditional based on mode */}
