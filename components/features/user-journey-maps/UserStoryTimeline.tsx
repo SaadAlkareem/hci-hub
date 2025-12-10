@@ -190,7 +190,7 @@ export function UserStoryTimeline({
                     : "AI Mode Off: Timeline order will be strictly followed as you defined"
                   }
                 >
-                  <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-yellow-400' : ''}`} />
+                  <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-purple-400' : ''}`} />
                   <span className="text-xs">AI Optimize</span>
                 </Button>
               </div>

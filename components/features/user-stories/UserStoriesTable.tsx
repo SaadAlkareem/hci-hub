@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { usePageState } from "@/lib/hooks/use-page-state";
 import {
@@ -25,6 +25,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
   arrayMove,
   SortableContext,
@@ -97,12 +98,14 @@ function SortableRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: row.original.id });
+  } = useSortable({
+    id: row.original.id,
+    transition: null,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    transition: transform ? 'transform 0ms' : transition,
   };
 
   return (
@@ -110,6 +113,7 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       data-state={row.getIsSelected() && "selected"}
+      data-row-id={row.original.id}
       className={isDragging ? "relative z-50" : ""}
       onClick={() => onView?.(row.original)}
     >
@@ -156,6 +160,7 @@ export function UserStoriesTable({
     pageSize: 12,
   });
   const [orderedStories, setOrderedStories] = useState<UserStory[]>(stories);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
 
   // Update ordered stories when stories prop changes
   useEffect(() => {
@@ -195,7 +200,7 @@ export function UserStoriesTable({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8, // Require 8px movement before dragging starts
+        distance: 8,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -203,8 +208,26 @@ export function UserStoriesTable({
     })
   );
 
+  // Custom modifier to restrict dragging within table bounds
+  const restrictToTableBounds = (args: any) => {
+    const { transform, draggingNodeRect, containerNodeRect } = args;
+
+    if (!draggingNodeRect || !containerNodeRect) {
+      return transform;
+    }
+
+    // Always restrict to table bounds
+    const minY = containerNodeRect.top - draggingNodeRect.top;
+    const maxY = containerNodeRect.bottom - draggingNodeRect.bottom;
+
+    return {
+      ...transform,
+      y: Math.min(Math.max(transform.y, minY), maxY),
+    };
+  };
+
   // Handle drag end
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
 
     if (!over || active.id === over.id) {
@@ -225,7 +248,6 @@ export function UserStoriesTable({
     setOrderedStories(reorderedStories);
 
     // Calculate new priority_order values
-    // Use sequential numbering (1, 2, 3...) for clean ordering
     const updates = reorderedStories.map((story, index) => ({
       id: story.id,
       priority_order: (index + 1),
@@ -242,7 +264,7 @@ export function UserStoriesTable({
         },
       }
     );
-  };
+  }, [orderedStories, updateStoryOrder, stories]);
 
   const columns: ColumnDef<UserStory>[] = [
     {
@@ -490,7 +512,7 @@ export function UserStoriesTable({
       </div>
 
       {/* Table */}
-      <div className="rounded-md border overflow-hidden">
+      <div ref={tableContainerRef} className="rounded-md border overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -588,6 +610,7 @@ export function UserStoriesTable({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis, restrictToTableBounds]}
         onDragEnd={handleDragEnd}
       >
         <SortableContext
