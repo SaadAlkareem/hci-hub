@@ -7,11 +7,23 @@ import { BackButton } from "@/components/ui/back-button";
 import { ApiResponse, Persona } from "@/lib/types/database";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProgressBar from "@/components/ui/progress-bar";
-import { Briefcase, Cake, GraduationCap, Heart, MapPin, RotateCcw, User } from "lucide-react";
+import { Briefcase, Cake, GraduationCap, Heart, MapPin, RotateCcw, User, Trash2 } from "lucide-react";
 import DottedRating from "@/components/ui/dotted-rating";
 import BulletText from "@/components/ui/bullet-text";
 import EditableField from "@/components/personas/editable_field";
 import SaveToast from "@/components/ui/save-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useDeletePersona } from "@/lib/hooks/use-personas";
+import { useToast } from "@/hooks/use-toast";
 
 import styles from '@/components/personas/persona_detail_page.module.css';
 import EditableDottedRating from "@/components/ui/editable-dotted-rating";
@@ -22,6 +34,7 @@ import BulletTextEditor from "@/components/ui/bullet-text-editor";
 export default function PersonaDetailPage() {
   const params = useParams<{ projectId: string; personaId: string }>();
   const router = useRouter();
+  const { toast } = useToast();
 
   const [persona, setPersona] = useState<Persona>();
   const [loadingPersonas, setLoadingPersonas] = useState(false);
@@ -29,6 +42,9 @@ export default function PersonaDetailPage() {
   const [editablePersona, setEditablePersona] = useState({ ...persona });
   const [showToast, setShowToast] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  const deleteMutation = useDeletePersona(params.projectId);
 
   const [scale, setScale] = useState(1);
 
@@ -62,6 +78,24 @@ export default function PersonaDetailPage() {
       setShowToast(true);
     } catch {
       console.log("Error saving Persona")
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteMutation.mutateAsync(params.personaId);
+      toast({
+        title: 'Success',
+        description: 'Persona deleted successfully',
+      });
+      setShowDeleteDialog(false);
+      router.push(`/projects/${params.projectId}/personas`);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to delete persona',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -192,18 +226,24 @@ export default function PersonaDetailPage() {
 
         {/* Right-aligned buttons */}
         <div className="flex gap-2">
-          <Button onClick={handlePrint} className="bg-[#DC3C05] hover:bg-[#fb7b50]">
+          <Button
+            onClick={() => setShowDeleteDialog(true)}
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete
+          </Button>
+
+          <Button onClick={handlePrint} variant="ghost" size="sm">
             Download PDF
           </Button>
 
           <Button
             onClick={handleCopyToOriginal}
             disabled={isUnchanged}
-            className={`${
-              isUnchanged
-                ? "bg-gray-400 text-white cursor-not-allowed"
-                : "bg-[#DC3C05] text-white hover:bg-[#fb7b50]"
-            }`}
+            size="sm"
           >
             Save Changes
           </Button>
@@ -235,8 +275,24 @@ export default function PersonaDetailPage() {
             <PersonaPDF persona={editablePersona!} />
           </div>
         </div>
-      </div>
 
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Persona</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete &quot;{persona?.name}&quot;? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
   );
 }
 
@@ -431,7 +487,7 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
     }, [customUrl]);
 
     useEffect(() => {
-      if (!persona.photo_url.startsWith("/persona_default_images/")) {
+      if (persona.photo_url && !persona.photo_url.startsWith("/persona_default_images/")) {
         setCustomURL(persona.photo_url);
       } else {
         setCustomURL(undefined);
