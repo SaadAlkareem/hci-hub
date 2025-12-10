@@ -40,8 +40,11 @@ import { useToast } from '@/hooks/use-toast'
 import { useState, useRef, useEffect } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
 import { StageSelector } from './StageSelector'
+import { ManualStageEditor } from './ManualStageEditor'
+import { GenerationModeToggle, type GenerationMode } from '@/components/features/user-stories/GenerationModeToggle'
 import { LoadingProgress, type LoadingStep } from '@/components/shared/LoadingProgress'
 import { Loader2 } from 'lucide-react'
+import type { JourneyStage } from '@/lib/types/database'
 
 interface UserJourneyMapFormProps {
   projectId: string
@@ -50,7 +53,9 @@ interface UserJourneyMapFormProps {
 
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
   const { toast } = useToast()
+  const [generationMode, setGenerationMode] = useState<GenerationMode>('ai')
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
+  const [manualStages, setManualStages] = useState<JourneyStage[]>([])
   const [aiPrompt] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
   const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
@@ -116,42 +121,76 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     setIsSubmitting(true)
 
     try {
-      // Initialize loading steps
-      setLoadingSteps([
-        { message: 'Validating data...', progress: 0, completed: false },
-        { message: 'Generating AI prompt...', progress: 0, completed: false },
-        { message: 'Calling AI API...', progress: 0, completed: false },
-        { message: 'Processing stages...', progress: 0, completed: false },
-        { message: 'Creating journey map...', progress: 0, completed: false },
-      ])
-      setCurrentProgress(0)
+      let stages: JourneyStage[]
 
-      // Step 1: Validate data
-      updateProgress(0, 'Validating data...', 10)
-      await new Promise(resolve => setTimeout(resolve, 300)) // Small delay for UX
+      // Manual mode: use manually created stages directly
+      if (generationMode === 'manual') {
+        // Initialize simpler loading steps for manual mode
+        setLoadingSteps([
+          { message: 'Validating data...', progress: 0, completed: false },
+          { message: 'Creating journey map...', progress: 0, completed: false },
+        ])
+        setCurrentProgress(0)
 
-      // Find the selected persona
-      const selectedPersona = personas.find(p => p.id === values.persona_id)
+        // Step 1: Validate data
+        updateProgress(0, 'Validating data...', 30)
+        await new Promise(resolve => setTimeout(resolve, 300))
 
-      if (!selectedPersona) {
-        throw new Error('Selected persona not found')
-      }
+        // Validate manual stages
+        if (manualStages.length === 0) {
+          throw new Error('At least one stage is required')
+        }
 
-      // Step 2: Generate AI prompt
-      updateProgress(1, 'Generating AI prompt...', 25)
-      await new Promise(resolve => setTimeout(resolve, 300))
+        // Validate that all stages have required fields
+        for (const stage of manualStages) {
+          if (!stage.name.trim()) {
+            throw new Error('All stages must have a name')
+          }
+          if (!stage.description.trim()) {
+            throw new Error('All stages must have a description')
+          }
+        }
 
-      const prompt = generateJourneyMapPrompt({
-        title: values.title,
-        description: values.description || null,
-        persona: selectedPersona,
-        userStories: userStories,
-        timelineStoryIds: values.timeline,
-        selectedStages: selectedStages,
-        aiOptimizeTimeline: values.ai_optimize_timeline,
-      })
+        stages = manualStages
 
-      let stages
+        // Step 2: Create journey map
+        updateProgress(1, 'Creating journey map in database...', 80)
+      } else {
+        // AI mode: original AI-based flow
+        // Initialize loading steps
+        setLoadingSteps([
+          { message: 'Validating data...', progress: 0, completed: false },
+          { message: 'Generating AI prompt...', progress: 0, completed: false },
+          { message: 'Calling AI API...', progress: 0, completed: false },
+          { message: 'Processing stages...', progress: 0, completed: false },
+          { message: 'Creating journey map...', progress: 0, completed: false },
+        ])
+        setCurrentProgress(0)
+
+        // Step 1: Validate data
+        updateProgress(0, 'Validating data...', 10)
+        await new Promise(resolve => setTimeout(resolve, 300)) // Small delay for UX
+
+        // Find the selected persona
+        const selectedPersona = personas.find(p => p.id === values.persona_id)
+
+        if (!selectedPersona) {
+          throw new Error('Selected persona not found')
+        }
+
+        // Step 2: Generate AI prompt
+        updateProgress(1, 'Generating AI prompt...', 25)
+        await new Promise(resolve => setTimeout(resolve, 300))
+
+        const prompt = generateJourneyMapPrompt({
+          title: values.title,
+          description: values.description || null,
+          persona: selectedPersona,
+          userStories: userStories,
+          timelineStoryIds: values.timeline,
+          selectedStages: selectedStages,
+          aiOptimizeTimeline: values.ai_optimize_timeline,
+        })
 
       // Conditional AI API call based on config
       if (USE_AI_API) {
@@ -217,8 +256,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         await new Promise(resolve => setTimeout(resolve, 300))
       }
 
-      // Step 5: Create journey map
-      updateProgress(4, 'Creating journey map in database...', 90)
+        // Step 5: Create journey map
+        updateProgress(4, 'Creating journey map in database...', 90)
+      }
 
       await createMutation.mutateAsync({
         title: values.title,
@@ -240,6 +280,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       form.reset()
       setSelectedStages([])
+      setManualStages([])
       setLoadingSteps([])
       setCurrentProgress(0)
       setIsSubmitting(false)
@@ -268,8 +309,8 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     !titleExists &&
                     personas.length > 0 &&
                     userStories.length > 0 &&
-                    selectedStages.length > 0 &&
-                    form.watch('timeline').length > 0
+                    form.watch('timeline').length > 0 &&
+                    (generationMode === 'manual' ? manualStages.length > 0 : selectedStages.length > 0)
 
   return (
     <>
@@ -399,12 +440,48 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           )}
         />
 
-        {/* Stage selection with checkboxes */}
-        <StageSelector
-          selectedStages={selectedStages}
-          onChange={setSelectedStages}
+        {/* Generation Mode Toggle */}
+        <GenerationModeToggle
+          value={generationMode}
+          onChange={(mode) => {
+            setGenerationMode(mode)
+            // Reset stages when switching modes
+            if (mode === 'manual') {
+              setSelectedStages([])
+              if (manualStages.length === 0) {
+                // Initialize with one empty stage
+                setManualStages([{
+                  name: 'Stage 1',
+                  description: '',
+                  touchpoints: [''],
+                  actions: [''],
+                  thoughts: [''],
+                  painPoints: [''],
+                  emotions: 3,
+                  opportunities: [''],
+                }])
+              }
+            } else {
+              setManualStages([])
+            }
+          }}
           disabled={isLoading}
         />
+
+        {/* Stage selection - conditional based on mode */}
+        {generationMode === 'ai' ? (
+          <StageSelector
+            selectedStages={selectedStages}
+            onChange={setSelectedStages}
+            disabled={isLoading}
+          />
+        ) : (
+          <ManualStageEditor
+            stages={manualStages}
+            onChange={setManualStages}
+            disabled={isLoading}
+          />
+        )}
 
           <div className="flex justify-end gap-3">
             <Button
