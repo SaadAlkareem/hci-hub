@@ -426,7 +426,11 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   disabled={isLoading || userStories.length === 0}
                   aiOptimizeTimeline={form.watch('ai_optimize_timeline')}
                   onAiOptimizeChange={(value) => {
-                    form.setValue('ai_optimize_timeline', value)
+                    form.setValue('ai_optimize_timeline', value, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                      shouldTouch: true,
+                    })
                   }}
                 />
               </FormControl>

@@ -182,7 +182,13 @@ export function UserStoryTimeline({
                   type="button"
                   variant={aiOptimizeTimeline ? "default" : "outline"}
                   size="sm"
-                  onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    if (!disabled) {
+                      onAiOptimizeChange(!aiOptimizeTimeline)
+                    }
+                  }}
                   disabled={disabled}
                   className="h-7 px-2 gap-1"
                   title={aiOptimizeTimeline
