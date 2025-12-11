@@ -31,20 +31,10 @@ export async function GET(request: NextRequest) {
 
     const { page, limit, sort, order, phase, search } = parseResult.data
 
-    // Fetch projects where user is owner OR member
-    // Step 1: Get project IDs where user is a member
-    const { data: memberProjects } = await supabase
-      .from('project_members')
-      .select('project_id')
-      .eq('user_id', user.id)
-
-    const memberProjectIds = memberProjects?.map(pm => pm.project_id) || []
-
-    // Step 2: Build query for owned OR member projects
+    // Build query
     let query = supabase
       .from('projects')
       .select('*', { count: 'exact' })
-      .or(`user_id.eq.${user.id}${memberProjectIds.length > 0 ? `,id.in.(${memberProjectIds.join(',')})` : ''}`)
 
     // Apply filters
     if (phase) {

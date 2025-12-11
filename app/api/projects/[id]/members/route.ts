@@ -31,10 +31,10 @@ export async function GET(
       return errorResponse('Unauthorized', 401)
     }
 
-    // Fetch members first
+    // Fetch members with profile information
     const { data: members, error } = await supabase
       .from('project_members')
-      .select('*')
+      .select('*, profiles(*)')
       .eq('project_id', id)
 
     if (error) {
@@ -42,26 +42,7 @@ export async function GET(
       return errorResponse('Failed to fetch project members', 500)
     }
 
-    // If no members, return empty array
-    if (!members || members.length === 0) {
-      return successResponse({ members: [] })
-    }
-
-    // Fetch profiles separately
-    const userIds = [...new Set(members.map(m => m.user_id))]
-    const { data: profiles, error: profilesError } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, avatar_url')
-      .in('id', userIds)
-
-    if (profilesError) {
-      console.error('Error fetching member profiles:', profilesError)
-      // Return members without profile details rather than failing completely
-      return successResponse({ members })
-    }
-
-    // Map profiles to members
-    const profileMap = new Map(profiles?.map(p => [p.id, p]) || [])
+    // Transform the response
     const membersWithProfiles = members.map((pm: Record<string, unknown>) => ({
       id: pm.id,
       project_id: pm.project_id,
@@ -70,7 +51,7 @@ export async function GET(
       joined_at: pm.joined_at,
       created_at: pm.created_at,
       updated_at: pm.updated_at,
-      profile: profileMap.get(pm.user_id as string) || null,
+      profile: pm.profiles,
     }))
 
     return successResponse({ members: membersWithProfiles })
