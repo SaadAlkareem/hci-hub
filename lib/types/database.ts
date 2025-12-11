@@ -57,6 +57,34 @@ export interface ProjectWithMembers extends Project {
   members?: ProjectMemberWithProfile[]
 }
 
+// Project Invitation types
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'revoked'
+
+export interface ProjectInvitation {
+  id: string
+  project_id: string
+  inviter_id: string
+  invitee_email: string
+  role: MemberRole
+  status: InvitationStatus
+  message: string | null
+  token: string
+  expires_at: string
+  accepted_at: string | null
+  declined_at: string | null
+  created_at: string
+  updated_at: string
+  invited_at: string
+}
+
+export interface ProjectInvitationWithInviter extends ProjectInvitation {
+  inviter: Profile
+}
+
+export interface ProjectInvitationWithProject extends ProjectInvitation {
+  project: Project
+}
+
 // Persona type
 export interface Persona {
   id: string               // uuid
