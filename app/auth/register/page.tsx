@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/auth'
 import { createClient } from '@/lib/supabase/client'
@@ -18,24 +18,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Mail } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function RegisterPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [redirectUrl, setRedirectUrl] = useState<string | null>(null)
-
-  // Get redirect URL from query params (for invitation flow)
-  useEffect(() => {
-    const redirect = searchParams.get('redirect')
-    if (redirect) {
-      setRedirectUrl(redirect)
-    }
-  }, [searchParams])
 
   const {
     register,
@@ -69,13 +57,7 @@ export default function RegisterPage() {
       }
 
       if (authData.user) {
-        // If there's a redirect URL (invitation), store it in sessionStorage for after email verification
-        if (redirectUrl) {
-          sessionStorage.setItem('post_verification_redirect', redirectUrl)
-          toast.success('Registration successful! Please check your email to verify your account, then you can accept the invitation.')
-        } else {
-          toast.success('Registration successful! Please check your email to verify your account.')
-        }
+        toast.success('Registration successful! Please check your email to verify your account.')
         router.push('/auth/verify-email')
       }
     } catch (error) {
@@ -94,16 +76,6 @@ export default function RegisterPage() {
           <CardDescription>Enter your information to get started with HCI Hub</CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Show invitation alert if redirect URL is present */}
-          {redirectUrl && redirectUrl.includes('/invitations/') && (
-            <Alert className="mb-4">
-              <Mail className="h-4 w-4" />
-              <AlertDescription>
-                Create an account to accept your project invitation
-              </AlertDescription>
-            </Alert>
-          )}
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="full_name">Full Name</Label>
@@ -193,10 +165,7 @@ export default function RegisterPage() {
 
           <div className="mt-4 text-center text-sm">
             Already have an account?{' '}
-            <Link
-              href={redirectUrl ? `/auth/login?redirect=${encodeURIComponent(redirectUrl)}` : '/auth/login'}
-              className="text-primary hover:underline"
-            >
+            <Link href="/auth/login" className="text-primary hover:underline">
               Sign in
             </Link>
           </div>
