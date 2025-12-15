@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { successResponse, errorResponse } from '@/lib/utils/api'
-import type { UserStory, Dependency } from '@/lib/types/database'
+import type { UserStory } from '@/lib/types/database'
 
 type RouteContext = {
   params: Promise<{ id: string; storyId: string }>
@@ -9,14 +9,8 @@ type RouteContext = {
 
 interface DependencyResponse {
   story: UserStory
-  outgoing: Array<{
-    story: UserStory
-    type: Dependency['type']
-  }>
-  incoming: Array<{
-    story: UserStory
-    type: Dependency['type']
-  }>
+  outgoing: UserStory[]
+  incoming: UserStory[]
 }
 
 /**
@@ -24,8 +18,8 @@ interface DependencyResponse {
  * Retrieve all dependencies for a specific user story
  *
  * Returns bidirectional dependencies:
- * - Outgoing: Stories that this story depends on
- * - Incoming: Stories that depend on this story
+ * - Outgoing: Array of UserStory objects that this story depends on
+ * - Incoming: Array of UserStory objects that depend on this story
  */
 export async function GET(
   request: NextRequest,
@@ -60,11 +54,10 @@ export async function GET(
     const typedStory = story as UserStory
 
     // Extract outgoing dependencies (stories this story depends on)
-    const outgoingDeps: Dependency[] = typedStory.dependencies || []
-    const outgoingStoryIds = outgoingDeps.map(dep => dep.story_id)
+    const outgoingStoryIds: string[] = typedStory.dependencies || []
 
     // Fetch outgoing dependency stories
-    let outgoingStories: UserStory[] = []
+    let outgoing: UserStory[] = []
     if (outgoingStoryIds.length > 0) {
       const { data, error } = await supabase
         .from('user_stories')
@@ -77,17 +70,8 @@ export async function GET(
         return errorResponse('Failed to fetch outgoing dependencies', 500)
       }
 
-      outgoingStories = data as UserStory[]
+      outgoing = data as UserStory[]
     }
-
-    // Build outgoing response with types
-    const outgoing = outgoingDeps.map(dep => {
-      const dependencyStory = outgoingStories.find(s => s.id === dep.story_id)
-      return {
-        story: dependencyStory!,
-        type: dep.type
-      }
-    }).filter(item => item.story !== undefined)
 
     // Find incoming dependencies (stories that depend on this story)
     // We need to search all stories in the project and check their dependencies array
@@ -102,22 +86,16 @@ export async function GET(
     }
 
     // Filter stories that have this story in their dependencies
-    const incoming: Array<{
-      story: UserStory
-      type: Dependency['type']
-    }> = []
+    const incoming: UserStory[] = []
 
     for (const otherStory of (allStories as UserStory[])) {
       if (otherStory.id === storyId) continue
 
-      const deps: Dependency[] = otherStory.dependencies || []
-      const dep = deps.find(d => d.story_id === storyId)
+      const deps: string[] = otherStory.dependencies || []
+      const hasDependency = deps.includes(storyId)
 
-      if (dep) {
-        incoming.push({
-          story: otherStory,
-          type: dep.type
-        })
+      if (hasDependency) {
+        incoming.push(otherStory)
       }
     }
 

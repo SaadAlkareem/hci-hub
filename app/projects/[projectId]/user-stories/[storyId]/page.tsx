@@ -11,6 +11,7 @@ import {
 } from "@/lib/hooks/use-user-stories";
 import { UserStoryDetail } from "@/components/features/user-stories";
 import type { UserStory } from "@/lib/types/database";
+import type { UpdateUserStoryInput } from "@/lib/validations/user-story";
 
 interface UserStoryDetailPageProps {
   params: Promise<{ projectId: string; storyId: string }>;
@@ -71,21 +72,20 @@ export default function UserStoryDetailPage({
   }
 
   const handleUpdate = async (storyId: string, data: Partial<UserStory>) => {
-    // Transform to UpdateUserStoryInput
-    const updateInput: Record<string, unknown> = {};
+    // Transform to UpdateUserStoryInput - only include defined fields
+    const updateInput: Partial<UpdateUserStoryInput> = {};
+
+    if (data.dependencies !== undefined) updateInput.dependencies = data.dependencies;
     if (data.title !== undefined) updateInput.title = data.title;
     if (data.user_role !== undefined) updateInput.user_role = data.user_role;
     if (data.action !== undefined) updateInput.action = data.action;
     if (data.benefit !== undefined) updateInput.benefit = data.benefit;
     if (data.acceptance_criteria !== undefined)
       updateInput.acceptance_criteria = data.acceptance_criteria || [];
-    if (data.priority !== undefined) updateInput.priority = data.priority;
-    if (data.status !== undefined) updateInput.status = data.status;
+    if (data.priority !== undefined && data.priority !== null) updateInput.priority = data.priority;
+    if (data.status !== undefined && data.status !== null) updateInput.status = data.status;
     if (data.story_points !== undefined)
       updateInput.story_points = data.story_points;
-    if (data.dependencies !== undefined) {
-      updateInput.dependencies = data.dependencies;
-    }
 
     await updateMutation.mutateAsync({ storyId, data: updateInput });
   };

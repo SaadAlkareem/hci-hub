@@ -147,39 +147,39 @@ export function DeleteUserStoryDialog({
                 <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
                   {incomingDependencies.map((dep) => (
                     <div
-                      key={dep.story.id}
+                      key={dep.id}
                       className="flex items-center justify-between rounded-md border bg-background p-3 hover:bg-accent/50 transition-colors"
                     >
                       <div className="flex-1 min-w-0 space-y-1">
                         <p className="font-semibold text-base truncate">
-                          {dep.story.title}
+                          {dep.title}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          As a {dep.story.user_role}, {dep.story.action}
+                          As a {dep.user_role}, {dep.action}
                         </p>
                         <div className="flex items-center gap-2">
                           <Badge
                             variant="outline"
                             className={cn(
                               "text-xs",
-                              getStatusColor(dep.story.status ?? "")
+                              getStatusColor(dep.status ?? "")
                             )}
                           >
-                            {formatStatus(dep.story.status ?? "")}
+                            {formatStatus(dep.status ?? "")}
                           </Badge>
                           <Badge
                             variant="outline"
                             className={cn(
                               "text-xs",
-                              getPriorityColor(dep.story.priority ?? "")
+                              getPriorityColor(dep.priority ?? "")
                             )}
                           >
-                            {formatPriority(dep.story.priority ?? "")}
+                            {formatPriority(dep.priority ?? "")}
                           </Badge>
                         </div>
                       </div>
                       <Link
-                        href={`/projects/${projectId}/user-stories/${dep.story.id}`}
+                        href={`/projects/${projectId}/user-stories/${dep.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="ml-3 flex items-center gap-1 text-sm text-primary hover:underline flex-shrink-0"
