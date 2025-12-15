@@ -1,7 +1,9 @@
-import { Resend } from 'resend'
+import { Lettermint } from 'lettermint'
 
-// Initialize Resend with API key
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Initialize Lettermint with API key
+const lettermint = new Lettermint({
+  apiToken: process.env.LETTERMINT_API_TOKEN || ''
+})
 
 export interface InvitationEmailParams {
   to: string
@@ -12,31 +14,30 @@ export interface InvitationEmailParams {
 }
 
 /**
- * Sends a project invitation email using Resend
+ * Sends a project invitation email using Lettermint
  *
  * @param params - Email parameters including recipient, inviter info, and project details
- * @returns Promise with Resend API response
+ * @returns Promise with Lettermint API response
  * @throws Error if email sending fails
  */
 export async function sendInvitationEmail(params: InvitationEmailParams) {
   const { to, inviterName, projectName, acceptUrl, message } = params
 
-  // Use FROM_EMAIL environment variable or fallback to Resend's test domain
-  const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev'
+  // Use FROM_EMAIL environment variable or fallback to a default sender
+  const fromEmail = process.env.FROM_EMAIL || 'noreply@hcihub.com'
 
   try {
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to: [to],
-      subject: `Invitation to join "${projectName}" on HCI Hub`,
-      text: buildPlainTextEmail(inviterName, projectName, acceptUrl, message),
-    })
+    const response = await lettermint.email
+      .from(fromEmail)
+      .to(to)
+      .subject(`Invitation to join "${projectName}" on HCI Hub`)
+      .text(buildPlainTextEmail(inviterName, projectName, acceptUrl, message))
+      .send()
 
-    if (error) {
-      throw new Error(`Failed to send invitation email: ${error.message}`)
+    return {
+      id: response.message_id,
+      status: response.status
     }
-
-    return data
   } catch (error) {
     console.error('Error sending invitation email:', error)
     throw error
