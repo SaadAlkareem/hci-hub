@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Check, ChevronsUpDown, X, Info } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,46 +17,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type {
-  UserStory,
-  Dependency,
-  DependencyType,
-} from "@/lib/types/database";
+import type { UserStory } from "@/lib/types/database";
 import { formatPriority, getPriorityColor } from "@/lib/utils/badge-styles";
 
 interface DependencySelectorProps {
   currentStoryId?: string;
   availableStories: UserStory[];
-  value: Dependency[];
-  onChange: (dependencies: Dependency[]) => void;
+  value: string[];
+  onChange: (dependencies: string[]) => void;
   disabled?: boolean;
 }
-
-const dependencyTypeLabels: Record<DependencyType, string> = {
-  blocks: "Blocks",
-  requires: "Requires",
-  relates_to: "Relates to",
-};
-
-const dependencyTypeDescriptions: Record<DependencyType, string> = {
-  blocks: "This story blocks the selected story from being completed",
-  requires: "This story requires the selected story to be completed first",
-  relates_to: "This story is related to the selected story",
-};
 
 export function DependencySelector({
   currentStoryId,
@@ -66,36 +37,22 @@ export function DependencySelector({
   disabled = false,
 }: DependencySelectorProps) {
   const [open, setOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState<DependencyType>("requires");
 
   // Filter out current story and already selected stories
   const filteredStories = useMemo(() => {
-    const selectedIds = new Set(value.map((dep) => dep.story_id));
+    const selectedIds = new Set(value);
     return availableStories.filter(
       (story) => story.id !== currentStoryId && !selectedIds.has(story.id)
     );
   }, [availableStories, currentStoryId, value]);
 
   const handleAddDependency = (storyId: string) => {
-    const newDependency: Dependency = {
-      story_id: storyId,
-      type: selectedType,
-    };
-    onChange([...value, newDependency]);
+    onChange([...value, storyId]);
     setOpen(false);
   };
 
   const handleRemoveDependency = (storyId: string) => {
-    onChange(value.filter((dep) => dep.story_id !== storyId));
-  };
-
-  const handleUpdateDependencyType = (
-    storyId: string,
-    type: DependencyType
-  ) => {
-    onChange(
-      value.map((dep) => (dep.story_id === storyId ? { ...dep, type } : dep))
-    );
+    onChange(value.filter((id) => id !== storyId));
   };
 
   const getStoryById = (storyId: string) => {
@@ -125,48 +82,6 @@ export function DependencySelector({
           sideOffset={4}
           style={{ width: "var(--radix-popover-trigger-width)" }}
         >
-          <div className="p-3 border-b space-y-2">
-            <label className="text-sm font-medium">Dependency Type</label>
-            <Select
-              value={selectedType}
-              onValueChange={(value) =>
-                setSelectedType(value as DependencyType)
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <TooltipProvider>
-                  {(Object.keys(dependencyTypeLabels) as DependencyType[]).map(
-                    (type) => (
-                      <SelectItem
-                        key={type}
-                        value={type}
-                        className="hover:bg-[#333333]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">
-                            {dependencyTypeLabels[type]}
-                          </span>
-                          <Tooltip delayDuration={300}>
-                            <TooltipTrigger asChild>
-                              <Info className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors cursor-help" />
-                            </TooltipTrigger>
-                            <TooltipContent side="right" className="max-w-xs">
-                              <p className="text-sm">
-                                {dependencyTypeDescriptions[type]}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
-                      </SelectItem>
-                    )
-                  )}
-                </TooltipProvider>
-              </SelectContent>
-            </Select>
-          </div>
           <Command>
             <CommandInput placeholder="Search user stories..." />
             <CommandList>
@@ -207,13 +122,13 @@ export function DependencySelector({
       {/* Selected Dependencies */}
       {value.length > 0 && (
         <div className="space-y-2">
-          {value.map((dep) => {
-            const story = getStoryById(dep.story_id);
+          {value.map((storyId) => {
+            const story = getStoryById(storyId);
             if (!story) return null;
 
             return (
               <div
-                key={dep.story_id}
+                key={storyId}
                 className="flex items-center gap-2 p-2 border rounded-md "
               >
                 <div className="flex-1 min-w-0">
@@ -224,37 +139,10 @@ export function DependencySelector({
                     As a {story.user_role}
                   </div>
                 </div>
-                <Select
-                  value={dep.type}
-                  onValueChange={(type) =>
-                    handleUpdateDependencyType(
-                      dep.story_id,
-                      type as DependencyType
-                    )
-                  }
-                  disabled={disabled}
-                >
-                  <SelectTrigger className="w-[130px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0a0a0a]">
-                    {(
-                      Object.keys(dependencyTypeLabels) as DependencyType[]
-                    ).map((type) => (
-                      <SelectItem
-                        key={type}
-                        value={type}
-                        className="hover:bg-[#333333]"
-                      >
-                        {dependencyTypeLabels[type]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleRemoveDependency(dep.story_id)}
+                  onClick={() => handleRemoveDependency(storyId)}
                   disabled={disabled}
                 >
                   <X className="h-4 w-4" />

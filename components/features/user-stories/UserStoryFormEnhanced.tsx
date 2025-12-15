@@ -30,7 +30,7 @@ import {
   type GenerationMode,
 } from "./GenerationModeToggle";
 import { DependencySelector } from "./DependencySelector";
-import type { UserStory, Dependency } from "@/lib/types/database";
+import type { UserStory } from "@/lib/types/database";
 import { useGenerateAIStory } from "@/lib/hooks/use-user-stories";
 import { toast } from "sonner";
 
@@ -89,12 +89,7 @@ const baseFormSchema = z.object({
   ),
 
   dependencies: z
-    .array(
-      z.object({
-        story_id: z.string().uuid(),
-        type: z.enum(["blocks", "requires", "relates_to"]),
-      })
-    )
+    .array(z.string().uuid())
     .default([]),
 });
 
@@ -423,7 +418,7 @@ export function UserStoryFormEnhanced({
                   <DependencySelector
                     currentStoryId={defaultValues?.id}
                     availableStories={availableStories}
-                    value={field.value as Dependency[]}
+                    value={field.value}
                     onChange={field.onChange}
                     disabled={isSubmitting}
                   />

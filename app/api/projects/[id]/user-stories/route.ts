@@ -152,9 +152,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     // Validate dependencies if provided
     if (userStoryData.dependencies && userStoryData.dependencies.length > 0) {
-      const dependencyIds = userStoryData.dependencies.map(
-        (dep) => dep.story_id
-      );
+      const dependencyIds = userStoryData.dependencies
 
       // Check that all dependency stories exist and belong to the same project
       const { data: dependentStories, error: depError } = await supabase

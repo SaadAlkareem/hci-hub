@@ -7,24 +7,12 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Link2, AlertCircle } from 'lucide-react'
-import type { UserStory, Dependency, DependencyType } from '@/lib/types/database'
+import type { UserStory } from '@/lib/types/database'
 
 interface DependencyBadgeProps {
-  dependencies: Dependency[]
+  dependencies: string[]
   allStories: UserStory[]
   onStoryClick?: (storyId: string) => void
-}
-
-const dependencyTypeColors: Record<DependencyType, string> = {
-  blocks: 'text-red-600 dark:text-red-400',
-  requires: 'text-blue-600 dark:text-blue-400',
-  relates_to: 'text-gray-600 dark:text-gray-400',
-}
-
-const dependencyTypeLabels: Record<DependencyType, string> = {
-  blocks: 'Blocks',
-  requires: 'Requires',
-  relates_to: 'Relates to',
 }
 
 export function DependencyBadge({
@@ -40,8 +28,8 @@ export function DependencyBadge({
     return allStories.find((story) => story.id === storyId)
   }
 
-  const validDependencies = dependencies.filter((dep) =>
-    getStoryById(dep.story_id)
+  const validDependencies = dependencies.filter((storyId) =>
+    getStoryById(storyId)
   )
   const invalidCount = dependencies.length - validDependencies.length
 
@@ -68,13 +56,13 @@ export function DependencyBadge({
           </div>
 
           <div className="space-y-2">
-            {dependencies.map((dep) => {
-              const story = getStoryById(dep.story_id)
+            {dependencies.map((storyId) => {
+              const story = getStoryById(storyId)
 
               if (!story) {
                 return (
                   <div
-                    key={dep.story_id}
+                    key={storyId}
                     className="p-2 border border-yellow-200 dark:border-yellow-800 rounded-md bg-yellow-50 dark:bg-yellow-900/10"
                   >
                     <div className="flex items-start gap-2">
@@ -84,7 +72,7 @@ export function DependencyBadge({
                           Story not found
                         </div>
                         <div className="text-yellow-700 dark:text-yellow-300">
-                          ID: {dep.story_id.slice(0, 8)}...
+                          ID: {storyId.slice(0, 8)}...
                         </div>
                       </div>
                     </div>
@@ -94,18 +82,13 @@ export function DependencyBadge({
 
               return (
                 <div
-                  key={dep.story_id}
+                  key={storyId}
                   className="p-2 border rounded-md hover:bg-muted/50 transition-colors cursor-pointer"
-                  onClick={() => onStoryClick?.(dep.story_id)}
+                  onClick={() => onStoryClick?.(storyId)}
                 >
                   <div className="flex items-start gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span
-                          className={`text-xs font-medium ${dependencyTypeColors[dep.type]}`}
-                        >
-                          {dependencyTypeLabels[dep.type]}
-                        </span>
                         {story.priority && (
                           <Badge
                             variant="outline"
