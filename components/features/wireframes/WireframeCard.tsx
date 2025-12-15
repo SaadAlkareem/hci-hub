@@ -3,6 +3,8 @@ import { getSupabaseUrl } from "@/lib/env"
 
 import React from 'react'
 import { Wireframe } from '@/lib/types/database'
+import { usePrefetchWireframe } from '@/lib/hooks/use-wireframes'
+import { convertFigmaUrlToEmbed } from '@/lib/utils/figma'
 import { FileText, Figma, Image as ImageIcon, Trash2, Eye, MoreVertical, Pencil } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -17,12 +19,16 @@ import {
 
 interface WireframeCardProps {
   wireframe: Wireframe
+  projectId: string
   onClick: () => void
   onDelete: (e: React.MouseEvent) => void
   onEdit?: (wireframe: Wireframe) => void
 }
 
-export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: WireframeCardProps) {
+export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit }: WireframeCardProps) {
+  // プリフェッチフックを使用してパフォーマンスを向上
+  const prefetchWireframe = usePrefetchWireframe(projectId)
+
   // Storage画像URLを生成
   const getImageUrl = (path: string) => {
     const baseUrl = getSupabaseUrl()
@@ -32,6 +38,7 @@ export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: Wirefram
 
   // ファイルタイプに応じたアイコン/サムネイルを決定
   const renderThumbnail = () => {
+    // 1. 画像アップロードの場合
     if (wireframe.type === 'upload' && wireframe.file_type === 'image' && wireframe.file_path) {
       return (
         <div className="w-full h-full relative bg-muted">
@@ -45,7 +52,28 @@ export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: Wirefram
       )
     }
 
-    // 画像以外の場合のアイコン表示
+    // 2. Figmaの場合 - iframe プレビューを表示
+    if (wireframe.type === 'figma') {
+      // figma_embed_url があればそれを使用、なければ figma_url から変換
+      const embedUrl = wireframe.figma_embed_url ||
+                       (wireframe.figma_url ? convertFigmaUrlToEmbed(wireframe.figma_url) : null)
+
+      if (embedUrl) {
+        return (
+          <div className="w-full h-full relative bg-slate-200 dark:bg-slate-700 pointer-events-none">
+            <iframe
+              src={embedUrl}
+              className="absolute top-0 left-0 w-full h-full border-0"
+              title={`${wireframe.title} preview`}
+              sandbox="allow-scripts allow-same-origin"
+              loading="lazy"
+            />
+          </div>
+        )
+      }
+    }
+
+    // 3. PDF や Figma embed URL がない場合のアイコン表示
     return (
       <div className="w-full h-full flex items-center justify-center bg-muted/50 text-muted-foreground">
         {wireframe.file_type === 'pdf' ? (
@@ -66,9 +94,15 @@ export function WireframeCard({ wireframe, onClick, onDelete, onEdit }: Wirefram
     onClick()
   }
 
+  // ホバー時にプリフェッチして、詳細ビューを開いた時の読み込みを高速化
+  const handleMouseEnter = () => {
+    prefetchWireframe(wireframe.id)
+  }
+
   return (
     <Card
       onClick={handleCardClick}
+      onMouseEnter={handleMouseEnter}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium truncate">{wireframe.title}</CardTitle>

@@ -4,6 +4,7 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { Sparkles } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,6 +25,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog"
 import type { Project, IsoPhase, PhaseStatusValue } from "@/lib/types/database"
 
 // Form schema combining create and update schemas
@@ -93,6 +103,11 @@ export function ProjectForm({
 }: ProjectFormProps) {
   const isEditMode = !!project
 
+  // AI generation states
+  const [isGenerating, setIsGenerating] = React.useState(false)
+  const [showErrorDialog, setShowErrorDialog] = React.useState(false)
+  const [errorMessage, setErrorMessage] = React.useState('')
+
   // Initialize form with React Hook Form and Zod validation
   const form = useForm({
     resolver: zodResolver(projectFormSchema),
@@ -121,6 +136,55 @@ export function ProjectForm({
 
   const handleSubmit = async (data: ProjectFormValues) => {
     await onSubmit(data)
+  }
+
+  /**
+   * Handle AI-powered description generation
+   */
+  const handleEnhanceWithAI = async () => {
+    setIsGenerating(true)
+
+    try {
+      // Get current project name and description
+      const projectName = form.getValues('name')
+      const currentDescription = form.getValues('description')
+
+      // Validate project name is not empty
+      if (!projectName || projectName.trim().length === 0) {
+        setErrorMessage('Please enter a project name before using AI optimization.')
+        setShowErrorDialog(true)
+        return
+      }
+
+      // Make API call to generate description
+      const response = await fetch('/api/ai/generate-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectName: projectName,
+          currentDescription: currentDescription || undefined,
+        }),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error || 'Failed to generate description')
+      }
+
+      const data = await response.json()
+
+      // Update form field with generated description
+      form.setValue('description', data.description, { shouldValidate: true })
+
+    } catch (error) {
+      console.error('AI generation error:', error)
+      // Show error dialog with message
+      setErrorMessage(error instanceof Error ? error.message : 'AI service temporarily unavailable. Please try again.')
+      setShowErrorDialog(true)
+
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   return (
@@ -154,7 +218,23 @@ export function ProjectForm({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <div className="flex items-center justify-between mb-2">
+                <FormLabel>Description</FormLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleEnhanceWithAI}
+                  disabled={isGenerating || isLoading}
+                  className="h-7 px-2 gap-1"
+                  aria-label="Enhance project description with AI"
+                >
+                  <Sparkles className={`h-3.5 w-3.5 ${isGenerating ? 'animate-pulse' : ''}`} />
+                  <span className="text-xs">
+                    {isGenerating ? 'Generating with AI...' : 'AI Optimize'}
+                  </span>
+                </Button>
+              </div>
               <FormControl>
                 <Textarea
                   placeholder="Describe your project goals, scope, and objectives"
@@ -376,6 +456,21 @@ export function ProjectForm({
           </Button>
         </div>
       </form>
+
+      {/* Error Dialog */}
+      <AlertDialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Description Generation Failed</AlertDialogTitle>
+            <AlertDialogDescription>{errorMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowErrorDialog(false)}>
+              Close
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Form>
   )
 }

@@ -96,6 +96,7 @@ export function WireframeViewer({ wireframe, viewerRef, actions }: WireframeView
             className="w-full h-full min-h-[600px] rounded shadow-lg bg-card border-0"
             allowFullScreen
             title={wireframe.title}
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
           />
         )}
       </div>

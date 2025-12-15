@@ -107,7 +107,7 @@ export function UserJourneyMapVisual({ journeyMap }: UserJourneyMapVisualProps) 
             {/* Grid Container */}
             <div className="grid gap-0 border rounded-lg overflow-hidden bg-card"
                  style={{
-                   gridTemplateColumns: `200px repeat(${stages.length}, minmax(220px, 1fr))`
+                   gridTemplateColumns: `200px repeat(${stages.length}, 250px)`
                  }}>
 
             {/* Header Row - Stage Names */}
