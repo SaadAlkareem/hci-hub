@@ -3,6 +3,7 @@
 
 import * as React from 'react';
 import type { Mockup, MockupType } from '@/lib/types/database'; // Mockup の型定義
+import { usePrefetchMockup } from '@/lib/hooks/use-mockups'; // プリフェッチフック
 import { Badge } from '@/components/ui/badge'; // バッジ表示用
 import { Button } from '@/components/ui/button'; // ボタン
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'; // カード部品
@@ -32,6 +33,7 @@ const TYPE_BADGE_COLORS: Record<MockupType, string> = {
 // (4) このコンポーネントが受け取る Props (引数) の型定義
 interface MockupCardProps {
   mockup: Mockup; // 表示する Mockup データ
+  projectId: string; // プロジェクトID（プリフェッチ用）
   onView: (mockup: Mockup) => void; // 「表示」がクリックされたときの関数
   onEdit: (mockup: Mockup) => void; // 「編集」がクリックされたときの関数
   onDelete: (mockup: Mockup) => void; // 「削除」がクリックされたときの関数
@@ -40,10 +42,13 @@ interface MockupCardProps {
 // --- ここから MockupCard コンポーネント本体 ---
 export function MockupCard({
   mockup,
+  projectId,
   onView,
   onEdit,
   onDelete,
 }: MockupCardProps) {
+  // プリフェッチフックを使用してパフォーマンスを向上
+  const prefetchMockup = usePrefetchMockup(projectId);
 
   // (5) カード全体がクリックされたときの処理 (onView を呼び出す)
   // ProjectCard の handleCardClick とほぼ同じ
@@ -54,6 +59,11 @@ export function MockupCard({
       return;
     }
     onView(mockup); // onView を呼び出す
+  };
+
+  // ホバー時にプリフェッチして、詳細ビューを開いた時の読み込みを高速化
+  const handleMouseEnter = () => {
+    prefetchMockup(mockup.id);
   };
 
   // (6) ドロップダウンメニューの項目が選択されたときの処理
@@ -81,8 +91,10 @@ export function MockupCard({
     // Card コンポーネントを使用 (ProjectCard と同じ)
     // onClick でカード全体をクリック可能に
     // cursor-pointer でマウスカーソルを指マークに
+    // onMouseEnter でホバー時にプリフェッチ
     <Card
       onClick={handleCardClick}
+      onMouseEnter={handleMouseEnter}
     >
       {/* --- カードヘッダー: タイトルとドロップダウンメニュー --- */}
       {/* ProjectCard のヘッダー構造を流用 */}
@@ -139,7 +151,7 @@ export function MockupCard({
               src={mockup.figma_embed_url} // 埋め込み URL を使用
               className="absolute top-0 left-0 w-full h-full border-0"
               title={`${mockup.title} preview`} // アクセシビリティのため
-              sandbox="allow-same-origin" // セキュリティ設定 (スクリプト実行は制限)
+              sandbox="allow-scripts allow-same-origin" // セキュリティ設定 (Figma レンダリングに必要)
               loading="lazy" // 遅延読み込みでパフォーマンス向上
            />
         </div>
