@@ -1,4 +1,5 @@
 // File: app/api/ai/generate-journey-map/route.ts
+import { getOpenAIKey } from "@/lib/env"
 
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     }
 
     // 2. Get API key from environment
-    const apiKey = process.env.OPENAI_API_KEY
+    const apiKey = getOpenAIKey()
     if (!apiKey) {
       console.error('OPENAI_API_KEY is not set in environment variables')
       return NextResponse.json(
