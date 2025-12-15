@@ -40,7 +40,7 @@ function getStatusIcon(status: PhaseStatusValue, isActive: boolean) {
     case 'completed':
       return <CheckCircle2 className="h-5 w-5 text-green-600" />
     case 'in_progress':
-      return <Loader2 className="h-5 w-5 text-blue-600 animate-spin" />
+      return <Loader2 className="h-5 w-5 text-orange-600 animate-spin" />
     case 'not_started':
       return <Circle className={cn('h-5 w-5', isActive ? 'text-gray-400' : 'text-gray-300')} />
     default:

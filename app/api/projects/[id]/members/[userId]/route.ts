@@ -35,17 +35,14 @@ export async function DELETE(
       return errorResponse('Project not found', 404)
     }
 
-    const isOwner = project.user_id === user.id
-    const isRemovingSelf = userId === user.id
-
-    // Only project owners can remove members (unless removing themselves)
-    if (!isOwner && !isRemovingSelf) {
+    if (project.user_id !== user.id) {
       return errorResponse('Only project owners can remove members', 403)
     }
 
-    // Note: We allow removing owner's member entry from project_members
-    // This can happen if owner accidentally accepted their own invitation
-    // They remain the project owner in the projects table
+    // Prevent removing the owner
+    if (userId === project.user_id) {
+      return errorResponse('Cannot remove the project owner', 400)
+    }
 
     // Remove member
     const { error } = await supabase

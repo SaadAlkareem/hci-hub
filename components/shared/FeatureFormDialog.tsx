@@ -82,7 +82,7 @@ export function FeatureFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`${maxWidthClass} max-h-[90vh] overflow-y-auto`}>
+      <DialogContent className={`${maxWidthClass} max-h-[90vh] overflow-y-auto overflow-x-hidden`}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
