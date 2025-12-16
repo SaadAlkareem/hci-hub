@@ -117,7 +117,10 @@ export default function TeamPage() {
     )
   }
 
-  const pendingInvitations = invitations || []
+  // Filter out link invitations (those with placeholder emails)
+  const pendingInvitations = (invitations || []).filter(
+    (invitation) => !invitation.invitee_email.endsWith('@placeholder.local')
+  )
   const hasMembers = members && members.length > 0
 
   return (

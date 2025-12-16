@@ -64,7 +64,6 @@ export async function POST(
       .from('project_invitations')
       .update({
         status: 'declined',
-        declined_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })
       .eq('id', invitation.id)

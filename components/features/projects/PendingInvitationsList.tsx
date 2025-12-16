@@ -41,6 +41,11 @@ export function PendingInvitationsList({
   const [invitationToRevoke, setInvitationToRevoke] = useState<string | null>(null)
   const { mutate: revokeInvitation, isPending: isRevoking } = useRevokeInvitation()
 
+  // Filter out link invitations (those with placeholder emails)
+  const emailInvitations = invitations.filter(
+    (invitation) => !invitation.invitee_email.endsWith('@placeholder.local')
+  )
+
   const handleRevoke = (invitationId: string) => {
     revokeInvitation(
       { projectId, invitationId },
@@ -98,7 +103,7 @@ export function PendingInvitationsList({
     )
   }
 
-  if (invitations.length === 0) {
+  if (emailInvitations.length === 0) {
     return (
       <div className="rounded-md border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center">
         <Mail className="h-10 w-10 mx-auto text-slate-400 mb-3" />
@@ -127,7 +132,7 @@ export function PendingInvitationsList({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {invitations.map((invitation) => (
+            {emailInvitations.map((invitation) => (
               <TableRow key={invitation.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">

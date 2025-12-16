@@ -122,6 +122,21 @@ export async function POST(request: NextRequest) {
       return errorResponse('Failed to create project', 500)
     }
 
+    // Add creator as owner in project_members
+    const { error: memberError } = await supabase
+      .from('project_members')
+      .insert({
+        project_id: project.id,
+        user_id: user.id,
+        role: 'owner',
+      })
+
+    if (memberError) {
+      console.error('Error adding creator as project member:', memberError)
+      // Don't fail the request if this fails - project is already created
+      // Just log the error
+    }
+
     return successResponse(project as Project, 201)
   } catch (error) {
     console.error('Unexpected error in POST /api/projects:', error)

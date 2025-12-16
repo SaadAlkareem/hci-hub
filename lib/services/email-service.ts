@@ -38,8 +38,15 @@ export async function sendInvitationEmail(params: InvitationEmailParams) {
       id: response.message_id,
       status: response.status
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error sending invitation email:', error)
+    console.error('Error details:', {
+      message: error?.message,
+      statusCode: error?.statusCode,
+      responseBody: error?.responseBody,
+      fromEmail,
+      to,
+    })
     throw error
   }
 }

@@ -57,6 +57,34 @@ export interface ProjectWithMembers extends Project {
   members?: ProjectMemberWithProfile[]
 }
 
+// Project Invitation types
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'revoked'
+
+export interface ProjectInvitation {
+  id: string
+  project_id: string
+  inviter_id: string
+  invitee_email: string
+  token: string
+  status: InvitationStatus
+  role: MemberRole
+  invited_at: string
+  expires_at: string
+  accepted_at: string | null
+  created_at: string
+  updated_at: string
+  message: string | null
+  project_name: string | null
+  project_description: string | null
+  inviter_name: string | null
+  inviter_email: string | null
+}
+
+export interface ProjectInvitationWithInviter extends ProjectInvitation {
+  inviter: Profile
+  project?: Project
+}
+
 // Persona type
 export interface Persona {
   id: string               // uuid
@@ -297,6 +325,11 @@ export type Database = {
         Row: ProjectMember
         Insert: Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>>
+      }
+      project_invitations: {
+        Row: ProjectInvitation
+        Insert: Omit<ProjectInvitation, 'id' | 'created_at' | 'updated_at' | 'invited_at' | 'accepted_at' | 'project_name' | 'project_description' | 'inviter_name' | 'inviter_email'>
+        Update: Partial<Omit<ProjectInvitation, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'invitee_email' | 'token' | 'inviter_id'>>
       }
       personas: {
         Row: Persona
