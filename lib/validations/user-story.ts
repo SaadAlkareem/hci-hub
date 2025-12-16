@@ -9,15 +9,6 @@ const userStoryStatusSchema = z.enum(['backlog', 'in_progress', 'done'])
 // Generation method (manual vs AI-generated)
 const generationMethodSchema = z.enum(['manual', 'ai_generated'])
 
-// Dependency type enum
-const dependencyTypeSchema = z.enum(['blocks', 'requires', 'relates_to'])
-
-// Single dependency object
-const dependencySchema = z.object({
-  story_id: z.string().uuid('Invalid story ID format'),
-  type: dependencyTypeSchema
-})
-
 // User story creation schema
 export const createUserStorySchema = z.object({
   title: z.string()
@@ -72,9 +63,10 @@ export const createUserStorySchema = z.object({
 
   generation_method: generationMethodSchema.optional().default('manual'),
 
-  dependencies: z.array(dependencySchema)
+  dependencies: z.array(z.string().uuid('Invalid dependency UUID'))
     .optional()
-    .default([]),
+    .default([])
+    .transform(val => Array.from(new Set(val))), // Remove duplicates
 })
 
 // User story update schema (all fields optional)
@@ -134,7 +126,9 @@ export const updateUserStorySchema = z.object({
 
   generation_method: generationMethodSchema.optional(),
 
-  dependencies: z.array(dependencySchema).optional(),
+  dependencies: z.array(z.string().uuid('Invalid dependency UUID'))
+    .optional()
+    .transform(val => val ? Array.from(new Set(val)) : val), // Remove duplicates if provided
 })
 
 // Query parameters for GET /api/projects/[projectId]/user-stories

@@ -40,14 +40,8 @@ interface UserStoryDetailProps {
   isDeleting?: boolean;
   dependenciesData?: {
     story: UserStory;
-    outgoing: Array<{
-      story: UserStory;
-      type: "blocks" | "requires" | "relates_to";
-    }>;
-    incoming: Array<{
-      story: UserStory;
-      type: "blocks" | "requires" | "relates_to";
-    }>;
+    outgoing: UserStory[];
+    incoming: UserStory[];
   };
 }
 

@@ -34,3 +34,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Docker Deployment
+
+This project is available as a prebuilt Docker image published via **GitHub Container Registry (GHCR)**.  
+No local build or Node.js setup is required.
+
+### Pull the Docker image
+
+To pull the image, run this command:
+
+```bash
+docker pull ghcr.io/saadalkareem/hci-hub:latest
+```
+
+### Run the Docker image
+
+Once the image is loaded, you can run the Docker image with the following command:
+
+```bash
+docker run -d \
+  -p 3000:3000 \
+  -e OPENAI_API_KEY="your-openai-api-key" \
+  ghcr.io/saadalkareem/hci-hub:latest
+```

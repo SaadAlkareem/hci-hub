@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { AcceptanceCriteriaInput } from "./AcceptanceCriteriaInput";
 import { DependencySelector } from "./DependencySelector";
-import type { UserStory, Dependency } from "@/lib/types/database";
+import type { UserStory } from "@/lib/types/database";
 
 // Form schema combining create and update with client-side validation
 const userStoryFormSchema = z.object({
@@ -83,12 +83,7 @@ const userStoryFormSchema = z.object({
   ),
 
   dependencies: z
-    .array(
-      z.object({
-        story_id: z.string().uuid(),
-        type: z.enum(["blocks", "requires", "relates_to"]),
-      })
-    )
+    .array(z.string().uuid())
     .default([]),
 });
 
@@ -374,7 +369,7 @@ export function UserStoryForm({
                   <DependencySelector
                     currentStoryId={defaultValues?.id}
                     availableStories={availableStories}
-                    value={field.value as Dependency[]}
+                    value={field.value}
                     onChange={field.onChange}
                     disabled={isSubmitting}
                   />

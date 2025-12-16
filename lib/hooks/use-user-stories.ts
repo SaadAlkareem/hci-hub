@@ -93,6 +93,7 @@ async function updateUserStory(
   storyId: string,
   input: UpdateUserStoryInput
 ) {
+  console.log("input passed to the upadate user story: ", input);
   const res = await fetch(
     `/api/projects/${projectId}/user-stories/${storyId}`,
     {
@@ -193,14 +194,8 @@ async function reorderUserStories(
 
 interface DependencyResponse {
   story: UserStory;
-  outgoing: Array<{
-    story: UserStory;
-    type: "blocks" | "requires" | "relates_to";
-  }>;
-  incoming: Array<{
-    story: UserStory;
-    type: "blocks" | "requires" | "relates_to";
-  }>;
+  outgoing: UserStory[];
+  incoming: UserStory[];
 }
 
 async function fetchStoryDependencies(
@@ -334,10 +329,14 @@ export function useDeleteUserStory(projectId: string) {
     onMutate: async (storyId) => {
       // Cancel any outgoing refetches
       await queryClient.cancelQueries({ queryKey: userStoryKeys.lists() });
+      await queryClient.cancelQueries({ queryKey: userStoryKeys.details() });
 
-      // Snapshot the previous value
+      // Snapshot the previous values
       const previousLists = queryClient.getQueriesData({
         queryKey: userStoryKeys.lists(),
+      });
+      const previousDetails = queryClient.getQueriesData({
+        queryKey: userStoryKeys.details(),
       });
 
       // Optimistically remove from all list queries
@@ -356,21 +355,56 @@ export function useDeleteUserStory(projectId: string) {
         }
       );
 
-      return { previousLists };
+      // Optimistically remove the deleted story from all other stories' dependencies
+      queryClient.setQueriesData<UserStory>(
+        { queryKey: userStoryKeys.details() },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            dependencies: old.dependencies.filter((depId) => depId !== storyId),
+          };
+        }
+      );
+
+      return { previousLists, previousDetails };
     },
     onSuccess: (data, storyId) => {
-      // Remove from cache
+      // Remove the deleted story from cache
       queryClient.removeQueries({
         queryKey: userStoryKeys.detail(projectId, storyId),
       });
+
       // Invalidate lists to ensure consistency
       queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() });
+
+      // CRITICAL: Invalidate ALL story details because any of them might have
+      // had this deleted story in their dependencies array
+      queryClient.invalidateQueries({ queryKey: userStoryKeys.details() });
+
+      // Invalidate ALL dependency queries to reflect the deletion
+      // This ensures dependency lists, incoming dependencies, etc. are updated
+      queryClient.invalidateQueries({
+        queryKey: [...userStoryKeys.all, "dependencies"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [...userStoryKeys.all, "incoming-dependencies"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [...userStoryKeys.all, "journey-dependencies"],
+      });
+
       toast.success("User story deleted successfully");
     },
     onError: (error: Error, storyId, context) => {
-      // Rollback to previous lists on error
+      // Rollback to previous state on error
       if (context?.previousLists) {
         context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
+      if (context?.previousDetails) {
+        context.previousDetails.forEach(([queryKey, data]) => {
           queryClient.setQueryData(queryKey, data);
         });
       }
@@ -531,13 +565,8 @@ export function useUserStoryJourneyMapDependencies(
 }
 
 // Incoming Story Dependencies Hook
-interface IncomingStoryDependency {
-  story: UserStory;
-  type: "blocks" | "requires" | "relates_to";
-}
-
 interface IncomingDependenciesResponse {
-  incoming: IncomingStoryDependency[];
+  incoming: UserStory[];
   count: number;
 }
 

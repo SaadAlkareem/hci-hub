@@ -1,4 +1,5 @@
 'use client'
+import { getSupabaseUrl } from "@/lib/env"
 
 import React from 'react'
 import { Wireframe } from '@/lib/types/database'
@@ -30,7 +31,7 @@ export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit 
 
   // Storage画像URLを生成
   const getImageUrl = (path: string) => {
-    const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const baseUrl = getSupabaseUrl()
     if (!baseUrl) return ''
     return `${baseUrl}/storage/v1/object/public/wireframes/${path}`
   }
