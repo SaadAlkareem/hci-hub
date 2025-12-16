@@ -34,7 +34,7 @@ export async function GET(
     // Fetch members with profile information
     const { data: members, error } = await supabase
       .from('project_members')
-      .select('*, profiles(*)')
+      .select('*, profile:profiles!user_id(*)')
       .eq('project_id', id)
 
     if (error) {
@@ -51,7 +51,7 @@ export async function GET(
       joined_at: pm.joined_at,
       created_at: pm.created_at,
       updated_at: pm.updated_at,
-      profile: pm.profiles,
+      profile: pm.profile,
     }))
 
     return successResponse({ members: membersWithProfiles })

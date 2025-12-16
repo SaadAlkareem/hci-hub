@@ -29,7 +29,7 @@ export async function GET(
     // Check if we should include members
     const includeMembers = request.nextUrl.searchParams.get('include')?.includes('members')
 
-    // Fetch project
+    // Fetch project (RLS will check if user is owner OR member)
     const query = supabase
       .from('projects')
       .select(includeMembers ? '*, project_members(*, profiles(*))' : '*')
