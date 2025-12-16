@@ -186,16 +186,16 @@ export default function TeamPage() {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-8 w-8">
-                              <AvatarImage src={member.profile.avatar_url || undefined} />
+                              <AvatarImage src={member.profile?.avatar_url || undefined} />
                               <AvatarFallback className="bg-slate-200 dark:bg-slate-700 text-xs">
-                                {getInitials(member.profile.full_name)}
+                                {member.profile ? getInitials(member.profile.full_name) : '??'}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="font-medium">{member.profile.full_name}</span>
+                            <span className="font-medium">{member.profile?.full_name || 'Unknown User'}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-slate-600 dark:text-slate-400">
-                          {member.profile.email}
+                          {member.profile?.email || 'No email'}
                         </TableCell>
                         <TableCell>
                           <Badge variant={getRoleBadgeVariant(member.role)} className="capitalize">

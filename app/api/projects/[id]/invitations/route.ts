@@ -163,7 +163,14 @@ export async function POST(
     const expiresAt = new Date()
     expiresAt.setDate(expiresAt.getDate() + 14)
 
-    // Create invitation
+    // Get inviter profile
+    const { data: inviterProfile } = await supabase
+      .from('profiles')
+      .select('full_name, email')
+      .eq('id', user.id)
+      .single()
+
+    // Create invitation with embedded project and inviter info
     const { data: invitation, error: invitationError } = await supabase
       .from('project_invitations')
       .insert({
@@ -175,6 +182,12 @@ export async function POST(
         inviter_id: user.id,
         message,
         expires_at: expiresAt.toISOString(),
+        // Embed project info so it's available even if user doesn't have access yet
+        project_name: project.name,
+        project_description: project.description,
+        // Embed inviter info
+        inviter_name: inviterProfile?.full_name || 'A team member',
+        inviter_email: inviterProfile?.email || null,
       })
       .select()
       .single()
@@ -184,27 +197,22 @@ export async function POST(
       return errorResponse('Failed to create invitation', 500)
     }
 
-    // Get inviter profile
-    const { data: inviterProfile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
+    // Send invitation email ONLY for real email addresses (not link invitations)
+    if (!email.endsWith('@placeholder.local')) {
+      try {
+        const acceptUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/invitations/${token}/accept`
 
-    // Send invitation email
-    try {
-      const acceptUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/invitations/${token}/accept`
-
-      await sendInvitationEmail({
-        to: email,
-        inviterName: inviterProfile?.full_name || 'A team member',
-        projectName: project.name,
-        acceptUrl,
-        message,
-      })
-    } catch (emailError) {
-      console.error('Failed to send invitation email:', emailError)
-      // Don't fail the request if email fails - invitation is still created
+        await sendInvitationEmail({
+          to: email,
+          inviterName: inviterProfile?.full_name || 'A team member',
+          projectName: project.name,
+          acceptUrl,
+          message,
+        })
+      } catch (emailError) {
+        console.error('Failed to send invitation email:', emailError)
+        // Don't fail the request if email fails - invitation is still created
+      }
     }
 
     return successResponse({ invitation }, 201)
