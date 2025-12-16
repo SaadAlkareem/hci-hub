@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useCreatePersona } from '@/lib/hooks/use-personas'
+import { Button } from '@/components/ui/button'
+import { Sparkles } from 'lucide-react'
 
 interface PersonaFormDialogProps {
   open: boolean
@@ -23,6 +25,7 @@ export function PersonaFormDialog({
 }: PersonaFormDialogProps) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
   const [generateWithAI, setGenerateWithAI] = useState(false)
 
   const createMutation = useCreatePersona(projectId)
@@ -34,8 +37,10 @@ export function PersonaFormDialog({
       let personaData
 
       if (generateWithAI) {
+        setAiLoading(true)
         const generatedPersona = await sendPrompt(name, role)
         personaData = buildPersonaDataFromGenerated(generatedPersona)
+        setAiLoading(false)
       } else {
         personaData = buildBasicPersonaData(name, role)
       }
@@ -68,7 +73,7 @@ export function PersonaFormDialog({
       description="Add a new persona to your project. You can generate details with AI or create manually."
       onSubmit={handleSubmit}
       submitLabel="Create Persona"
-      isSubmitting={createMutation.isPending}
+      isSubmitting={createMutation.isPending || aiLoading}
       maxWidth="3xl"
     >
           <div className="space-y-2">
@@ -95,11 +100,18 @@ export function PersonaFormDialog({
 
           <div className="flex items-center justify-between">
             <Label htmlFor="ai-toggle">Generate with AI</Label>
-            <Switch
-              id="ai-toggle"
-              checked={generateWithAI}
-              onCheckedChange={setGenerateWithAI}
-            />
+            <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setGenerateWithAI(!generateWithAI)}
+                  //onClick={() => onAiOptimizeChange(!aiOptimizeTimeline)}
+                  //disabled={isGenerating}
+                  className="h-7 px-2 gap-1"
+                >
+                  <Sparkles className={`h-3.5 w-3.5 ${generateWithAI ? 'text-yellow-400' : ''}`} />
+                  <span className="text-xs">AI Generate</span>
+                </Button>
           </div>
     </FeatureFormDialog>
   )
