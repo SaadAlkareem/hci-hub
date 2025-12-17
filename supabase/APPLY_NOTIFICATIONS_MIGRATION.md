@@ -20,6 +20,8 @@ This migration adds the notifications table and triggers to track project activi
 - `20251217013_rollback_notification_read_status.sql` - Rollback for read status
 - `20251217014_add_entity_name_to_notifications.sql` - **NEW: Add entity names to notifications**
 - `20251217015_rollback_entity_name_notifications.sql` - Rollback for entity names
+- `20251217016_add_mockup_wireframe_notifications.sql` - **NEW: Add mockup and wireframe notifications**
+- `20251217017_rollback_mockup_wireframe_notifications.sql` - Rollback for mockup/wireframe notifications
 
 ## What This Migration Does
 
@@ -71,6 +73,7 @@ This migration adds the notifications table and triggers to track project activi
    - **CRITICAL:** Copy and run `migrations/20251217010_allow_viewing_project_member_profiles.sql` (allows viewing creator names)
    - **NEW:** Copy and run `migrations/20251217012_add_notification_read_status.sql` (adds read status tracking)
    - **NEW:** Copy and run `migrations/20251217014_add_entity_name_to_notifications.sql` (adds entity names to show specific items)
+   - **NEW:** Copy and run `migrations/20251217016_add_mockup_wireframe_notifications.sql` (adds mockup and wireframe notifications)
 4. Verify success in the **Table Editor**
 
 **Note:**
@@ -78,6 +81,7 @@ This migration adds the notifications table and triggers to track project activi
 - Migration 010 is CRITICAL - it allows users to see the names of people in their projects (required for notifications to display creator names)
 - Migration 012 adds read status - notifications are automatically marked as read when you open the dropdown
 - Migration 014 adds entity names - notifications now show the specific name of the item created (e.g., "User Story: 'Login Authentication'")
+- Migration 016 adds mockup and wireframe support - notifications track when mockups (🎭) and wireframes (📐) are created
 
 ### Option 2: Via Supabase CLI
 

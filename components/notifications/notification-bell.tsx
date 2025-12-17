@@ -57,6 +57,8 @@ export function NotificationBell() {
       persona: 'Persona',
       user_story: 'User Story',
       prototype: 'Prototype',
+      mockup: 'Mockup',
+      wireframe: 'Wireframe',
     }
     return types[entityType] || entityType
   }
