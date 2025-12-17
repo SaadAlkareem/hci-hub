@@ -142,13 +142,13 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     }}>
                       <span style={{
                         position: 'absolute',
-                        top: '50%',
                         left: '50%',
+                        top:'25%',
                         transform: 'translate(-50%, -50%)',
                         color: '#ffffff',
                         fontSize: '10px',
                         fontWeight: '700',
-                        lineHeight: '1'
+                        lineHeight: '1',
                       }}>
                         {idx + 1}
                       </span>
@@ -161,7 +161,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    maxWidth: '140px'
+                    maxWidth: '140px',
+                    position: 'relative',
+                    top: '-5px'
                   }}>
                     {story.title}
                   </div>
