@@ -2,13 +2,13 @@
 
 ## Tasks
 
-- [ ] 1. Database Schema & Migration Setup
-  - [ ] 1.1 Write migration file to create notifications table with all columns and constraints
-  - [ ] 1.2 Create indexes for user_id, creator_id, project_id, and composite queries
-  - [ ] 1.3 Implement Row-Level Security policies for notifications table
-  - [ ] 1.4 Create database trigger function to auto-generate notifications on journey_map INSERT
-  - [ ] 1.5 Test migration rollback and re-apply to ensure idempotency
-  - [ ] 1.6 Verify RLS policies prevent unauthorized access in Supabase dashboard
+- [x] 1. Database Schema & Migration Setup
+  - [x] 1.1 Write migration file to create notifications table with all columns and constraints
+  - [x] 1.2 Create indexes for user_id, creator_id, project_id, and composite queries
+  - [x] 1.3 Implement Row-Level Security policies for notifications table
+  - [x] 1.4 Create database trigger function to auto-generate notifications on journey_map INSERT
+  - [x] 1.5 Test migration rollback and re-apply to ensure idempotency
+  - [x] 1.6 Verify RLS policies prevent unauthorized access in Supabase dashboard
 
 - [ ] 2. Notification Data Layer & Hooks
   - [ ] 2.1 Write tests for useNotifications hook (fetch, filter, count logic)
