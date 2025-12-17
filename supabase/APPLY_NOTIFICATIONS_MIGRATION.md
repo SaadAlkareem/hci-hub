@@ -18,6 +18,8 @@ This migration adds the notifications table and triggers to track project activi
 - `20251217011_rollback_project_member_profiles.sql` - Rollback for profile viewing
 - `20251217012_add_notification_read_status.sql` - **NEW: Add read status to notifications**
 - `20251217013_rollback_notification_read_status.sql` - Rollback for read status
+- `20251217014_add_entity_name_to_notifications.sql` - **NEW: Add entity names to notifications**
+- `20251217015_rollback_entity_name_notifications.sql` - Rollback for entity names
 
 ## What This Migration Does
 
@@ -68,12 +70,14 @@ This migration adds the notifications table and triggers to track project activi
    - Copy and run `migrations/20251217009_fix_persona_notifications_include_owner.sql` (fixes Persona trigger)
    - **CRITICAL:** Copy and run `migrations/20251217010_allow_viewing_project_member_profiles.sql` (allows viewing creator names)
    - **NEW:** Copy and run `migrations/20251217012_add_notification_read_status.sql` (adds read status tracking)
+   - **NEW:** Copy and run `migrations/20251217014_add_entity_name_to_notifications.sql` (adds entity names to show specific items)
 4. Verify success in the **Table Editor**
 
 **Note:**
 - Migrations 007-009 ensure project owners receive notifications
 - Migration 010 is CRITICAL - it allows users to see the names of people in their projects (required for notifications to display creator names)
 - Migration 012 adds read status - notifications are automatically marked as read when you open the dropdown
+- Migration 014 adds entity names - notifications now show the specific name of the item created (e.g., "User Story: 'Login Authentication'")
 
 ### Option 2: Via Supabase CLI
 
