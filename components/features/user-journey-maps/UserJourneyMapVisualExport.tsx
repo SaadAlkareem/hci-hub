@@ -115,7 +115,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                 <div
                   key={`${story.id}-${idx}`}
                   style={{
-                    padding: '0',
+                    paddingTop: '2px',
                     backgroundColor: '#f9fafb',
                     border: '1px solid #e5e7eb',
                     borderRadius: '4px',
@@ -143,7 +143,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                       <span style={{
                         position: 'absolute',
                         left: '50%',
-                        top:'25%',
+                        top:'22%',
                         transform: 'translate(-50%, -50%)',
                         color: '#ffffff',
                         fontSize: '10px',
@@ -163,7 +163,7 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
                     whiteSpace: 'nowrap',
                     maxWidth: '140px',
                     position: 'relative',
-                    top: '-5px'
+                    top: '-7px'
                   }}>
                     {story.title}
                   </div>
