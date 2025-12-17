@@ -118,12 +118,14 @@ export function ProjectDashboard({
             Manage your HCI projects and track progress
           </p>
         </div>
-        {onCreateProject && (
-          <Button onClick={onCreateProject}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Project
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {onCreateProject && (
+            <Button onClick={onCreateProject}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Project
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Filters and View Toggle */}

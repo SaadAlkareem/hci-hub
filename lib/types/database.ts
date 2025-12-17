@@ -308,6 +308,31 @@ export interface UpdateUserJourneyMapData {
 
 // --- End of User Journey Map Types ---
 
+// --- Notification Types ---
+
+export type EntityType = 'journey_map' | 'persona' | 'user_story' | 'prototype'
+export type NotificationAction = 'created' | 'updated' | 'deleted'
+
+export interface Notification {
+  id: string
+  user_id: string
+  creator_id: string
+  project_id: string
+  entity_type: EntityType
+  entity_count: number
+  action: NotificationAction
+  created_at: string
+  read: boolean
+}
+
+// Extended notification with denormalized data for display
+export interface NotificationWithDetails extends Notification {
+  creator_name: string
+  project_name: string
+}
+
+// --- End of Notification Types ---
+
 export type Database = {
   public: {
     Tables: {
@@ -368,6 +393,11 @@ export type Database = {
         Row: UserJourneyMapTimeline;
         Insert: Omit<UserJourneyMapTimeline, 'id' | 'created_at'>;
         Update: Partial<Omit<UserJourneyMapTimeline, 'id' | 'created_at' | 'journey_map_id'>>;
+      }
+      notifications: {
+        Row: Notification;
+        Insert: Omit<Notification, 'id' | 'created_at'>;
+        Update: Partial<Omit<Notification, 'id' | 'created_at' | 'user_id' | 'creator_id' | 'project_id'>>;
       }
     }
   }
