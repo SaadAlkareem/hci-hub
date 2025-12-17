@@ -83,7 +83,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
 
       const { data: notificationsData, error: notificationsError } = await supabase
         .from('notifications')
-        .select('id, user_id, creator_id, project_id, entity_type, entity_count, action, created_at')
+        .select('id, user_id, creator_id, project_id, entity_type, entity_count, action, created_at, read')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
@@ -154,12 +154,13 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
         entity_count: notification.entity_count,
         action: notification.action,
         created_at: notification.created_at,
+        read: notification.read,
         creator_name: profileMap.get(notification.creator_id) || 'Unknown User',
         project_name: projectMap.get(notification.project_id) || 'Unknown Project',
       }))
 
-      // Calculate unread count (notifications where creator_id !== user_id)
-      const unreadCount = notifications.filter(n => n.creator_id !== user.id).length
+      // Calculate unread count (notifications where read === false AND creator_id !== user_id)
+      const unreadCount = notifications.filter(n => !n.read && n.creator_id !== user.id).length
 
       // Total count
       const totalCount = notifications.length

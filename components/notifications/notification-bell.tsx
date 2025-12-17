@@ -1,8 +1,9 @@
 'use client'
 
 import { Bell } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNotifications } from '@/lib/hooks/use-notifications'
+import { useMarkNotificationsRead } from '@/lib/hooks/use-mark-notifications-read'
 import {
   Popover,
   PopoverContent,
@@ -30,6 +31,7 @@ import type { NotificationWithDetails } from '@/lib/types/database'
 export function NotificationBell() {
   const [open, setOpen] = useState(false)
   const { notifications, unreadCount, isLoading, error } = useNotifications()
+  const markAsReadMutation = useMarkNotificationsRead()
 
   console.log('[NotificationBell] Render:', {
     notificationCount: notifications.length,
@@ -37,6 +39,14 @@ export function NotificationBell() {
     isLoading,
     error
   })
+
+  // Mark notifications as read when dropdown is opened
+  useEffect(() => {
+    if (open && unreadCount > 0) {
+      console.log('[NotificationBell] Marking notifications as read...')
+      markAsReadMutation.mutate()
+    }
+  }, [open, unreadCount])
 
   /**
    * Format entity type for display
@@ -141,8 +151,8 @@ export function NotificationBell() {
                     key={notification.id}
                     className={cn(
                       'px-4 py-3 hover:bg-accent/50 transition-colors cursor-default',
-                      // Highlight notifications from others with subtle background
-                      notification.creator_id !== notification.user_id && 'bg-accent/10'
+                      // Highlight unread notifications with subtle background
+                      !notification.read && notification.creator_id !== notification.user_id && 'bg-accent/10'
                     )}
                   >
                     <p className="text-sm leading-relaxed">

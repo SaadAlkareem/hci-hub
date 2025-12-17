@@ -322,6 +322,7 @@ export interface Notification {
   entity_count: number
   action: NotificationAction
   created_at: string
+  read: boolean
 }
 
 // Extended notification with denormalized data for display
