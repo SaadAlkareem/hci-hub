@@ -88,9 +88,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             paddingRight: '24px',
             borderLeft: `1px solid ${BORDER_COLOR}`,
             borderRight: `1px solid ${BORDER_COLOR}`,
-            flex: 1,
-            minWidth: '200px',
-            maxWidth: '400px'
+            flex: 1.5,
+            minWidth: '300px',
+            maxWidth: '900px'
           }}>
             <div style={{
               fontSize: '10px',
@@ -106,8 +106,8 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               display: 'flex',
               flexWrap: 'wrap',
               gap: '6px',
-              maxHeight: '60px',
-              overflow: 'hidden'
+              maxHeight: '100px',
+              overflow: 'auto'
             }}>
               {userStories.map((story, idx) => (
                 <div
