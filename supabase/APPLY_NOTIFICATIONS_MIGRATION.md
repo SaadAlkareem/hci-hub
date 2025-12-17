@@ -2,11 +2,20 @@
 
 ## Overview
 
-This migration adds the notifications table and triggers to track project activity (Journey Map changes) for team collaboration.
+This migration adds the notifications table and triggers to track project activity (Journey Maps, User Stories, and Personas) for team collaboration.
 
 **Migration Files:**
-- `20251217001_add_notifications.sql` - Creates notifications table with triggers
-- `20251217002_rollback_notifications.sql` - Rollback script
+- `20251217001_add_notifications.sql` - Creates notifications table
+- `20251217002_rollback_notifications.sql` - Rollback for notifications table
+- `20251217003_add_user_story_notifications.sql` - Adds User Story notification trigger
+- `20251217004_rollback_user_story_notifications.sql` - Rollback for User Story trigger
+- `20251217005_add_persona_notifications.sql` - Adds Persona notification trigger
+- `20251217006_rollback_persona_notifications.sql` - Rollback for Persona trigger
+- `20251217007_fix_user_story_notifications_include_owner.sql` - **FIX: Include project owner**
+- `20251217008_fix_journey_map_notifications_include_owner.sql` - **FIX: Include project owner**
+- `20251217009_fix_persona_notifications_include_owner.sql` - **FIX: Include project owner**
+- `20251217010_allow_viewing_project_member_profiles.sql` - **CRITICAL FIX: Allow viewing project member names**
+- `20251217011_rollback_project_member_profiles.sql` - Rollback for profile viewing
 
 ## What This Migration Does
 
@@ -27,15 +36,18 @@ This migration adds the notifications table and triggers to track project activi
    - Allow system to create notifications for all project members
    - Prevent manual deletion/updates
 
-4. **Creates trigger function** to:
-   - Auto-generate notifications when Journey Maps are created
+4. **Creates trigger functions** to:
+   - Auto-generate notifications when Journey Maps, User Stories, or Personas are created
    - Send notification to all project members (including creator for history)
    - Store action metadata (creator, project, count)
+   - Three separate triggers for each entity type
 
 ## Prerequisites
 
 - Supabase CLI installed and configured
 - `user_journey_maps` table must exist
+- `user_stories` table must exist
+- `personas` table must exist
 - `project_members` table must exist
 - `profiles` table must exist
 
@@ -45,9 +57,19 @@ This migration adds the notifications table and triggers to track project activi
 
 1. Go to your Supabase project dashboard
 2. Navigate to **SQL Editor**
-3. Copy the contents of `migrations/20251217001_add_notifications.sql`
-4. Paste and click **Run**
-5. Verify success in the **Table Editor**
+3. Run migrations in order:
+   - Copy and run `migrations/20251217001_add_notifications.sql` (creates table)
+   - Copy and run `migrations/20251217003_add_user_story_notifications.sql` (User Story trigger)
+   - Copy and run `migrations/20251217005_add_persona_notifications.sql` (Persona trigger)
+   - **IMPORTANT:** Copy and run `migrations/20251217007_fix_user_story_notifications_include_owner.sql` (fixes User Story trigger)
+   - Copy and run `migrations/20251217008_fix_journey_map_notifications_include_owner.sql` (fixes Journey Map trigger)
+   - Copy and run `migrations/20251217009_fix_persona_notifications_include_owner.sql` (fixes Persona trigger)
+   - **CRITICAL:** Copy and run `migrations/20251217010_allow_viewing_project_member_profiles.sql` (allows viewing creator names)
+4. Verify success in the **Table Editor**
+
+**Note:**
+- Migrations 007-009 ensure project owners receive notifications
+- Migration 010 is CRITICAL - it allows users to see the names of people in their projects (required for notifications to display creator names)
 
 ### Option 2: Via Supabase CLI
 
@@ -78,14 +100,18 @@ After applying the migration, verify:
    SELECT policyname FROM pg_policies WHERE tablename = 'notifications';
    ```
 
-4. **Trigger exists:**
+4. **Triggers exist:**
    ```sql
-   SELECT trigger_name FROM information_schema.triggers
-   WHERE event_object_table = 'user_journey_maps'
-   AND trigger_name = 'journey_map_notification_trigger';
+   SELECT trigger_name, event_object_table
+   FROM information_schema.triggers
+   WHERE trigger_name IN (
+     'journey_map_notification_trigger',
+     'user_story_notification_trigger',
+     'persona_notification_trigger'
+   );
    ```
 
-5. **Test trigger** by creating a Journey Map and checking notifications table
+5. **Test triggers** by creating a Journey Map, User Story, or Persona and checking notifications table
 
 ## Rollback
 
@@ -101,16 +127,17 @@ supabase migration up --version 20251217002
 
 ## Notes
 
-- Existing Journey Maps will NOT generate historical notifications (only new ones)
-- The trigger creates notifications for all project members including the creator
+- Existing Journey Maps, User Stories, and Personas will NOT generate historical notifications (only new creations)
+- The triggers create notifications for all project members including the creator
 - Creator's own notifications appear in list but don't increment the badge count (handled in frontend)
-- Future entity types (personas, user stories) can be added by creating similar triggers
+- All three entity types (Journey Maps, User Stories, Personas) are now tracked
+- Future entity types (e.g., prototypes, wireframes) can be added by creating similar triggers
 
 ## Troubleshooting
 
 **Issue: Trigger not firing**
-- Verify `user_journey_maps` table exists
-- Check that `created_by` column exists in `user_journey_maps`
+- Verify `user_journey_maps`, `user_stories`, and `personas` tables exist
+- Check that `created_by` column exists in all three tables
 - Ensure project has members in `project_members` table
 
 **Issue: RLS blocking queries**
@@ -120,3 +147,13 @@ supabase migration up --version 20251217002
 **Issue: Duplicate notifications**
 - This is expected if the same user creates multiple Journey Maps
 - Each creation event generates separate notification rows
+
+**Issue: Project owner not receiving notifications**
+- This was a bug in migrations 003-005 (before the fixes)
+- Solution: Run migrations 007-009 which fix the triggers to include project owners
+- The owner might not be in the `project_members` table, so we check both tables now
+
+**Issue: Notifications not showing in UI / Query fails silently**
+- Cause: The profiles table RLS policy blocked viewing other users' names
+- Solution: Run migration 010 which allows users to view profiles of people in their projects
+- Without this, the notification query fails when trying to join with profiles for creator names

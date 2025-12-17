@@ -66,50 +66,86 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
       unreadCount: number
       totalCount: number
     }> => {
+      console.log('[useNotifications] Starting fetch...')
       const supabase = createClient()
 
       // Get current user
-      const { data: { user } } = await supabase.auth.getUser()
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      console.log('[useNotifications] User:', user?.id, 'Error:', userError)
 
       if (!user) {
+        console.error('[useNotifications] No user found!')
         throw new Error('User not authenticated')
       }
 
-      // Fetch notifications with joined user and project data
+      // Fetch notifications (without joins first)
+      console.log('[useNotifications] Fetching notifications for user:', user.id)
+
       const { data: notificationsData, error: notificationsError } = await supabase
         .from('notifications')
-        .select(`
-          id,
-          user_id,
-          creator_id,
-          project_id,
-          entity_type,
-          entity_count,
-          action,
-          created_at,
-          creator:creator_id(full_name),
-          project:project_id(name)
-        `)
+        .select('id, user_id, creator_id, project_id, entity_type, entity_count, action, created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
+      console.log('[useNotifications] Query result:', {
+        dataCount: notificationsData?.length,
+        error: notificationsError,
+        errorDetails: notificationsError ? JSON.stringify(notificationsError, null, 2) : null
+      })
+
       if (notificationsError) {
-        throw new Error(notificationsError.message)
+        console.error('[useNotifications] Query error:', notificationsError)
+        console.error('[useNotifications] Error details:', {
+          message: notificationsError.message,
+          details: notificationsError.details,
+          hint: notificationsError.hint,
+          code: notificationsError.code
+        })
+        throw new Error(notificationsError.message || 'Failed to fetch notifications')
       }
 
+      if (!notificationsData || notificationsData.length === 0) {
+        console.log('[useNotifications] No notifications found')
+        return { notifications: [], unreadCount: 0, totalCount: 0 }
+      }
+
+      // Get unique creator IDs and project IDs
+      const creatorIds = [...new Set(notificationsData.map(n => n.creator_id))]
+      const projectIds = [...new Set(notificationsData.map(n => n.project_id))]
+
+      console.log('[useNotifications] Fetching profiles and projects...', {
+        creatorCount: creatorIds.length,
+        projectCount: projectIds.length
+      })
+
+      // Fetch creator profiles
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', creatorIds)
+
+      console.log('[useNotifications] Profiles fetched:', {
+        count: profiles?.length,
+        error: profilesError
+      })
+
+      // Fetch projects
+      const { data: projects, error: projectsError } = await supabase
+        .from('projects')
+        .select('id, name')
+        .in('id', projectIds)
+
+      console.log('[useNotifications] Projects fetched:', {
+        count: projects?.length,
+        error: projectsError
+      })
+
+      // Create lookup maps
+      const profileMap = new Map((profiles || []).map(p => [p.id, p.full_name]))
+      const projectMap = new Map((projects || []).map(p => [p.id, p.name]))
+
       // Transform the data to match NotificationWithDetails interface
-      const notifications: NotificationWithDetails[] = (notificationsData || []).map((notification: {
-        id: string
-        user_id: string
-        creator_id: string
-        project_id: string
-        entity_type: string
-        entity_count: number
-        action: string
-        created_at: string
-        creator: { full_name: string } | null
-        project: { name: string } | null
-      }) => ({
+      const notifications: NotificationWithDetails[] = notificationsData.map(notification => ({
         id: notification.id,
         user_id: notification.user_id,
         creator_id: notification.creator_id,
@@ -118,8 +154,8 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
         entity_count: notification.entity_count,
         action: notification.action,
         created_at: notification.created_at,
-        creator_name: notification.creator?.full_name || 'Unknown User',
-        project_name: notification.project?.name || 'Unknown Project',
+        creator_name: profileMap.get(notification.creator_id) || 'Unknown User',
+        project_name: projectMap.get(notification.project_id) || 'Unknown Project',
       }))
 
       // Calculate unread count (notifications where creator_id !== user_id)

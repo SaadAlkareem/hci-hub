@@ -19,7 +19,6 @@ import { ProjectList } from './ProjectList'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
 import { usePageState } from '@/lib/hooks/use-page-state'
-import { NotificationBell } from '@/components/notifications'
 
 interface ProjectDashboardProps {
   projects: (Project | ProjectWithMembers)[]
@@ -120,7 +119,6 @@ export function ProjectDashboard({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <NotificationBell />
           {onCreateProject && (
             <Button onClick={onCreateProject}>
               <Plus className="mr-2 h-4 w-4" />

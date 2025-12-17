@@ -29,7 +29,14 @@ import type { NotificationWithDetails } from '@/lib/types/database'
  */
 export function NotificationBell() {
   const [open, setOpen] = useState(false)
-  const { notifications, unreadCount, isLoading } = useNotifications()
+  const { notifications, unreadCount, isLoading, error } = useNotifications()
+
+  console.log('[NotificationBell] Render:', {
+    notificationCount: notifications.length,
+    unreadCount,
+    isLoading,
+    error
+  })
 
   /**
    * Format entity type for display
