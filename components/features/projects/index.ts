@@ -10,6 +10,7 @@ export { InviteMemberDialog } from './InviteMemberDialog'
 export { GenerateInviteLinkDialog } from './GenerateInviteLinkDialog'
 export { PendingInvitationsList } from './PendingInvitationsList'
 export { InvitationStatusBadge } from './InvitationStatusBadge'
+export { ProjectHistory } from './ProjectHistory'
 
 export type { ProjectFormValues } from './ProjectForm'
 export type { SelectedMember } from './MemberSelector'
