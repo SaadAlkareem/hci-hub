@@ -1,5 +1,6 @@
 import { Position } from "reactflow";
-import type { DashboardNode, DashboardEdge } from "@/lib/types/dashboard";
+import type { DashboardNode, DashboardEdge, PhaseNode } from "@/lib/types/dashboard";
+import type { IsoPhase } from "@/lib/types/database";
 
 /**
  * Node dimensions for layout calculation
@@ -8,6 +9,10 @@ const SUBAPP_NODE_WIDTH = 360;
 const SUBAPP_NODE_HEIGHT = 240;
 const PROJECT_NODE_WIDTH = 520;
 const PROJECT_NODE_HEIGHT = 300;
+const PHASE_NODE_WIDTH = 380;
+const PHASE_NODE_HEIGHT = 280;
+const EXPANDED_PHASE_WIDTH = 480;
+const EXPANDED_PHASE_HEIGHT = 360;
 
 /**
  * Calculate radial layout for dashboard nodes
@@ -129,4 +134,158 @@ export function createHubEdges(subappIds: string[]): DashboardEdge[] {
       style: { strokeWidth: 2 },
     };
   });
+}
+
+/**
+ * Phase position mapping for circular layout
+ * Maps each ISO phase to its position index (0-3) in the circle
+ */
+const PHASE_POSITIONS: Record<IsoPhase, number> = {
+  'understand_context': 0,          // Top (270° / -90°)
+  'specify_requirements': 1,        // Right (0°)
+  'produce_design_solutions': 2,    // Bottom (90°)
+  'evaluate_against_requirements': 3 // Left (180°)
+};
+
+/**
+ * Calculate phase overview layout
+ * Positions project node at top-left and 4 phase nodes in a circle with empty center
+ */
+export function getPhaseOverviewLayout(
+  projectNode: DashboardNode,
+  phaseNodes: PhaseNode[]
+): { nodes: DashboardNode[] } {
+  const centerX = 0;
+  const centerY = 0;
+  const PHASE_CIRCLE_RADIUS = 600; // Distance from center to phase nodes
+  const PROJECT_NODE_OFFSET = { x: -800, y: -400 }; // Top-left position
+
+  const layoutedNodes: DashboardNode[] = [];
+
+  // Position project node at top-left
+  layoutedNodes.push({
+    ...projectNode,
+    position: {
+      x: centerX + PROJECT_NODE_OFFSET.x,
+      y: centerY + PROJECT_NODE_OFFSET.y,
+    },
+  });
+
+  // Position phase nodes in circular formation
+  phaseNodes.forEach((node) => {
+    const phaseId = node.data.phaseId as IsoPhase;
+    const positionIndex = PHASE_POSITIONS[phaseId];
+
+    // Calculate angle (start from top: -90°, then clockwise)
+    // positionIndex: 0=top, 1=right, 2=bottom, 3=left
+    const angle = (positionIndex * Math.PI / 2) - (Math.PI / 2);
+
+    const x = centerX + PHASE_CIRCLE_RADIUS * Math.cos(angle) - PHASE_NODE_WIDTH / 2;
+    const y = centerY + PHASE_CIRCLE_RADIUS * Math.sin(angle) - PHASE_NODE_HEIGHT / 2;
+
+    layoutedNodes.push({
+      ...node,
+      position: { x, y },
+    });
+  });
+
+  return { nodes: layoutedNodes };
+}
+
+/**
+ * Calculate phase detail layout using golden angle distribution
+ * Positions expanded phase at center with methods clustered organically around it
+ *
+ * Uses Vogel's method (golden angle spiral) for natural, non-grid positioning
+ */
+export function getPhaseDetailLayout(
+  expandedPhaseNode: PhaseNode,
+  methodNodes: DashboardNode[]
+): { nodes: DashboardNode[] } {
+  const centerX = 0;
+  const centerY = 0;
+  const layoutedNodes: DashboardNode[] = [];
+
+  // Position expanded phase at center
+  layoutedNodes.push({
+    ...expandedPhaseNode,
+    position: {
+      x: centerX - EXPANDED_PHASE_WIDTH / 2,
+      y: centerY - EXPANDED_PHASE_HEIGHT / 2,
+    },
+  });
+
+  // Cluster methods around phase in organic layout
+  const methodCount = methodNodes.length;
+
+  if (methodCount === 0) {
+    return { nodes: layoutedNodes };
+  }
+
+  // Golden angle for natural spacing (137.5°)
+  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  const BASE_RADIUS = 450;
+  const RADIUS_INCREMENT = 80; // Add spacing for multiple rings
+
+  methodNodes.forEach((node, index) => {
+    // Use Vogel's method for organic sunflower seed distribution
+    const angle = index * GOLDEN_ANGLE;
+    const radiusMultiplier = Math.sqrt(index + 1) / Math.sqrt(methodCount);
+    const radius = BASE_RADIUS + (RADIUS_INCREMENT * radiusMultiplier);
+
+    const x = centerX + radius * Math.cos(angle) - SUBAPP_NODE_WIDTH / 2;
+    const y = centerY + radius * Math.sin(angle) - SUBAPP_NODE_HEIGHT / 2;
+
+    layoutedNodes.push({
+      ...node,
+      position: { x, y },
+    });
+  });
+
+  return { nodes: layoutedNodes };
+}
+
+/**
+ * Create edges showing the iterative HCI process flow between phases
+ * Connects phases in order: Analysis → User Requirements → Solutions → Evaluation → Analysis
+ */
+export function createPhaseFlowEdges(): DashboardEdge[] {
+  const phaseFlow: Array<[IsoPhase, IsoPhase]> = [
+    ['understand_context', 'specify_requirements'],
+    ['specify_requirements', 'produce_design_solutions'],
+    ['produce_design_solutions', 'evaluate_against_requirements'],
+    ['evaluate_against_requirements', 'understand_context'], // Iterative cycle
+  ];
+
+  return phaseFlow.map(([source, target]) => ({
+    id: `flow-${source}-${target}`,
+    source: `phase-${source}`,
+    target: `phase-${target}`,
+    type: 'smoothstep',
+    animated: true,
+    style: {
+      strokeWidth: 3,
+    },
+  } as DashboardEdge));
+}
+
+/**
+ * Create edges connecting phase to its methods in detail view
+ * Connects from the expanded phase node to each method node
+ */
+export function createPhaseToMethodEdges(
+  phaseNodeId: string,
+  methodNodeIds: string[]
+): DashboardEdge[] {
+  return methodNodeIds.map(methodId => ({
+    id: `phase-to-${methodId}`,
+    source: phaseNodeId,
+    target: methodId,
+    type: 'smoothstep',
+    animated: false, // Less visual noise in detail view
+    style: {
+      strokeWidth: 2,
+      stroke: 'hsl(var(--primary) / 0.5)', // Subtle
+    },
+  }));
 }

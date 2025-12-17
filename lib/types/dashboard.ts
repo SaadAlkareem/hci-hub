@@ -1,4 +1,5 @@
 import { Node, Edge } from 'reactflow';
+import type { IsoPhase } from './database';
 
 /**
  * Subapp identifier for dashboard nodes
@@ -35,15 +36,42 @@ export interface ProjectNodeData {
 }
 
 /**
+ * Data structure for phase nodes
+ * Used in the phase-based dashboard visualization
+ */
+export interface PhaseNodeData {
+  phaseId: IsoPhase;
+  title: string;
+  description: string;
+  icon: string; // Lucide icon name
+  methodCount: number;
+  methods: SubappType[];
+  variant: 'overview' | 'expanded';
+}
+
+/**
+ * View state for dashboard zoom levels
+ */
+export interface ViewState {
+  level: 'overview' | 'detail';
+  selectedPhaseId: IsoPhase | null;
+}
+
+/**
  * Union type for all node data
  */
-export type AnyNodeData = NodeData | ProjectNodeData;
+export type AnyNodeData = NodeData | ProjectNodeData | PhaseNodeData;
 
 /**
  * Dashboard node type (extends React Flow Node)
  * Can be either a subapp node or project node
  */
 export type DashboardNode = Node<AnyNodeData>;
+
+/**
+ * Phase node type (extends React Flow Node)
+ */
+export type PhaseNode = Node<PhaseNodeData>;
 
 /**
  * Dashboard edge type (extends React Flow Edge)
