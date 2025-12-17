@@ -63,12 +63,18 @@ export function NotificationBell() {
 
   /**
    * Format notification message
-   * Example: "John Doe created (3) Journey Maps in Project Alpha"
+   * Example: "John Doe created User Story: 'Login Authentication' in Project Alpha"
    */
   const formatNotificationMessage = (notification: NotificationWithDetails): string => {
     const entityName = formatEntityType(notification.entity_type)
     const plural = notification.entity_count > 1 ? 's' : ''
 
+    // If we have entity_name, show it
+    if (notification.entity_name) {
+      return `${notification.creator_name} ${notification.action} ${entityName}: "${notification.entity_name}" in ${notification.project_name}`
+    }
+
+    // Fallback to count format (for old notifications)
     return `${notification.creator_name} ${notification.action} (${notification.entity_count}) ${entityName}${plural} in ${notification.project_name}`
   }
 
@@ -113,7 +119,7 @@ export function NotificationBell() {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-80 max-h-[32rem] overflow-hidden p-0"
+        className="w-96 max-h-[32rem] overflow-hidden p-0"
         align="end"
         sideOffset={8}
       >

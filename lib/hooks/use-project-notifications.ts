@@ -82,7 +82,7 @@ export function useProjectNotifications(
       // Fetch notifications for this project
       const { data: notificationsData, error: notificationsError } = await supabase
         .from('notifications')
-        .select('id, user_id, creator_id, project_id, entity_type, entity_count, action, created_at, read')
+        .select('id, user_id, creator_id, project_id, entity_type, entity_count, action, created_at, read, entity_id, entity_name')
         .eq('project_id', projectId)
         .order('created_at', { ascending: false })
 
@@ -133,6 +133,8 @@ export function useProjectNotifications(
         action: notification.action,
         created_at: notification.created_at,
         read: notification.read,
+        entity_id: notification.entity_id,
+        entity_name: notification.entity_name,
         creator_name: profileMap.get(notification.creator_id) || 'Unknown User',
         project_name: '', // Not needed for project-specific view
       }))

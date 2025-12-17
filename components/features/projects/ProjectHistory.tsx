@@ -52,12 +52,18 @@ export function ProjectHistory({ projectId, projectName }: ProjectHistoryProps) 
 
   /**
    * Format notification message
-   * Example: "John Doe created (3) Journey Maps"
+   * Example: "John Doe created Journey Map: 'Customer Onboarding Flow'"
    */
   const formatNotificationMessage = (notification: NotificationWithDetails): string => {
     const entityName = formatEntityType(notification.entity_type)
     const plural = notification.entity_count > 1 ? 's' : ''
 
+    // If we have entity_name, show it
+    if (notification.entity_name) {
+      return `${notification.creator_name} ${notification.action} ${entityName}: "${notification.entity_name}"`
+    }
+
+    // Fallback to count format (for old notifications)
     return `${notification.creator_name} ${notification.action} (${notification.entity_count}) ${entityName}${plural}`
   }
 

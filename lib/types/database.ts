@@ -323,6 +323,8 @@ export interface Notification {
   action: NotificationAction
   created_at: string
   read: boolean
+  entity_id: string | null
+  entity_name: string | null
 }
 
 // Extended notification with denormalized data for display
