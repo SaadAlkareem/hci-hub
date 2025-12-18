@@ -32,13 +32,13 @@ RETURNS TRIGGER AS $$
 BEGIN
   -- Insert notifications for all project members (excluding the creator)
   INSERT INTO public.notifications (user_id, creator_id, project_id, entity_type, entity_count, action, entity_id, entity_name)
-  SELECT pm.user_id, NEW.created_by, NEW.project_id, 'journey_map', 1, 'created', NEW.id, NEW.name
+  SELECT pm.user_id, NEW.created_by, NEW.project_id, 'journey_map', 1, 'created', NEW.id, NEW.title
   FROM public.project_members pm
   WHERE pm.project_id = NEW.project_id AND pm.user_id != NEW.created_by;
 
   -- Insert notification for project owner if not already included
   INSERT INTO public.notifications (user_id, creator_id, project_id, entity_type, entity_count, action, entity_id, entity_name)
-  SELECT p.user_id, NEW.created_by, NEW.project_id, 'journey_map', 1, 'created', NEW.id, NEW.name
+  SELECT p.user_id, NEW.created_by, NEW.project_id, 'journey_map', 1, 'created', NEW.id, NEW.title
   FROM public.projects p
   WHERE p.id = NEW.project_id AND p.user_id != NEW.created_by
   AND NOT EXISTS (
