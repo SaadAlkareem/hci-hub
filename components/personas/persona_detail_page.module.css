@@ -33,14 +33,14 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 16px 24px; /* row gap, column gap */
   max-width: 300px; /* optional: controls layout width */
+  overflow: hidden;
 }
 
 .profileItem {
   display: flex;
   align-items: center;
   gap: 8px;
-  /* font-size: 14px; */
-  /* color: #333; */
+  width: 130px;
 }
 
 .iconCircle {

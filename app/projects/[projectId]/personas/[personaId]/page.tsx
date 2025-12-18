@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
@@ -254,36 +254,90 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
   }
 
 
-  function PersonaPDF({ persona,isPDF = false }: { persona: any,isPDF?: boolean  }) {
-    if(!persona)return;
-    const items = [
-      { Icon: Cake, label: persona.age },
-      { Icon: MapPin, label: persona.location },
-      { Icon: Briefcase, label: persona.occupation },
-      { Icon: GraduationCap, label: persona.education },
-      { Icon: User, label: persona.gender },
-      { Icon: Heart, label: persona.relationship_status },
-    ];
+function PersonaPDF({ persona, isPDF = false }: { persona: any, isPDF?: boolean }) {
+  if (!persona) return;
+  const items = [
+    { Icon: Cake, label: persona.age },
+    { Icon: MapPin, label: persona.location },
+    { Icon: Briefcase, label: persona.occupation },
+    { Icon: GraduationCap, label: persona.education },
+    { Icon: User, label: persona.gender },
+    { Icon: Heart, label: persona.relationship_status },
+  ];
 
-    return (
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const [buzzwordOverflow, setBuzzwordOverflow] = useState(false);
+  const [motivationsOverflow, setMotivationsOverflow] = useState(false);
+  const [goalsOverflow, setGoalsOverflow] = useState(false);
+  const [painPointsOverflow, setPainPoints] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const elements = Array.from(root.querySelectorAll<HTMLElement>("div"));
+
+    let overflowCount = 0;
+    let buzzwordHasOverflow = false;
+    let motivationHasOverflow = false;
+    let goalsHasOverflow = false;
+    let painPointsHasOverflow = false;
+
+
+    elements.forEach((el) => {
+      const style = getComputedStyle(el);
+
+      if (style.overflow === "hidden" || style.overflowY === "hidden") {
+        const hasOverflow = el.scrollHeight > el.clientHeight;
+
+        if (hasOverflow) {
+          overflowCount++;
+
+          if (el.className === "BuzzwordDiv") {
+            buzzwordHasOverflow = true;
+          }
+          if (el.className === "MotivationDiv") {
+            motivationHasOverflow = true;
+          }
+          if (el.className === "GoalsDiv") {
+            goalsHasOverflow = true;
+          }
+          if (el.className === "PainPointsDiv") {
+            painPointsHasOverflow = true;
+          }
+        }
+      }
+    });
+
+    setBuzzwordOverflow(buzzwordHasOverflow);
+    setMotivationsOverflow(motivationHasOverflow);
+    setGoalsOverflow(goalsHasOverflow);
+    setPainPoints(painPointsHasOverflow);
+  }, [persona]);
+
+
+
+  return (
+    <div
+      ref={rootRef}
+      style={{
+        display: "flex",
+        height: "100%",
+        fontFamily: "Unit Slab Light",
+        fontWeight: 400,
+        fontSize: "17px"
+      }}
+    >
+      {/* Left Column */}
       <div
         style={{
-          display: "flex",
-          height: "100%",
-          fontFamily: "Unit Slab Light",
-          fontWeight: 400,
-          fontSize: "17px"
+          flex: 1,
+          padding: "20px",
         }}
       >
-        {/* Left Column */}
-        <div
-          style={{
-            flex: 1,
-            padding: "20px",
-          }}
-        >
-          {persona.photo_url && (
-            <div style={{ textAlign: "center", marginBottom: "16px" }}>
+        {persona.photo_url && (
+          <div style={{ textAlign: "center", marginBottom: "16px" }}>
             <img
               src={persona.photo_url}
               alt={persona.name}
@@ -295,103 +349,172 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
                 marginBottom: "16px",
               }}
             />
-            </div>
-          )}
-  
-          <h1 style={
+          </div>
+        )}
+
+        <h1 style={
           {
             fontFamily: '"Unit Slab Bold Italic"',
             fontWeight: 400,
             fontSize: "33px"
           }}
-          >{persona.name}</h1>
-          <h2
+        >{persona.name}</h1>
+        <h2
           style={{
             color: "#DC3C05"
           }}
           className={styles.unitMedium}
-          >{persona.role}</h2>
-  
-          <h2 className={styles.unitMedium}>About</h2>
+        >{persona.role}</h2>
 
-          <div className={`${isPDF ? 'profile-grid' : styles.profileGrid}`}>
-            {items.map(({ Icon, label }, index) => (
-              <div className={`${isPDF ? 'profile-item' : styles.profileItem}`}
-                key={index}>
-                <div className={`${isPDF ? 'icon-circle' : styles.iconCircle}`}>
-                  <Icon size={20} />
-                </div>
+
+        <h2 className={styles.unitMedium}>About</h2>
+
+        <div className={`${isPDF ? 'profile-grid' : styles.profileGrid}`}>
+          {items.map(({ Icon, label }, index) => (
+            <div className={`${isPDF ? 'profile-item' : styles.profileItem}`}
+              key={index}>
+              <div className={`${isPDF ? 'icon-circle' : styles.iconCircle}`}>
+                <Icon size={20} />
+              </div>
+              <div style={{ maxHeight: "60px" }}>
                 <span>{label}</span>
               </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: "30px" }}>
-            {persona.buzzwords?.filter(Boolean).map((buzzword: string | null | undefined, index: number | null | undefined) => (
-              <div key={index} className={`${isPDF ? 'buzzwords' : styles.buzzwords}`}>
-                {buzzword}
-              </div>
-            ))}
-          </div>
-
-          <h2 className={styles.unitMedium}>Personality</h2>
-          
-          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_01} leftLabel="Introvert" rightLabel="Extrovert" height="12px"/>
-          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_02} leftLabel="Thinking" rightLabel="Feeling" height="12px"/>
-          <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_03} leftLabel="Intuitive" rightLabel="Observant" height="12px"/>
-          <ProgressBar progress={persona.personality_04} leftLabel="Independent" rightLabel="Team player" height="12px"/>
-
+            </div>
+          ))}
         </div>
 
+        {buzzwordOverflow && (<div style={{ height: "3px", marginTop: "10px" }} >
+          <span
+            style={{
+              border: "1px solid #DC3C05",
+              borderRadius: "9999px",
+              padding: "2px 10px",
+              fontSize: "12px",
+              color: "#DC3C05",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Warning: too many points
+          </span>
+        </div>)}
 
-        {/* Divider */}
-        <div
-          style={{
-            width: "2px",
-            backgroundColor: "#D8D7D7",
-            borderRadius: "9999px", 
-            alignSelf: "stretch", 
-            margin: "0 10px",
-          }}
-        ></div>
-
-  
-        {/* Right Column */}
-        <div
-          style={{
-            flex: 1,
-            padding: "20px",
-          }}
-        >
-          <h2 className={styles.unitMedium}>Motivations</h2>
-          <p style={{ fontSize: "20px" }}>{persona.motivation}</p>
-
-          <h2 className={styles.unitMedium}>Goals</h2>
-
-          <div style={{ fontSize: "20px" }}>
-            {persona.goals?.filter(Boolean).map((goal: string) => (
-              <BulletText key={goal} text={goal} />
-            ))}
-
-          </div>
-  
-          <h2 className={styles.unitMedium}>Pain Points</h2>
-          <div style={{ fontSize: "20px" }}>
-            {persona.pain_points?.filter(Boolean).map((point: string) => (
-              <BulletText key={point} text={point} />
-            ))}
-
-          </div>
-  
-          <h2 className={styles.unitMedium}>Technical Skills</h2>
-          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_01} leftLabel="Domain Knowledge" height="20px" />
-          <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_02} leftLabel="Technology Proficiency" height="20px" />
-          <DottedRating progress={persona.skill_03} leftLabel="Adaptability" height="20px" />
-
+        <div className="BuzzwordDiv" style={{ marginTop: "30px", height: "95px", overflow: "hidden" }}>
+          {persona.buzzwords?.filter(Boolean).map((buzzword: string | null | undefined, index: number | null | undefined) => (
+            <div key={index} className={`${isPDF ? 'buzzwords' : styles.buzzwords}`}>
+              {buzzword}
+            </div>
+          ))}
         </div>
+
+        <h2 className={styles.unitMedium}>Personality</h2>
+
+        <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_01} leftLabel="Introvert" rightLabel="Extrovert" height="12px" />
+        <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_02} leftLabel="Thinking" rightLabel="Feeling" height="12px" />
+        <ProgressBar style={{ marginBottom: "20px" }} progress={persona.personality_03} leftLabel="Intuitive" rightLabel="Observant" height="12px" />
+        <ProgressBar progress={persona.personality_04} leftLabel="Independent" rightLabel="Team player" height="12px" />
+
       </div>
-    );
-  }
+
+
+      {/* Divider */}
+      <div
+        style={{
+          width: "2px",
+          backgroundColor: "#D8D7D7",
+          borderRadius: "9999px",
+          alignSelf: "stretch",
+          margin: "0 10px",
+        }}
+      ></div>
+
+
+      {/* Right Column */}
+      <div
+        className="rightSide"
+        style={{
+          flex: 1,
+          padding: "20px",
+          paddingTop: "10px"
+        }}
+      >
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <h2 className={styles.unitMedium}>Motivations</h2>
+          {motivationsOverflow && (
+            <span
+              style={{
+                border: "1px solid #DC3C05",
+                borderRadius: "9999px",
+                padding: "2px 10px",
+                fontSize: "12px",
+                color: "#DC3C05",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Warning: text too long
+            </span>)}
+        </div>
+        <div className="MotivationDiv" style={{ maxHeight: "275px", width: "280px", overflow: "hidden" }}>
+          <p style={{ fontSize: "20px" }}>{persona.motivation}</p>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <h2 className={styles.unitMedium}>Goals</h2>
+          {goalsOverflow && (
+            <span
+              style={{
+                border: "1px solid #DC3C05",
+                borderRadius: "9999px",
+                padding: "2px 10px",
+                fontSize: "12px",
+                color: "#DC3C05",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Warning: too many points
+            </span>)}
+        </div>
+
+        <div className="GoalsDiv" style={{ fontSize: "20px", maxHeight: "108px", overflow: "hidden" }}>
+          {persona.goals?.filter(Boolean).map((goal: string) => (
+            <BulletText key={goal} text={goal} />
+          ))}
+
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <h2 className={styles.unitMedium}>Pain Points</h2>
+          {painPointsOverflow && (
+            <span
+              style={{
+                border: "1px solid #DC3C05",
+                borderRadius: "9999px",
+                padding: "2px 10px",
+                fontSize: "12px",
+                color: "#DC3C05",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Warning: too many points
+            </span>)}
+        </div>
+
+        <div className="PainPointsDiv" style={{ fontSize: "20px", maxHeight: "168px", overflow: "hidden" }}>
+          {persona.pain_points?.filter(Boolean).map((point: string) => (
+            <BulletText key={point} text={point} />
+          ))}
+
+        </div>
+
+        <h2 className={styles.unitMedium}>Technical Skills</h2>
+        <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_01} leftLabel="Domain Knowledge" height="20px" />
+        <DottedRating style={{ marginBottom: "20px" }} progress={persona.skill_02} leftLabel="Technology Proficiency" height="20px" />
+        <DottedRating progress={persona.skill_03} leftLabel="Adaptability" height="20px" />
+
+      </div>
+    </div>
+  );
+}
   
 
   async function updatePersona(projectId: string, personaId: string, updatedData: any) {
@@ -431,9 +554,14 @@ async function fetchPersona(projectId: string, personaId: string): Promise<Perso
     }, [customUrl]);
 
     useEffect(() => {
-      if (!persona.photo_url.startsWith("/persona_default_images/")) {
-        setCustomURL(persona.photo_url);
-      } else {
+      if(persona.photo_url != null){
+        if (!persona.photo_url.startsWith("/persona_default_images/")) {
+          setCustomURL(persona.photo_url);
+        }else{
+          setCustomURL(undefined);
+        }
+      }
+       else {
         setCustomURL(undefined);
       }
     }, [persona.photo_url]);
@@ -810,6 +938,7 @@ function OverviewTab({ persona, editablePersona, handleChange }: { persona: any,
               <div className="flex items-center gap-2">
                 <input
                   type="text"
+                  maxLength={18}
                   value={editablePersona.name || ""}
                   onChange={(e) => handleChange("name", e.target.value)}
                   className="border p-1 w-full rounded" />
@@ -834,6 +963,7 @@ function OverviewTab({ persona, editablePersona, handleChange }: { persona: any,
               <div className="flex items-center gap-2">
                 <input
                   type="text"
+                  maxLength={28}
                   value={editablePersona.role || ""}
                   onChange={(e) => handleChange("role", e.target.value)}
                   className="border p-1 w-full rounded" />
