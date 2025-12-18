@@ -46,6 +46,8 @@ export function ProjectHistory({ projectId, projectName }: ProjectHistoryProps) 
       persona: 'Persona',
       user_story: 'User Story',
       prototype: 'Prototype',
+      mockup: 'Mockup',
+      wireframe: 'Wireframe',
     }
     return types[entityType] || entityType
   }
@@ -160,6 +162,8 @@ export function ProjectHistory({ projectId, projectName }: ProjectHistoryProps) 
                       {notification.entity_type === 'persona' && '👤'}
                       {notification.entity_type === 'user_story' && '📝'}
                       {notification.entity_type === 'prototype' && '🎨'}
+                      {notification.entity_type === 'mockup' && '🎭'}
+                      {notification.entity_type === 'wireframe' && '📐'}
                     </span>
                   </div>
 

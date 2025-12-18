@@ -310,7 +310,7 @@ export interface UpdateUserJourneyMapData {
 
 // --- Notification Types ---
 
-export type EntityType = 'journey_map' | 'persona' | 'user_story' | 'prototype'
+export type EntityType = 'journey_map' | 'persona' | 'user_story' | 'prototype' | 'mockup' | 'wireframe'
 export type NotificationAction = 'created' | 'updated' | 'deleted'
 
 export interface Notification {
