@@ -61,10 +61,53 @@ export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
               }
             `}
           >
-            {/* Target handle for incoming connections (from previous phase) */}
+            {/* Handles on all 4 sides for flexible connections */}
+            <Handle
+              type="source"
+              position={Position.Top}
+              id="top"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
             <Handle
               type="target"
               position={Position.Top}
+              id="top-target"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="source"
+              position={Position.Right}
+              id="right"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="target"
+              position={Position.Right}
+              id="right-target"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="source"
+              position={Position.Bottom}
+              id="bottom"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="target"
+              position={Position.Bottom}
+              id="bottom-target"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="source"
+              position={Position.Left}
+              id="left"
+              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
+            />
+            <Handle
+              type="target"
+              position={Position.Left}
+              id="left-target"
               className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
             />
 
@@ -119,13 +162,6 @@ export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
                 )}
               </div>
             </div>
-
-            {/* Source handle for outgoing connections (to next phase) */}
-            <Handle
-              type="source"
-              position={Position.Bottom}
-              className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
-            />
           </Card>
         </TooltipTrigger>
         <TooltipContent side="right" className="max-w-[320px]">

@@ -1,5 +1,9 @@
 import { Position } from "reactflow";
-import type { DashboardNode, DashboardEdge, PhaseNode } from "@/lib/types/dashboard";
+import type {
+  DashboardNode,
+  DashboardEdge,
+  PhaseNode,
+} from "@/lib/types/dashboard";
 import type { IsoPhase } from "@/lib/types/database";
 
 /**
@@ -141,10 +145,10 @@ export function createHubEdges(subappIds: string[]): DashboardEdge[] {
  * Maps each ISO phase to its position index (0-3) in the circle
  */
 const PHASE_POSITIONS: Record<IsoPhase, number> = {
-  'understand_context': 0,          // Top (270° / -90°)
-  'specify_requirements': 1,        // Right (0°)
-  'produce_design_solutions': 2,    // Bottom (90°)
-  'evaluate_against_requirements': 3 // Left (180°)
+  understand_context: 0, // Top (270° / -90°)
+  specify_requirements: 1, // Right (0°)
+  produce_design_solutions: 2, // Bottom (90°)
+  evaluate_against_requirements: 3, // Left (180°)
 };
 
 /**
@@ -157,8 +161,8 @@ export function getPhaseOverviewLayout(
 ): { nodes: DashboardNode[] } {
   const centerX = 0;
   const centerY = 0;
-  const PHASE_CIRCLE_RADIUS = 600; // Distance from center to phase nodes
-  const PROJECT_NODE_OFFSET = { x: -800, y: -400 }; // Top-left position
+  const PHASE_CIRCLE_RADIUS = 450; // Distance from center to phase nodes (reduced for tighter spacing)
+  const PROJECT_NODE_OFFSET = { x: -950, y: -650 }; // Higher and to the left of Analysis phase
 
   const layoutedNodes: DashboardNode[] = [];
 
@@ -178,10 +182,12 @@ export function getPhaseOverviewLayout(
 
     // Calculate angle (start from top: -90°, then clockwise)
     // positionIndex: 0=top, 1=right, 2=bottom, 3=left
-    const angle = (positionIndex * Math.PI / 2) - (Math.PI / 2);
+    const angle = (positionIndex * Math.PI) / 2 - Math.PI / 2;
 
-    const x = centerX + PHASE_CIRCLE_RADIUS * Math.cos(angle) - PHASE_NODE_WIDTH / 2;
-    const y = centerY + PHASE_CIRCLE_RADIUS * Math.sin(angle) - PHASE_NODE_HEIGHT / 2;
+    const x =
+      centerX + PHASE_CIRCLE_RADIUS * Math.cos(angle) - PHASE_NODE_WIDTH / 2;
+    const y =
+      centerY + PHASE_CIRCLE_RADIUS * Math.sin(angle) - PHASE_NODE_HEIGHT / 2;
 
     layoutedNodes.push({
       ...node,
@@ -231,7 +237,7 @@ export function getPhaseDetailLayout(
     // Use Vogel's method for organic sunflower seed distribution
     const angle = index * GOLDEN_ANGLE;
     const radiusMultiplier = Math.sqrt(index + 1) / Math.sqrt(methodCount);
-    const radius = BASE_RADIUS + (RADIUS_INCREMENT * radiusMultiplier);
+    const radius = BASE_RADIUS + RADIUS_INCREMENT * radiusMultiplier;
 
     const x = centerX + radius * Math.cos(angle) - SUBAPP_NODE_WIDTH / 2;
     const y = centerY + radius * Math.sin(angle) - SUBAPP_NODE_HEIGHT / 2;
@@ -247,26 +253,106 @@ export function getPhaseDetailLayout(
 
 /**
  * Create edges showing the iterative HCI process flow between phases
- * Connects phases in order: Analysis → User Requirements → Solutions → Evaluation → Analysis
+ * Flow: Project → Analysis → User Requirements → Solutions → Evaluation
+ * Evaluation provides feedback to all three phases
  */
 export function createPhaseFlowEdges(): DashboardEdge[] {
-  const phaseFlow: Array<[IsoPhase, IsoPhase]> = [
-    ['understand_context', 'specify_requirements'],
-    ['specify_requirements', 'produce_design_solutions'],
-    ['produce_design_solutions', 'evaluate_against_requirements'],
-    ['evaluate_against_requirements', 'understand_context'], // Iterative cycle
+  const edges: DashboardEdge[] = [];
+
+  // (1 r -> (2 t: Project right → Analysis top
+  edges.push({
+    id: "project-to-analysis",
+    source: "project",
+    sourceHandle: "right",
+    target: "phase-understand_context",
+    targetHandle: "top-target",
+    type: "default",
+    animated: true,
+    markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+    style: { strokeWidth: 3, strokeDasharray: "5,5" },
+  } as DashboardEdge);
+
+  // Forward flow with specific handles
+  const forwardFlow: DashboardEdge[] = [
+    // Analysis right → User Requirements top
+    {
+      id: "flow-understand_context-specify_requirements",
+      source: "phase-understand_context",
+      sourceHandle: "right",
+      target: "phase-specify_requirements",
+      targetHandle: "top-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
+    // User Requirements bottom → Solutions right
+    {
+      id: "flow-specify_requirements-produce_design_solutions",
+      source: "phase-specify_requirements",
+      sourceHandle: "bottom",
+      target: "phase-produce_design_solutions",
+      targetHandle: "right-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
+    // Solutions left → Evaluation bottom
+    {
+      id: "flow-produce_design_solutions-evaluate_against_requirements",
+      source: "phase-produce_design_solutions",
+      sourceHandle: "left",
+      target: "phase-evaluate_against_requirements",
+      targetHandle: "bottom-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
   ];
 
-  return phaseFlow.map(([source, target]) => ({
-    id: `flow-${source}-${target}`,
-    source: `phase-${source}`,
-    target: `phase-${target}`,
-    type: 'smoothstep',
-    animated: true,
-    style: {
-      strokeWidth: 3,
-    },
-  } as DashboardEdge));
+  // Feedback loops from Evaluation with specific handle positions
+  const feedbackLoops: DashboardEdge[] = [
+    // (4 r -> (1 b: Evaluation right → Analysis bottom
+    {
+      id: "flow-evaluate_against_requirements-understand_context",
+      source: "phase-evaluate_against_requirements",
+      sourceHandle: "right",
+      target: "phase-understand_context",
+      targetHandle: "bottom-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
+    // (4 r -> (2 l: Evaluation right → User Requirements left
+    {
+      id: "flow-evaluate_against_requirements-specify_requirements",
+      source: "phase-evaluate_against_requirements",
+      sourceHandle: "right",
+      target: "phase-specify_requirements",
+      targetHandle: "left-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
+    // (4 r -> (3 t: Evaluation right → Solutions top
+    {
+      id: "flow-evaluate_against_requirements-produce_design_solutions",
+      source: "phase-evaluate_against_requirements",
+      sourceHandle: "right",
+      target: "phase-produce_design_solutions",
+      targetHandle: "top-target",
+      type: "default",
+      animated: true,
+      markerEnd: { type: "arrowclosed", width: 20, height: 20 },
+      style: { strokeWidth: 3, strokeDasharray: "5,5" },
+    } as DashboardEdge,
+  ];
+
+  return [...edges, ...forwardFlow, ...feedbackLoops];
 }
 
 /**
@@ -277,15 +363,24 @@ export function createPhaseToMethodEdges(
   phaseNodeId: string,
   methodNodeIds: string[]
 ): DashboardEdge[] {
-  return methodNodeIds.map(methodId => ({
-    id: `phase-to-${methodId}`,
-    source: phaseNodeId,
-    target: methodId,
-    type: 'smoothstep',
-    animated: false, // Less visual noise in detail view
-    style: {
-      strokeWidth: 2,
-      stroke: 'hsl(var(--primary) / 0.5)', // Subtle
-    },
-  }));
+  return methodNodeIds.map(
+    (methodId) =>
+      ({
+        id: `phase-to-${methodId}`,
+        source: phaseNodeId,
+        target: methodId,
+        type: "default",
+        animated: false, // Less visual noise in detail view
+        markerEnd: {
+          type: "arrowclosed",
+          width: 20,
+          height: 20,
+        },
+        style: {
+          strokeWidth: 2,
+          stroke: "hsl(var(--primary) / 0.5)", // Subtle
+          strokeDasharray: "5,5",
+        },
+      } as DashboardEdge)
+  );
 }

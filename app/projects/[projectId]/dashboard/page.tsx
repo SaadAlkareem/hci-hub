@@ -70,6 +70,7 @@ export default function DashboardPage() {
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialElements.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialElements.edges);
+  const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
 
   // Update nodes when data or view state changes
   useEffect(() => {
@@ -78,6 +79,20 @@ export default function DashboardPage() {
       setEdges(initialElements.edges);
     }
   }, [initialElements, setNodes, setEdges]);
+
+  // Auto-fit view when nodes change or view state changes
+  useEffect(() => {
+    if (reactFlowInstance && nodes.length > 0) {
+      // Small delay to ensure nodes are rendered
+      setTimeout(() => {
+        reactFlowInstance.fitView({
+          padding: 0.1, // Reduced padding for tighter zoom
+          duration: 400,
+          maxZoom: 1.2, // Allow slightly more zoom
+        });
+      }, 50);
+    }
+  }, [nodes, viewState, reactFlowInstance]);
 
   // Zoom to phase detail view
   const zoomToPhase = useCallback(
@@ -216,14 +231,15 @@ export default function DashboardPage() {
             onEdgesChange={onEdgesChange}
             onNodeClick={onNodeClick}
             nodeTypes={nodeTypes}
+            onInit={setReactFlowInstance}
             fitView
             fitViewOptions={{
-              padding: 0.15,
-              minZoom: 0.4,
-              maxZoom: 1,
+              padding: 0.1,
+              duration: 400,
+              maxZoom: 1.2,
             }}
-            minZoom={0.2}
-            maxZoom={1.5}
+            minZoom={0.3}
+            maxZoom={2}
             defaultEdgeOptions={{
               animated: true,
               style: {

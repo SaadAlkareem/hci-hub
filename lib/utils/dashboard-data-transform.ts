@@ -203,14 +203,8 @@ export function transformToPhaseNodes(
     // Apply detail layout algorithm
     const { nodes: layoutedNodes } = getPhaseDetailLayout(expandedPhaseNode, methodNodes);
 
-    // Add project node to top-left (visible but not focused)
-    const nodes = [
-      {
-        ...projectNode,
-        position: { x: -800, y: -400 },
-      },
-      ...layoutedNodes,
-    ];
+    // Don't show project node in detail view (only in overview)
+    const nodes = layoutedNodes;
 
     // Create phase-to-method edges
     const edges = createPhaseToMethodEdges(
