@@ -25,6 +25,7 @@ export function PersonaFormDialog({
 }: PersonaFormDialogProps) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
   const [generateWithAI, setGenerateWithAI] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
@@ -156,6 +157,7 @@ export function PersonaFormDialog({
             <Input
               id="name"
               value={name}
+              maxLength={18}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Sarah Johnson"
               required
@@ -168,6 +170,7 @@ export function PersonaFormDialog({
             <Input
               id="role"
               value={role}
+              maxLength={28}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g., Product Manager"
               required
