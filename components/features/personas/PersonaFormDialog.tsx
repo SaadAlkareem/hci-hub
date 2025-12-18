@@ -101,21 +101,8 @@ export function PersonaFormDialog({
         // Step 4: Create persona
         updateProgress(3, 'Creating persona in database...', 90)
       } else {
-        // Initialize simpler loading steps for manual mode
-        setLoadingSteps([
-          { message: 'Validating data...', progress: 0, completed: false },
-          { message: 'Creating persona...', progress: 0, completed: false },
-        ])
-        setCurrentProgress(0)
-
-        // Step 1: Validate data
-        updateProgress(0, 'Validating data...', 30)
-        await new Promise(resolve => setTimeout(resolve, 300))
-
+        // Manual mode - no loading dialog, direct creation
         personaData = buildBasicPersonaData(name, role)
-
-        // Step 2: Create persona
-        updateProgress(1, 'Creating persona in database...', 80)
       }
 
       createMutation.mutate(personaData, {
