@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
-import { QueryProvider } from "@/lib/providers/query-provider";
-import { ThemeProvider } from "@/components/providers/theme-provider";
+import { Providers } from "./providers";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import "./globals.css";
 
@@ -31,20 +30,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <Providers>
           <div className="fixed top-4 right-4 z-50">
             <ThemeToggle />
           </div>
-          <QueryProvider>
-            {children}
-            <Toaster />
-          </QueryProvider>
-        </ThemeProvider>
+          {children}
+          <Toaster />
+        </Providers>
       </body>
     </html>
   );

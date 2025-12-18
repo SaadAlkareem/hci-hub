@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { Wireframe, CreateWireframeData, UpdateWireframeData } from '@/lib/types/database'
 
+// Note: staleTime, gcTime, refetchOnMount, refetchOnWindowFocus are set globally in QueryClient
+
 // 1. ワイヤーフレーム一覧を取得するフック
 export function useWireframes(projectId: string) {
   return useQuery({
@@ -11,8 +13,37 @@ export function useWireframes(projectId: string) {
       if (!response.ok) throw new Error('Failed to fetch wireframes')
       return response.json() as Promise<Wireframe[]>
     },
-    enabled: !!projectId, // projectIdがある時だけ実行
-    placeholderData: (previousData) => previousData, // Keep previous data while refetching to prevent loading states
+    enabled: !!projectId,
+    placeholderData: (previousData) => previousData,
+  })
+}
+
+// 1.5. 単一のワイヤーフレームを取得するフック
+export function useWireframe(projectId: string, wireframeId: string) {
+  const queryClient = useQueryClient()
+
+  return useQuery({
+    queryKey: ['wireframes', projectId, wireframeId],
+    queryFn: async () => {
+      if (!projectId || !wireframeId) {
+        return null as unknown as Wireframe
+      }
+      const response = await fetch(`/api/projects/${projectId}/wireframes/${wireframeId}`)
+      if (!response.ok) throw new Error('Failed to fetch wireframe')
+      return response.json() as Promise<Wireframe>
+    },
+    enabled: !!projectId && !!wireframeId,
+    placeholderData: (previousData) => previousData,
+    // Use data from list cache to prevent double loading
+    initialData: () => {
+      const listData = queryClient.getQueryData<Wireframe[]>(['wireframes', projectId])
+      return listData?.find((wireframe) => wireframe.id === wireframeId)
+    },
+    // Tell React Query when the initialData was last updated
+    initialDataUpdatedAt: () => {
+      const state = queryClient.getQueryState(['wireframes', projectId])
+      return state?.dataUpdatedAt
+    },
   })
 }
 
@@ -75,9 +106,12 @@ export function useDeleteWireframe(projectId: string) {
     },
     // Optimistic update: Remove the wireframe from cache immediately
     onSuccess: (deletedWireframeId) => {
+      // Update list cache
       queryClient.setQueryData<Wireframe[]>(['wireframes', projectId], (old) => {
         return old?.filter((wireframe) => wireframe.id !== deletedWireframeId)
       })
+      // Remove single item cache
+      queryClient.removeQueries({ queryKey: ['wireframes', projectId, deletedWireframeId] })
     },
   })
 }
@@ -107,11 +141,14 @@ export function useUpdateWireframe(projectId: string) {
     },
     // Optimistic update: Update the wireframe in cache immediately
     onSuccess: (updatedWireframe) => {
+      // Update list cache
       queryClient.setQueryData<Wireframe[]>(['wireframes', projectId], (old) => {
         return old?.map((wireframe) =>
           wireframe.id === updatedWireframe.id ? updatedWireframe : wireframe
         )
       })
+      // Update single item cache
+      queryClient.setQueryData(['wireframes', projectId, updatedWireframe.id], updatedWireframe)
     },
   })
 }

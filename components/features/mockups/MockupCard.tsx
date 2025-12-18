@@ -33,7 +33,7 @@ const TYPE_BADGE_COLORS: Record<MockupType, string> = {
 // (4) このコンポーネントが受け取る Props (引数) の型定義
 interface MockupCardProps {
   mockup: Mockup; // 表示する Mockup データ
-  projectId: string; // プロジェクトID（プリフェッチ用）
+  projectId?: string; // プロジェクトID（プリフェッチ用、オプション）
   onView: (mockup: Mockup) => void; // 「表示」がクリックされたときの関数
   onEdit: (mockup: Mockup) => void; // 「編集」がクリックされたときの関数
   onDelete: (mockup: Mockup) => void; // 「削除」がクリックされたときの関数
@@ -48,7 +48,8 @@ export function MockupCard({
   onDelete,
 }: MockupCardProps) {
   // プリフェッチフックを使用してパフォーマンスを向上
-  const prefetchMockup = usePrefetchMockup(projectId);
+  // projectIdが提供された場合のみprefetchを有効化
+  const prefetchMockup = usePrefetchMockup(projectId || '');
 
   // (5) カード全体がクリックされたときの処理 (onView を呼び出す)
   // ProjectCard の handleCardClick とほぼ同じ
@@ -142,22 +143,21 @@ export function MockupCard({
       </CardHeader>
 
       {/* --- カード内容: Figmaプレビューと説明文 --- */}
-      {/* ProjectCard の CardContent 内を Mockup 用に大幅に変更 */}
       <CardContent className="flex-grow pt-0 flex flex-col gap-2">
-        {/* Figma プレビュー (小さい iframe) を追加 */}
-        {/* pointer-events-none で iframe 内の操作を無効化 */}
+        {/* Figma プレビュー (iframe) */}
+        {/* Keep-Alive パターンにより、タブ切り替え時も iframe は保持される */}
         <div className="relative aspect-video bg-slate-200 dark:bg-slate-700 rounded overflow-hidden pointer-events-none">
-           <iframe
-              src={mockup.figma_embed_url} // 埋め込み URL を使用
-              className="absolute top-0 left-0 w-full h-full border-0"
-              title={`${mockup.title} preview`} // アクセシビリティのため
-              sandbox="allow-scripts allow-same-origin" // セキュリティ設定 (Figma レンダリングに必要)
-              loading="lazy" // 遅延読み込みでパフォーマンス向上
-           />
+          <iframe
+            src={mockup.figma_embed_url}
+            className="absolute top-0 left-0 w-full h-full border-0"
+            title={`${mockup.title} preview`}
+            sandbox="allow-scripts allow-same-origin"
+            loading="lazy"
+          />
         </div>
-        {/* 説明文 (短く表示) - ProjectCard の CardDescription を流用 */}
-        <CardDescription className="text-xs line-clamp-2"> {/* line-clamp-2 で最大2行表示 */}
-          {mockup.description || 'No description provided.'} {/* 説明がなければ代替テキスト */}
+        {/* 説明文 (短く表示) */}
+        <CardDescription className="text-xs line-clamp-2">
+          {mockup.description || 'No description provided.'}
         </CardDescription>
       </CardContent>
 

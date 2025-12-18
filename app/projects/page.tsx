@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { ProjectDashboard } from '@/components/features/projects/ProjectDashboard'
@@ -18,7 +18,16 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 
+// Wrapper component to handle Suspense for useSearchParams
 export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<div className="container mx-auto py-8 px-4">Loading...</div>}>
+      <ProjectsPageContent />
+    </Suspense>
+  )
+}
+
+function ProjectsPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data, isLoading } = useProjects({ limit: 1000 })

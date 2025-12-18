@@ -5,7 +5,7 @@ import React from 'react'
 import { Wireframe } from '@/lib/types/database'
 import { usePrefetchWireframe } from '@/lib/hooks/use-wireframes'
 import { convertFigmaUrlToEmbed } from '@/lib/utils/figma'
-import { FileText, Figma, Image as ImageIcon, Trash2, Eye, MoreVertical, Pencil } from 'lucide-react'
+import { FileText, Image as ImageIcon, Trash2, Eye, MoreVertical, Pencil } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,7 @@ import {
 
 interface WireframeCardProps {
   wireframe: Wireframe
-  projectId: string
+  projectId?: string // オプション：プリフェッチ用
   onClick: () => void
   onDelete: (e: React.MouseEvent) => void
   onEdit?: (wireframe: Wireframe) => void
@@ -27,7 +27,8 @@ interface WireframeCardProps {
 
 export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit }: WireframeCardProps) {
   // プリフェッチフックを使用してパフォーマンスを向上
-  const prefetchWireframe = usePrefetchWireframe(projectId)
+  // projectIdが提供された場合のみprefetchを有効化
+  const prefetchWireframe = usePrefetchWireframe(projectId || '')
 
   // Storage画像URLを生成
   const getImageUrl = (path: string) => {
@@ -37,6 +38,7 @@ export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit 
   }
 
   // ファイルタイプに応じたアイコン/サムネイルを決定
+  // Keep-Alive パターンにより、タブ切り替え時も iframe は保持される
   const renderThumbnail = () => {
     // 1. 画像アップロードの場合
     if (wireframe.type === 'upload' && wireframe.file_type === 'image' && wireframe.file_path) {
@@ -54,7 +56,6 @@ export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit 
 
     // 2. Figmaの場合 - iframe プレビューを表示
     if (wireframe.type === 'figma') {
-      // figma_embed_url があればそれを使用、なければ figma_url から変換
       const embedUrl = wireframe.figma_embed_url ||
                        (wireframe.figma_url ? convertFigmaUrlToEmbed(wireframe.figma_url) : null)
 
@@ -73,13 +74,11 @@ export function WireframeCard({ wireframe, projectId, onClick, onDelete, onEdit 
       }
     }
 
-    // 3. PDF や Figma embed URL がない場合のアイコン表示
+    // 3. PDF の場合のアイコン表示
     return (
       <div className="w-full h-full flex items-center justify-center bg-muted/50 text-muted-foreground">
         {wireframe.file_type === 'pdf' ? (
           <FileText className="w-12 h-12 text-red-500" />
-        ) : wireframe.type === 'figma' ? (
-          <Figma className="w-12 h-12 text-purple-500" />
         ) : (
           <ImageIcon className="w-12 h-12" />
         )}

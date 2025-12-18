@@ -116,6 +116,8 @@ async function deleteProject(id: string) {
 }
 
 // Hooks
+// Note: staleTime, gcTime, refetchOnMount, refetchOnWindowFocus are set globally in QueryClient
+
 export function useProjects(filters: Partial<GetProjectsQuery> = {}) {
   return useQuery({
     queryKey: projectKeys.list(filters),

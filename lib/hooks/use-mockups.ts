@@ -20,59 +20,52 @@ const fetcher = async (url: string) => {
 };
 
 // --- Query Hooks (for fetching data) ---
+// Note: staleTime, gcTime, refetchOnMount, refetchOnWindowFocus are set globally in QueryClient
 
 /**
  * (Hook 1) Fetches all mockups for a specific project.
  */
 export const useMockups = (projectId: string) => {
-  const queryKey = ['mockups', projectId]; // Unique key for this query
-
   return useQuery<Mockup[]>({
-    queryKey: queryKey,
-
-    // ↓↓↓ ここを修正しました ↓↓↓
+    queryKey: ['mockups', projectId],
     queryFn: () => {
-      // もしprojectIdがまだ 'undefined' なら、APIを呼ばずに空の配列を返す
       if (!projectId) {
         return Promise.resolve([]);
       }
-      // projectId がある場合のみ、APIを呼ぶ
       return fetcher(`/api/projects/${projectId}/mockups`);
     },
-    // ↑↑↑ ここまで修正 ↑↑↑
-
-    enabled: !!projectId, // Only run query if projectId is available
-    placeholderData: (previousData) => previousData, // Keep previous data while refetching to prevent loading states
+    enabled: !!projectId,
+    placeholderData: (previousData) => previousData,
   });
 };
 
 /**
  * (Hook 2) Fetches a single mockup by its ID.
+ * Uses initialData from list cache to prevent double loading.
  */
 export const useMockup = (projectId: string, mockupId: string) => {
-  const queryKey = ['mockups', projectId, mockupId];
   const queryClient = useQueryClient();
 
   return useQuery<Mockup>({
-    queryKey: queryKey,
-
-    // ↓↓↓ ここを修正しました ↓↓↓
+    queryKey: ['mockups', projectId, mockupId],
     queryFn: () => {
-      // どちらかのIDが 'undefined' なら、APIを呼ばない
       if (!projectId || !mockupId) {
-        return Promise.resolve(null as unknown as Mockup); // nullを返す
+        return Promise.resolve(null as unknown as Mockup);
       }
-      // 両方のIDがある場合のみ、APIを呼ぶ
       return fetcher(`/api/projects/${projectId}/mockups/${mockupId}`);
     },
-    // ↑↑↑ ここまで修正 ↑↑↑
-
-    enabled: !!projectId && !!mockupId, // Only run if both IDs are available
-    placeholderData: (previousData) => previousData, // Keep previous data while refetching
+    enabled: !!projectId && !!mockupId,
+    placeholderData: (previousData) => previousData,
     initialData: () => {
       // Try to use data from the list query cache if available
       const listData = queryClient.getQueryData<Mockup[]>(['mockups', projectId]);
       return listData?.find((mockup) => mockup.id === mockupId);
+    },
+    // Critical: Tell React Query when the initialData was last updated
+    // This prevents refetching when initialData comes from a fresh list cache
+    initialDataUpdatedAt: () => {
+      const state = queryClient.getQueryState(['mockups', projectId]);
+      return state?.dataUpdatedAt;
     },
   });
 };
