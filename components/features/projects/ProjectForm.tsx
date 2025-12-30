@@ -440,19 +440,24 @@ export function ProjectForm({
         </div>
 
         {/* Form Actions */}
-        <div className="flex justify-end gap-2 pt-4">
+        <div className="flex justify-between pt-4 border-t">
           {onCancel && (
             <Button
               type="button"
               variant="outline"
               onClick={onCancel}
               disabled={isLoading}
+              className="px-4 py-2"
             >
               Cancel
             </Button>
           )}
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? 'Saving...' : isEditMode ? 'Update Project' : 'Create Project'}
+          <Button
+            type="submit"
+            disabled={isLoading}
+            className="px-4 py-2"
+          >
+            {isLoading ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create Project'}
           </Button>
         </div>
       </form>

@@ -42,9 +42,11 @@ export interface ProjectNodeData {
 export interface PhaseNodeData {
   phaseId: IsoPhase;
   title: string;
+  subtitle: string;
   description: string;
   icon: string; // Lucide icon name
-  methodCount: number;
+  methodCount: number; // Total number of methods available in this phase
+  totalInUse: number; // Sum of counts of all methods being used in this phase
   methods: SubappType[];
   variant: 'overview' | 'expanded';
 }

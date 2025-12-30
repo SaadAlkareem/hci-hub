@@ -36,14 +36,10 @@ const iconMap: Record<string, LucideIcon> = {
  */
 export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
   const IconComponent = iconMap[data.icon] || Search;
-  const hasMethods = data.methodCount > 0;
+  const hasMethods = data.totalInUse > 0; // Color logic based on totalInUse
 
   // Tooltip content
-  const tooltipContent = hasMethods
-    ? `${data.title}: ${data.methodCount} ${
-        data.methodCount === 1 ? "method" : "methods"
-      }. Click to explore.`
-    : `${data.title}: Coming soon. No methods yet.`;
+  const tooltipContent = "Click to explore";
 
   return (
     <TooltipProvider>
@@ -111,7 +107,7 @@ export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
               className="!bg-primary !w-4 !h-4 !border-2 !border-background transition-all hover:!scale-125"
             />
 
-            <div className="p-6 h-full flex flex-col justify-between">
+            <div className="p-6 h-full flex flex-col">
               {/* Icon and Title */}
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
@@ -128,14 +124,21 @@ export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
                     <IconComponent className="h-10 w-10" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-xl mb-2 line-clamp-1">
+                    <h3 className="font-bold text-xl mb-1 line-clamp-1">
                       {data.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {data.description}
+                    <p className="text-sm text-muted-foreground/90 line-clamp-1">
+                      {data.subtitle}
                     </p>
                   </div>
                 </div>
+              </div>
+
+              {/* Description - positioned in the middle */}
+              <div className="flex-1 flex items-center py-4">
+                <p className="text-xs text-muted-foreground line-clamp-3">
+                  {data.description}
+                </p>
               </div>
 
               {/* Method Count Badge and Hint */}
@@ -150,7 +153,12 @@ export function PhaseNode({ data }: NodeProps<PhaseNodeData>) {
                   </Badge>
                   {!hasMethods && (
                     <span className="text-sm text-muted-foreground">
-                      Coming soon
+                      None in use
+                    </span>
+                  )}
+                  {hasMethods && (
+                    <span className="text-sm text-muted-foreground">
+                      {data.totalInUse} in use
                     </span>
                   )}
                 </div>

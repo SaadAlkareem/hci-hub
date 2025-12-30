@@ -20,7 +20,6 @@ import { DashboardNode } from '@/components/features/dashboard/DashboardNode';
 import { ProjectNode } from '@/components/features/dashboard/ProjectNode';
 import { PhaseNode } from '@/components/features/dashboard/PhaseNode';
 import { PhaseNodeExpanded } from '@/components/features/dashboard/PhaseNodeExpanded';
-import { ProjectFormDialog } from '@/components/features/projects/ProjectFormDialog';
 import { FeaturePageLayout } from '@/components/shared/FeaturePageLayout';
 import { useCurrentProject } from '@/lib/contexts/ProjectContext';
 import { useProjectStats } from '@/lib/hooks/use-project-stats';
@@ -50,7 +49,6 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
   const { project, isLoading: projectLoading } = useCurrentProject();
   const { data: stats, isLoading: statsLoading } = useProjectStats(project?.id || '');
-  const [showProjectDialog, setShowProjectDialog] = useState(false);
 
   // Initialize viewState from URL params
   const initialPhaseParam = searchParams?.get('phase') as IsoPhase | null;
@@ -154,9 +152,9 @@ export default function DashboardPage() {
   // Handle node click for navigation and zoom transitions
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, node: DashboardNodeType) => {
-      // Project node always opens dialog
-      if (node.id === 'project') {
-        setShowProjectDialog(true);
+      // Project node navigates to project view page
+      if (node.id === 'project' && project) {
+        router.push(`/projects/${project.id}/projectview`);
         return;
       }
 
@@ -269,13 +267,6 @@ export default function DashboardPage() {
           </ReactFlow>
         </div>
       </FeaturePageLayout>
-
-      {/* Project Details/Edit Dialog */}
-      <ProjectFormDialog
-        project={project}
-        open={showProjectDialog}
-        onOpenChange={setShowProjectDialog}
-      />
     </>
   );
 }

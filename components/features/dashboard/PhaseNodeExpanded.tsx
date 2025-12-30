@@ -38,16 +38,10 @@ const iconMap: Record<string, LucideIcon> = {
  */
 export function PhaseNodeExpanded({ data }: NodeProps<PhaseNodeData>) {
   const IconComponent = iconMap[data.icon] || Search;
-  const hasMethods = data.methodCount > 0;
+  const hasMethods = data.totalInUse > 0; // Color logic based on totalInUse
 
   // Tooltip content
-  const tooltipContent = `${data.title} (Detail View). ${
-    hasMethods
-      ? `${data.methodCount} ${
-          data.methodCount === 1 ? "method" : "methods"
-        } shown around this phase.`
-      : "No methods yet."
-  } Click to return to overview.`;
+  const tooltipContent = "Click to return to overview";
 
   return (
     <TooltipProvider>
@@ -96,10 +90,13 @@ export function PhaseNodeExpanded({ data }: NodeProps<PhaseNodeData>) {
                     <IconComponent className="h-12 w-12" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-2xl mb-3 line-clamp-1">
+                    <h3 className="font-bold text-2xl mb-2 line-clamp-1">
                       {data.title}
                     </h3>
-                    <p className="text-base text-muted-foreground line-clamp-2">
+                    <p className="text-base text-muted-foreground/90 mb-3 font-medium">
+                      {data.subtitle}
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       {data.description}
                     </p>
                   </div>
@@ -115,7 +112,12 @@ export function PhaseNodeExpanded({ data }: NodeProps<PhaseNodeData>) {
                   </Badge>
                   {!hasMethods && (
                     <span className="text-sm text-muted-foreground font-medium">
-                      Coming soon
+                      None in use
+                    </span>
+                  )}
+                  {hasMethods && (
+                    <span className="text-sm text-muted-foreground font-medium">
+                      {data.totalInUse} in use
                     </span>
                   )}
                 </div>

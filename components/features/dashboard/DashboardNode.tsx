@@ -50,11 +50,7 @@ export function DashboardNode({ data }: NodeProps<NodeData>) {
     : "No items yet";
 
   // Tooltip content with additional details
-  const tooltipContent = hasItems
-    ? `${data.count} ${data.count === 1 ? "item" : "items"} in ${
-        data.label
-      }. ${lastUpdatedText}. Click to view.`
-    : `No items in ${data.label} yet. Click to create your first one.`;
+  const tooltipContent = `Click to navigate to ${data.label}.`;
 
   return (
     <TooltipProvider>

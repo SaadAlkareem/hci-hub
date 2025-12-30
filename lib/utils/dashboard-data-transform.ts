@@ -1,5 +1,11 @@
 import type { ProjectStats } from "@/lib/validations/dashboard";
-import type { DashboardNode, SubappType, PhaseNode, DashboardEdge, ViewState } from "@/lib/types/dashboard";
+import type {
+  DashboardNode,
+  SubappType,
+  PhaseNode,
+  DashboardEdge,
+  ViewState,
+} from "@/lib/types/dashboard";
 import type { Project } from "@/lib/types/database";
 import { PHASE_INFO, SUBAPP_INFO, getMethodsForPhase } from "./phase-config";
 import {
@@ -106,7 +112,6 @@ export function transformToPhaseNodes(
   stats: ProjectStats,
   viewState: ViewState
 ): { nodes: DashboardNode[]; edges: DashboardEdge[] } {
-
   // Create project node (always present)
   const projectNode: DashboardNode = {
     id: "project",
@@ -121,26 +126,29 @@ export function transformToPhaseNodes(
     },
   };
 
-  if (viewState.level === 'overview') {
+  if (viewState.level === "overview") {
     // OVERVIEW MODE: Show 4 phase nodes in circular layout
 
     // Create phase overview nodes
     const phaseNodes: PhaseNode[] = Object.values(PHASE_INFO).map((phase) => {
       const methods = getMethodsForPhase(phase.id, stats);
-      const totalCount = methods.reduce((sum, m) => sum + m.count, 0);
+      const methodCount = methods.length; // Total number of methods in this phase
+      const totalInUse = methods.reduce((sum, m) => sum + m.count, 0); // Sum of counts in use
 
       return {
         id: `phase-${phase.id}`,
-        type: 'phaseNode',
+        type: "phaseNode",
         position: { x: 0, y: 0 }, // Will be set by layout
         data: {
           phaseId: phase.id,
           title: phase.title,
+          subtitle: phase.subtitle,
           description: phase.description,
           icon: phase.icon,
-          methodCount: totalCount,
-          methods: methods.map(m => m.type),
-          variant: 'overview',
+          methodCount,
+          totalInUse,
+          methods: methods.map((m) => m.type),
+          variant: "overview",
         },
       };
     });
@@ -152,13 +160,15 @@ export function transformToPhaseNodes(
     const edges = createPhaseFlowEdges();
 
     return { nodes, edges };
-
   } else {
     // DETAIL MODE: Show expanded phase + method nodes
 
     if (!viewState.selectedPhaseId) {
       // Fallback to overview if no phase selected
-      return transformToPhaseNodes(project, stats, { level: 'overview', selectedPhaseId: null });
+      return transformToPhaseNodes(project, stats, {
+        level: "overview",
+        selectedPhaseId: null,
+      });
     }
 
     const selectedPhase = PHASE_INFO[viewState.selectedPhaseId];
@@ -167,16 +177,18 @@ export function transformToPhaseNodes(
     // Create expanded phase node
     const expandedPhaseNode: PhaseNode = {
       id: `phase-${selectedPhase.id}-expanded`,
-      type: 'phaseNodeExpanded',
+      type: "phaseNodeExpanded",
       position: { x: 0, y: 0 }, // Will be set by layout
       data: {
         phaseId: selectedPhase.id,
         title: selectedPhase.title,
+        subtitle: selectedPhase.subtitle,
         description: selectedPhase.description,
         icon: selectedPhase.icon,
-        methodCount: methods.reduce((sum, m) => sum + m.count, 0),
-        methods: methods.map(m => m.type),
-        variant: 'expanded',
+        methodCount: methods.length, // Total number of methods in this phase
+        totalInUse: methods.reduce((sum, m) => sum + m.count, 0), // Sum of counts in use
+        methods: methods.map((m) => m.type),
+        variant: "expanded",
       },
     };
 
@@ -186,7 +198,7 @@ export function transformToPhaseNodes(
 
       return {
         id: method.type,
-        type: 'dashboardNode',
+        type: "dashboardNode",
         position: { x: 0, y: 0 }, // Will be set by layout
         data: {
           id: method.type,
@@ -201,7 +213,10 @@ export function transformToPhaseNodes(
     });
 
     // Apply detail layout algorithm
-    const { nodes: layoutedNodes } = getPhaseDetailLayout(expandedPhaseNode, methodNodes);
+    const { nodes: layoutedNodes } = getPhaseDetailLayout(
+      expandedPhaseNode,
+      methodNodes
+    );
 
     // Don't show project node in detail view (only in overview)
     const nodes = layoutedNodes;
@@ -209,7 +224,7 @@ export function transformToPhaseNodes(
     // Create phase-to-method edges
     const edges = createPhaseToMethodEdges(
       expandedPhaseNode.id,
-      methodNodes.map(n => n.id)
+      methodNodes.map((n) => n.id)
     );
 
     return { nodes, edges };

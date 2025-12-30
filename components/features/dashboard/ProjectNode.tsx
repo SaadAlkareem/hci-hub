@@ -4,6 +4,12 @@ import React from "react";
 import { Handle, Position, NodeProps } from "reactflow";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { FolderKanban, Calendar, Eye, LayoutDashboard } from "lucide-react";
 import { format } from "date-fns";
 import type { ProjectNodeData } from "@/lib/types/dashboard";
@@ -19,19 +25,22 @@ export function ProjectNode({ data }: NodeProps<ProjectNodeData>) {
     : null;
 
   return (
-    <Card
-      className="
-        w-[420px] sm:w-[480px] md:w-[520px]
-        border-2 border-primary shadow-l
-        bg-gradient-to-br from-primary/5 to-primary/10
-        cursor-pointer transition-[box-shadow,border-color,filter] duration-200
-        hover:shadow-2xl hover:border-primary/80
-        hover:ring-2 hover:ring-primary/20
-        hover:-translate-y-[2px]
-        active:translate-y-0 active:shadow-lg
-        group
-      "
-    >
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Card
+            className="
+              w-[420px] sm:w-[480px] md:w-[520px]
+              border-2 border-primary shadow-l
+              bg-gradient-to-br from-primary/5 to-primary/10
+              cursor-pointer transition-[box-shadow,border-color,filter] duration-200
+              hover:shadow-2xl hover:border-primary/80
+              hover:ring-2 hover:ring-primary/20
+              hover:-translate-y-[2px]
+              active:translate-y-0 active:shadow-lg
+              group
+            "
+          >
       {/* Input handle for incoming connections (if any) */}
       <Handle
         type="target"
@@ -116,6 +125,12 @@ export function ProjectNode({ data }: NodeProps<ProjectNodeData>) {
         id="left"
         className="!bg-primary !w-4 !h-4 !border-2 !border-background"
       />
-    </Card>
+          </Card>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="max-w-[300px]">
+          <p className="text-sm">Click to view project details.</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
