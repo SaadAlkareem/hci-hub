@@ -25,9 +25,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select'
-import { Plus, X, Maximize2, GripVertical, Sparkles } from 'lucide-react'
+import { Plus, X, GripVertical, Sparkles } from 'lucide-react'
 import type { UserStory } from '@/lib/types/database'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 interface TimelineItem {
   id: string
@@ -112,7 +111,6 @@ export function UserStoryTimeline({
   onAiOptimizeChange,
   showAiOptimize = true,
 }: UserStoryTimelineProps) {
-  const [isMaximized, setIsMaximized] = useState(false)
   const [timelineItems, setTimelineItems] = useState<TimelineItem[]>(() =>
     selectedStoryIds.map((storyId, index) => ({
       id: `timeline-item-${index}`,
@@ -157,75 +155,59 @@ export function UserStoryTimeline({
     onChange(newItems.map((item) => item.storyId))
   }
 
-  const TimelineContent = ({ maximized = false }: { maximized?: boolean }) => {
-    const [localDropdownOpen, setLocalDropdownOpen] = useState(false)
-    const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const [localDropdownOpen, setLocalDropdownOpen] = useState(false)
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
 
-    const handleLocalAddStory = (storyId: string) => {
-      handleAddStory(storyId)
-      setLocalDropdownOpen(false)
+  const handleLocalAddStory = (storyId: string) => {
+    handleAddStory(storyId)
+    setLocalDropdownOpen(false)
+  }
+
+  // Auto-scroll to right after adding new story
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth
     }
+  }, [timelineItems])
 
-    // Auto-scroll to right after adding new story
-    useEffect(() => {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth
-      }
-    }, [timelineItems])
-
-    return (
-      <div className="space-y-2 w-full">
-        {!maximized && (
-          <>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <label className="text-sm font-medium">User Stories Timeline *</label>
-                {showAiOptimize && (
-                  <Button
-                    type="button"
-                    variant={aiOptimizeTimeline ? "default" : "outline"}
-                    size="sm"
-                    onPointerDown={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      if (!disabled) {
-                        onAiOptimizeChange(!aiOptimizeTimeline)
-                      }
-                    }}
-                    disabled={disabled}
-                    className="h-7 px-2 gap-1"
-                    title={aiOptimizeTimeline
-                      ? "AI Mode Active: AI will optimize the timeline order for best user experience"
-                      : "AI Mode Off: Timeline order will be strictly followed as you defined"
-                    }
-                  >
-                    <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-purple-400' : ''}`} />
-                    <span className="text-xs">AI Optimize</span>
-                  </Button>
-                )}
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsMaximized(true)}
-                className="h-8 w-8 p-0"
-              >
-                <Maximize2 className="h-4 w-4" />
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Add user stories in the order they occur in the journey. Stories can be reused.
-            </p>
-          </>
-        )}
-        <div
-          ref={scrollContainerRef}
-          className={`border rounded-md bg-background ${
-            maximized ? 'h-[400px] w-full' : 'h-[120px] w-[710px]'
-          }`}
-          style={{ overflowX: 'auto', overflowY: 'hidden' }}
-        >
+  return (
+    <div className="space-y-2 w-full">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <label className="text-sm font-medium">User Stories Timeline *</label>
+          {showAiOptimize && (
+            <Button
+              type="button"
+              variant={aiOptimizeTimeline ? "default" : "outline"}
+              size="sm"
+              onPointerDown={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                if (!disabled) {
+                  onAiOptimizeChange(!aiOptimizeTimeline)
+                }
+              }}
+              disabled={disabled}
+              className="h-7 px-2 gap-1"
+              title={aiOptimizeTimeline
+                ? "AI Mode Active: AI will optimize the timeline order for best user experience"
+                : "AI Mode Off: Timeline order will be strictly followed as you defined"
+              }
+            >
+              <Sparkles className={`h-3.5 w-3.5 ${aiOptimizeTimeline ? 'text-purple-400' : ''}`} />
+              <span className="text-xs">AI Optimize</span>
+            </Button>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Add user stories in the order they occur in the journey. Stories can be reused.
+      </p>
+      <div
+        ref={scrollContainerRef}
+        className="border rounded-md bg-background h-[120px] w-[710px]"
+        style={{ overflowX: 'auto', overflowY: 'hidden' }}
+      >
           <div className="p-4 h-full">
             <DndContext
               sensors={sensors}
@@ -286,22 +268,6 @@ export function UserStoryTimeline({
             </DndContext>
           </div>
         </div>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      <TimelineContent />
-
-      <Dialog open={isMaximized} onOpenChange={setIsMaximized}>
-        <DialogContent className="max-w-4xl max-h-[80vh]">
-          <DialogHeader>
-            <DialogTitle>User Stories Timeline</DialogTitle>
-          </DialogHeader>
-          <TimelineContent maximized />
-        </DialogContent>
-      </Dialog>
-    </>
+    </div>
   )
 }

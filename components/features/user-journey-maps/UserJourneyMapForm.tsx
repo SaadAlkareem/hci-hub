@@ -125,17 +125,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       // Manual mode: use manually created stages directly
       if (generationMode === 'manual') {
-        // Initialize simpler loading steps for manual mode
-        setLoadingSteps([
-          { message: 'Validating data...', progress: 0, completed: false },
-          { message: 'Creating journey map...', progress: 0, completed: false },
-        ])
-        setCurrentProgress(0)
-
-        // Step 1: Validate data
-        updateProgress(0, 'Validating data...', 30)
-        await new Promise(resolve => setTimeout(resolve, 300))
-
+        // Manual mode - no loading dialog, direct validation and creation
         // Validate manual stages
         if (manualStages.length === 0) {
           throw new Error('At least one stage is required')
@@ -152,9 +142,6 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         }
 
         stages = manualStages
-
-        // Step 2: Create journey map
-        updateProgress(1, 'Creating journey map in database...', 80)
       } else {
         // AI mode: original AI-based flow
         // Initialize loading steps

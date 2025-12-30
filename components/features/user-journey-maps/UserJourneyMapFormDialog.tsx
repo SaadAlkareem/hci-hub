@@ -1,7 +1,10 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { UserJourneyMapForm } from './UserJourneyMapForm'
+import { userStoryKeys } from '@/lib/hooks/use-user-stories'
 
 interface UserJourneyMapFormDialogProps {
   open: boolean
@@ -14,6 +17,16 @@ export function UserJourneyMapFormDialog({
   onOpenChange,
   projectId,
 }: UserJourneyMapFormDialogProps) {
+  const queryClient = useQueryClient()
+
+  // Refetch personas and user stories when dialog opens to get latest data
+  useEffect(() => {
+    if (open) {
+      queryClient.invalidateQueries({ queryKey: ['personas', projectId] })
+      queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() })
+    }
+  }, [open, projectId, queryClient])
+
   return (
     <FeatureFormDialog
       open={open}

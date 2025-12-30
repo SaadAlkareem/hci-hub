@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { Input } from '@/components/ui/input'
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Sparkles } from 'lucide-react'
 import { useCreatePersona } from '@/lib/hooks/use-personas'
+import { LoadingProgress, type LoadingStep } from '@/components/shared/LoadingProgress'
 
 interface PersonaFormDialogProps {
   open: boolean
@@ -24,42 +25,121 @@ export function PersonaFormDialog({
 }: PersonaFormDialogProps) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
   const [generateWithAI, setGenerateWithAI] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
+  const [currentProgress, setCurrentProgress] = useState(0)
+  const loadingIndicatorRef = useRef<HTMLDivElement>(null)
 
   const createMutation = useCreatePersona(projectId)
 
+  // Auto-scroll to loading indicator when it appears
+  useEffect(() => {
+    if (loadingSteps.length > 0 && loadingIndicatorRef.current) {
+      setTimeout(() => {
+        loadingIndicatorRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        })
+      }, 100)
+    }
+  }, [loadingSteps.length])
+
+  // Helper function to update loading progress
+  const updateProgress = (stepIndex: number, message: string, progress: number) => {
+    setCurrentProgress(progress)
+    setLoadingSteps(prev => {
+      const newSteps = [...prev]
+      if (stepIndex > 0) {
+        // Mark previous steps as completed
+        for (let i = 0; i < stepIndex; i++) {
+          newSteps[i].completed = true
+        }
+      }
+      if (newSteps[stepIndex]) {
+        newSteps[stepIndex].message = message
+        newSteps[stepIndex].progress = progress
+      }
+      return newSteps
+    })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Prevent multiple submissions
+    if (isSubmitting || createMutation.isPending) return
+
+    setIsSubmitting(true)
 
     try {
       let personaData
 
       if (generateWithAI) {
+        // Initialize loading steps for AI mode
+        setLoadingSteps([
+          { message: 'Validating data...', progress: 0, completed: false },
+          { message: 'Generating persona with AI...', progress: 0, completed: false },
+          { message: 'Processing AI response...', progress: 0, completed: false },
+          { message: 'Creating persona...', progress: 0, completed: false },
+        ])
+        setCurrentProgress(0)
+
+        // Step 1: Validate data
+        updateProgress(0, 'Validating data...', 15)
+        await new Promise(resolve => setTimeout(resolve, 300))
+
+        // Step 2: Generate with AI
+        updateProgress(1, 'Generating persona with AI (this may take 5-15 seconds)...', 30)
         const generatedPersona = await sendPrompt(name, role)
+
+        // Step 3: Process AI response
+        updateProgress(2, 'Processing AI response...', 70)
+        await new Promise(resolve => setTimeout(resolve, 300))
         personaData = buildPersonaDataFromGenerated(generatedPersona)
+
+        // Step 4: Create persona
+        updateProgress(3, 'Creating persona in database...', 90)
       } else {
+        // Manual mode - no loading dialog, direct creation
         personaData = buildBasicPersonaData(name, role)
       }
 
       createMutation.mutate(personaData, {
         onSuccess: () => {
+          // Complete!
+          setCurrentProgress(100)
+          setLoadingSteps(prev => prev.map(step => ({ ...step, completed: true })))
+
           toast.success('Persona created successfully!')
           setName('')
           setRole('')
           setGenerateWithAI(false)
+          setLoadingSteps([])
+          setCurrentProgress(0)
+          setIsSubmitting(false)
           onOpenChange(false)
           onSuccess?.()
         },
         onError: (error) => {
           toast.error(`Failed to create persona: ${error.message}`)
+          setLoadingSteps([])
+          setCurrentProgress(0)
+          setIsSubmitting(false)
         },
       })
     } catch (err) {
       console.error('Failed to generate persona:', err)
       const errorMessage = err instanceof Error ? err.message : 'Failed to generate persona'
       toast.error(errorMessage)
+      setLoadingSteps([])
+      setCurrentProgress(0)
+      setIsSubmitting(false)
     }
   }
+
+  const isLoading = isSubmitting || createMutation.isPending
 
   return (
     <FeatureFormDialog
@@ -68,8 +148,8 @@ export function PersonaFormDialog({
       title="Create New Persona"
       description="Add a new persona to your project. You can generate details with AI or create manually."
       onSubmit={handleSubmit}
-      submitLabel="Create Persona"
-      isSubmitting={createMutation.isPending}
+      submitLabel={isLoading ? (generateWithAI ? 'Generating with AI...' : 'Creating...') : 'Create Persona'}
+      isSubmitting={isLoading}
       maxWidth="3xl"
     >
           <div className="space-y-2">
@@ -77,9 +157,11 @@ export function PersonaFormDialog({
             <Input
               id="name"
               value={name}
+              maxLength={18}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Sarah Johnson"
               required
+              disabled={isLoading}
             />
           </div>
 
@@ -88,9 +170,11 @@ export function PersonaFormDialog({
             <Input
               id="role"
               value={role}
+              maxLength={28}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g., Product Manager"
               required
+              disabled={isLoading}
             />
           </div>
 
@@ -100,7 +184,7 @@ export function PersonaFormDialog({
               variant={generateWithAI ? "default" : "outline"}
               size="sm"
               onClick={() => setGenerateWithAI(!generateWithAI)}
-              disabled={createMutation.isPending}
+              disabled={isLoading}
               className="h-8 px-3 gap-1.5"
               title={generateWithAI
                 ? "AI Mode Active: AI will generate complete persona details"
@@ -111,6 +195,15 @@ export function PersonaFormDialog({
               <span className="text-xs">AI Generate</span>
             </Button>
           </div>
+
+          {/* Loading Progress Indicator */}
+          <LoadingProgress
+            ref={loadingIndicatorRef}
+            title={generateWithAI ? "Generating Persona with AI" : "Creating Persona"}
+            progress={currentProgress}
+            steps={loadingSteps}
+            tip={generateWithAI ? "The AI is analyzing your inputs to create a detailed persona with personality traits, skills, and demographics. This usually takes 5-15 seconds." : undefined}
+          />
     </FeatureFormDialog>
   )
 }

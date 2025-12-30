@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Trash2, Plus, GripVertical } from 'lucide-react'
+import { Trash2, Plus } from 'lucide-react'
 import type { JourneyStage } from '@/lib/types/database'
 import { FormLabel, FormDescription } from '@/components/ui/form'
 import { STAGE_ORDER } from '@/lib/utils/journey-stages'
@@ -127,9 +127,6 @@ export function ManualStageEditor({ stages, onChange, disabled = false }: Manual
             <div className="space-y-4">
               {/* Stage Header */}
               <div className="flex items-start gap-3">
-                <div className="mt-2 cursor-move text-muted-foreground">
-                  <GripVertical className="h-5 w-5" />
-                </div>
                 <div className="flex-1 space-y-3">
                   <div className="flex items-center gap-2">
                     <Button
