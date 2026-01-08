@@ -32,8 +32,8 @@ export default function EditableField({
     <div className="w-full">
       <label className="block mb-1">{label}</label>
       <div className="flex items-center gap-2">
-        <div className="rounded-full p-2 m-2 bg-[#DC3C05] text-white">
-          <Icon />
+        <div className="rounded-full p-2 m-2 bg-[#DC3C05]">
+          <Icon color="white"/>
         </div>
         <input
           type={type}

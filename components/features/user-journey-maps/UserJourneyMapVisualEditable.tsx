@@ -491,13 +491,14 @@ export function UserJourneyMapVisualEditable({
                     <Input
                       value={stage.name}
                       onChange={(e) => updateStage(stageIndex, { name: e.target.value })}
-                      className="font-bold text-sm h-8 bg-white"
+                      className="font-bold text-sm h-8 bg-white text-black"
                       placeholder="Stage name"
+                      disabled
                     />
                     <Textarea
                       value={stage.description}
                       onChange={(e) => updateStage(stageIndex, { description: e.target.value })}
-                      className="text-xs min-h-[60px] bg-white"
+                      className="text-xs min-h-[60px] bg-white text-black"
                       placeholder="Stage description"
                       rows={3}
                     />

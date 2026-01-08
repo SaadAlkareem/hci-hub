@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers, UsersRound } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, ChevronLeft, Menu, ArrowLeft, Map, Figma, Layers, UsersRound, History, Lightbulb } from 'lucide-react'
 import { useCurrentProject } from '@/lib/contexts/ProjectContext'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -58,9 +58,19 @@ export function ProjectSidebar() {
       href: `/projects/${projectId}/team`,
       icon: UsersRound,
     },
+    {
+      name: 'History',
+      href: `/projects/${projectId}/history`,
+      icon: History,
+    },
   ]
 
   const featureNavItems: NavItem[] = [
+    {
+      name: 'UX Vision',
+      href: `/projects/${projectId}/ux-vision`,
+      icon: Lightbulb,
+    },
     {
       name: 'Personas',
       href: `/projects/${projectId}/personas`,

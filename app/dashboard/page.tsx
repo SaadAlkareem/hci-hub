@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { NotificationBell } from '@/components/notifications'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -105,9 +106,12 @@ export default function DashboardPage() {
               Hello, {profile.full_name}!
             </p>
           </div>
-          <Button onClick={handleLogout}>
-            Logout
-          </Button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <Button onClick={handleLogout}>
+              Logout
+            </Button>
+          </div>
         </div>
       </header>
 
