@@ -118,7 +118,7 @@ export default function UXVisionPage() {
           >
             <Pencil className="h-5 w-5" />
           </Button>
-          <p className="text-6xl font-bold leading-tight text-center">
+          <p className="text-6xl font-bold leading-tight text-center uppercase">
             {vision}
           </p>
         </div>
