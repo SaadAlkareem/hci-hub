@@ -1,4 +1,5 @@
 'use client'
+import { getSupabaseUrl } from "@/lib/env"
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
@@ -110,7 +111,7 @@ export default function ProjectWireframesPage() {
   if (viewingWireframe) {
     // Helper function to get storage URL
     const getStorageUrl = (path: string) => {
-      const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      const baseUrl = getSupabaseUrl()
       if (!baseUrl) return ''
       return `${baseUrl}/storage/v1/object/public/wireframes/${path}`
     }

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Smile, Frown, Meh, Save, X, Edit2, User, List, Sparkles, Calendar } from 'lucide-react'
-import { useState, useMemo, useCallback, useEffect } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { format } from 'date-fns'
 import { useUpdateUserJourneyMap } from '@/lib/hooks/use-user-journey-maps'
 import { usePersonas } from '@/lib/hooks/use-personas'
@@ -25,6 +25,7 @@ interface UserJourneyMapVisualEditableProps {
   onEditingChange?: (isEditing: boolean) => void
   hideTopEditButton?: boolean
   actions?: React.ReactNode
+  isEditing?: boolean
 }
 
 function EmotionIcon({ value }: { value: number }) {
@@ -41,12 +42,17 @@ export function UserJourneyMapVisualEditable({
   onEditingChange, // <-- neu: Prop entnehmen
   hideTopEditButton = false,
   actions,
+  isEditing: externalIsEditing,
 }: UserJourneyMapVisualEditableProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedTitle, setEditedTitle] = useState(journeyMap.title)
   const [editedDescription, setEditedDescription] = useState(journeyMap.description || '')
   const [editedStages, setEditedStages] = useState<JourneyStage[]>(sortStagesByOrder(journeyMap.stages))
   const [draggedStageIndex, setDraggedStageIndex] = useState<number | null>(null)
+
+  // Track if the change is coming from external prop to prevent infinite loop
+  const isExternalUpdate = useRef(false)
+  const prevExternalIsEditing = useRef(externalIsEditing)
 
   const { mutate: updateJourneyMap, isPending } = useUpdateUserJourneyMap(projectId, journeyMap.id)
   const { toast } = useToast()
@@ -90,8 +96,24 @@ export function UserJourneyMapVisualEditable({
     }
   }, [debouncedJourneyMap, onJourneyMapChange])
 
-  // Inform parent when edit mode changes
+  // Synchronize with external isEditing prop
   useEffect(() => {
+    // Only update if the external prop actually changed (not just re-rendered with same value)
+    if (externalIsEditing !== undefined && externalIsEditing !== prevExternalIsEditing.current) {
+      prevExternalIsEditing.current = externalIsEditing
+      isExternalUpdate.current = true
+      setIsEditing(externalIsEditing)
+    }
+  }, [externalIsEditing])
+
+  // Inform parent when edit mode changes (only if not from external update)
+  useEffect(() => {
+    if (isExternalUpdate.current) {
+      // Reset the flag after processing external update
+      isExternalUpdate.current = false
+      return
+    }
+
     if (onEditingChange) {
       onEditingChange(isEditing)
     }
@@ -264,7 +286,7 @@ export function UserJourneyMapVisualEditable({
               <span>Created: {format(new Date(journeyMap.created_at), "MMM dd, yyyy")}</span>
             </div>
             {/* Edit/Save buttons here on small screens */}
-            {!hideTopEditButton && (
+            {(!hideTopEditButton || isEditing) && (
               <div className="flex gap-2 ml-auto sm:hidden">
                 {isEditing ? (
                   <>
@@ -286,7 +308,7 @@ export function UserJourneyMapVisualEditable({
                       {isPending ? 'Saving...' : 'Save Changes'}
                     </Button>
                   </>
-                ) : (
+                ) : !hideTopEditButton ? (
                   <Button
                     onClick={() => setIsEditing(true)}
                     variant="outline"
@@ -295,7 +317,7 @@ export function UserJourneyMapVisualEditable({
                     <Edit2 className="h-4 w-4 mr-2" />
                     Edit
                   </Button>
-                )}
+                ) : null}
               </div>
             )}
           </div>
@@ -309,7 +331,7 @@ export function UserJourneyMapVisualEditable({
         )}
 
         {/* Edit/Save buttons on larger screens */}
-        {!hideTopEditButton && (
+        {(!hideTopEditButton || isEditing) && (
           <div className="hidden sm:flex gap-2 shrink-0">
             {isEditing ? (
               <>
@@ -331,7 +353,7 @@ export function UserJourneyMapVisualEditable({
                   {isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
               </>
-            ) : (
+            ) : !hideTopEditButton ? (
               <Button
                 onClick={() => setIsEditing(true)}
                 variant="outline"
@@ -340,7 +362,7 @@ export function UserJourneyMapVisualEditable({
                 <Edit2 className="h-4 w-4 mr-2" />
                 Edit
               </Button>
-            )}
+            ) : null}
           </div>
         )}
       </div>
@@ -469,13 +491,14 @@ export function UserJourneyMapVisualEditable({
                     <Input
                       value={stage.name}
                       onChange={(e) => updateStage(stageIndex, { name: e.target.value })}
-                      className="font-bold text-sm h-8 bg-white"
+                      className="font-bold text-sm h-8 bg-white text-black"
                       placeholder="Stage name"
+                      disabled
                     />
                     <Textarea
                       value={stage.description}
                       onChange={(e) => updateStage(stageIndex, { description: e.target.value })}
-                      className="text-xs min-h-[60px] bg-white"
+                      className="text-xs min-h-[60px] bg-white text-black"
                       placeholder="Stage description"
                       rows={3}
                     />

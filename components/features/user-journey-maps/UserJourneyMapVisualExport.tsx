@@ -44,10 +44,11 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
           width: `${EXPORT_WIDTH}px`,
           height: `${EXPORT_HEIGHT}px`,
           backgroundColor: '#ffffff',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: 'Arial, sans-serif',
           overflow: 'hidden',
           padding: '30px 40px',
           boxSizing: 'border-box',
+          lineHeight: 'normal'
         }}
       >
         {/* Header */}
@@ -88,9 +89,9 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
             paddingRight: '24px',
             borderLeft: `1px solid ${BORDER_COLOR}`,
             borderRight: `1px solid ${BORDER_COLOR}`,
-            flex: 1,
-            minWidth: '200px',
-            maxWidth: '400px'
+            flex: 1.5,
+            minWidth: '300px',
+            maxWidth: '900px'
           }}>
             <div style={{
               fontSize: '10px',
@@ -106,49 +107,66 @@ export const UserJourneyMapVisualExport = forwardRef<HTMLDivElement, UserJourney
               display: 'flex',
               flexWrap: 'wrap',
               gap: '6px',
-              maxHeight: '60px',
-              overflow: 'hidden'
+              maxHeight: '140px',
+              overflow: 'hidden',
+              paddingBottom: '2px'
             }}>
               {userStories.map((story, idx) => (
                 <div
-                  key={story.id}
+                  key={`${story.id}-${idx}`}
                   style={{
-                    padding: '6px 10px',
+                    paddingTop: '2px',
                     backgroundColor: '#f9fafb',
                     border: '1px solid #e5e7eb',
                     borderRadius: '4px',
                     fontSize: '10px',
                     color: TEXT_PRIMARY,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    maxWidth: '180px'
+                    display: 'table',
+                    maxWidth: '180px',
+                    height: '32px'
                   }}
                 >
-                  <span style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '50%',
-                    backgroundColor: PRIMARY_COLOR,
-                    color: '#ffffff',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '10px',
-                    fontWeight: '700',
-                    flexShrink: 0,
-                    paddingBottom: '12px'
+                  <div style={{
+                    display: 'table-cell',
+                    verticalAlign: 'middle',
+                    paddingLeft: '10px',
+                    paddingRight: '6px'
                   }}>
-                    {idx + 1}
-                  </span>
-                  <span style={{
+                    <div style={{
+                      width: '20px',
+                      height: '20px',
+                      borderRadius: '50%',
+                      backgroundColor: PRIMARY_COLOR,
+                      position: 'relative',
+                      display: 'inline-block'
+                    }}>
+                      <span style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top:'22%',
+                        transform: 'translate(-50%, -50%)',
+                        color: '#ffffff',
+                        fontSize: '10px',
+                        fontWeight: '700',
+                        lineHeight: '1',
+                      }}>
+                        {idx + 1}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{
+                    display: 'table-cell',
+                    verticalAlign: 'middle',
+                    paddingRight: '10px',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    lineHeight: '1.4'
+                    maxWidth: '140px',
+                    position: 'relative',
+                    top: '-7px'
                   }}>
                     {story.title}
-                  </span>
+                  </div>
                 </div>
               ))}
             </div>

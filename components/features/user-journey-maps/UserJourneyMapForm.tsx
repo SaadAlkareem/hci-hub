@@ -40,8 +40,11 @@ import { useToast } from '@/hooks/use-toast'
 import { useState, useRef, useEffect } from 'react'
 import { UserStoryTimeline } from './UserStoryTimeline'
 import { StageSelector } from './StageSelector'
+import { ManualStageEditor } from './ManualStageEditor'
+import { GenerationModeToggle, type GenerationMode } from '@/components/features/user-stories/GenerationModeToggle'
 import { LoadingProgress, type LoadingStep } from '@/components/shared/LoadingProgress'
 import { Loader2 } from 'lucide-react'
+import type { JourneyStage } from '@/lib/types/database'
 
 interface UserJourneyMapFormProps {
   projectId: string
@@ -50,7 +53,9 @@ interface UserJourneyMapFormProps {
 
 export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormProps) {
   const { toast } = useToast()
+  const [generationMode, setGenerationMode] = useState<GenerationMode>('ai')
   const [selectedStages, setSelectedStages] = useState<StageName[]>([])
+  const [manualStages, setManualStages] = useState<JourneyStage[]>([])
   const [aiPrompt] = useState<string>('')
   const [showPromptDialog, setShowPromptDialog] = useState(false)
   const [loadingSteps, setLoadingSteps] = useState<LoadingStep[]>([])
@@ -116,42 +121,63 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
     setIsSubmitting(true)
 
     try {
-      // Initialize loading steps
-      setLoadingSteps([
-        { message: 'Validating data...', progress: 0, completed: false },
-        { message: 'Generating AI prompt...', progress: 0, completed: false },
-        { message: 'Calling AI API...', progress: 0, completed: false },
-        { message: 'Processing stages...', progress: 0, completed: false },
-        { message: 'Creating journey map...', progress: 0, completed: false },
-      ])
-      setCurrentProgress(0)
+      let stages: JourneyStage[]
 
-      // Step 1: Validate data
-      updateProgress(0, 'Validating data...', 10)
-      await new Promise(resolve => setTimeout(resolve, 300)) // Small delay for UX
+      // Manual mode: use manually created stages directly
+      if (generationMode === 'manual') {
+        // Manual mode - no loading dialog, direct validation and creation
+        // Validate manual stages
+        if (manualStages.length === 0) {
+          throw new Error('At least one stage is required')
+        }
 
-      // Find the selected persona
-      const selectedPersona = personas.find(p => p.id === values.persona_id)
+        // Validate that all stages have required fields
+        for (const stage of manualStages) {
+          if (!stage.name.trim()) {
+            throw new Error('All stages must have a name')
+          }
+          if (!stage.description.trim()) {
+            throw new Error('All stages must have a description')
+          }
+        }
 
-      if (!selectedPersona) {
-        throw new Error('Selected persona not found')
-      }
+        stages = manualStages
+      } else {
+        // AI mode: original AI-based flow
+        // Initialize loading steps
+        setLoadingSteps([
+          { message: 'Validating data...', progress: 0, completed: false },
+          { message: 'Generating AI prompt...', progress: 0, completed: false },
+          { message: 'Calling AI API...', progress: 0, completed: false },
+          { message: 'Processing stages...', progress: 0, completed: false },
+          { message: 'Creating journey map...', progress: 0, completed: false },
+        ])
+        setCurrentProgress(0)
 
-      // Step 2: Generate AI prompt
-      updateProgress(1, 'Generating AI prompt...', 25)
-      await new Promise(resolve => setTimeout(resolve, 300))
+        // Step 1: Validate data
+        updateProgress(0, 'Validating data...', 10)
+        await new Promise(resolve => setTimeout(resolve, 300)) // Small delay for UX
 
-      const prompt = generateJourneyMapPrompt({
-        title: values.title,
-        description: values.description || null,
-        persona: selectedPersona,
-        userStories: userStories,
-        timelineStoryIds: values.timeline,
-        selectedStages: selectedStages,
-        aiOptimizeTimeline: values.ai_optimize_timeline,
-      })
+        // Find the selected persona
+        const selectedPersona = personas.find(p => p.id === values.persona_id)
 
-      let stages
+        if (!selectedPersona) {
+          throw new Error('Selected persona not found')
+        }
+
+        // Step 2: Generate AI prompt
+        updateProgress(1, 'Generating AI prompt...', 25)
+        await new Promise(resolve => setTimeout(resolve, 300))
+
+        const prompt = generateJourneyMapPrompt({
+          title: values.title,
+          description: values.description || null,
+          persona: selectedPersona,
+          userStories: userStories,
+          timelineStoryIds: values.timeline,
+          selectedStages: selectedStages,
+          aiOptimizeTimeline: values.ai_optimize_timeline,
+        })
 
       // Conditional AI API call based on config
       if (USE_AI_API) {
@@ -217,8 +243,9 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
         await new Promise(resolve => setTimeout(resolve, 300))
       }
 
-      // Step 5: Create journey map
-      updateProgress(4, 'Creating journey map in database...', 90)
+        // Step 5: Create journey map
+        updateProgress(4, 'Creating journey map in database...', 90)
+      }
 
       await createMutation.mutateAsync({
         title: values.title,
@@ -240,6 +267,7 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
 
       form.reset()
       setSelectedStages([])
+      setManualStages([])
       setLoadingSteps([])
       setCurrentProgress(0)
       setIsSubmitting(false)
@@ -268,13 +296,32 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                     !titleExists &&
                     personas.length > 0 &&
                     userStories.length > 0 &&
-                    selectedStages.length > 0 &&
-                    form.watch('timeline').length > 0
+                    form.watch('timeline').length > 0 &&
+                    (generationMode === 'manual' ? manualStages.length > 0 : selectedStages.length > 0)
 
   return (
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {/* Generation Mode Toggle - First choice */}
+        <GenerationModeToggle
+          value={generationMode}
+          onChange={(mode) => {
+            setGenerationMode(mode)
+            // Reset stages when switching modes
+            if (mode === 'manual') {
+              setSelectedStages([])
+              // Start with no stages in manual mode
+              if (manualStages.length === 0) {
+                setManualStages([])
+              }
+            } else {
+              setManualStages([])
+            }
+          }}
+          disabled={isLoading}
+        />
+
         <FormField
           control={form.control}
           name="title"
@@ -372,12 +419,12 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           control={form.control}
           name="timeline"
           render={({ field }) => (
-            <FormItem className="w-full max-w-full overflow-hidden">
+            <FormItem className="overflow-hidden">
               <FormLabel>User Story Journey *</FormLabel>
               <FormDescription>
                 Build your journey timeline by adding user stories. Stories can be added multiple times and reordered.
               </FormDescription>
-              <FormControl className="w-full max-w-full overflow-hidden">
+              <FormControl className="overflow-hidden">
                 <UserStoryTimeline
                   userStories={userStories}
                   selectedStoryIds={field.value}
@@ -385,8 +432,13 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
                   disabled={isLoading || userStories.length === 0}
                   aiOptimizeTimeline={form.watch('ai_optimize_timeline')}
                   onAiOptimizeChange={(value) => {
-                    form.setValue('ai_optimize_timeline', value)
+                    form.setValue('ai_optimize_timeline', value, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                      shouldTouch: true,
+                    })
                   }}
+                  showAiOptimize={generationMode === 'ai'}
                 />
               </FormControl>
               {userStories.length === 0 && (
@@ -399,12 +451,20 @@ export function UserJourneyMapForm({ projectId, onSuccess }: UserJourneyMapFormP
           )}
         />
 
-        {/* Stage selection with checkboxes */}
-        <StageSelector
-          selectedStages={selectedStages}
-          onChange={setSelectedStages}
-          disabled={isLoading}
-        />
+        {/* Stage selection - conditional based on mode */}
+        {generationMode === 'ai' ? (
+          <StageSelector
+            selectedStages={selectedStages}
+            onChange={setSelectedStages}
+            disabled={isLoading}
+          />
+        ) : (
+          <ManualStageEditor
+            stages={manualStages}
+            onChange={setManualStages}
+            disabled={isLoading}
+          />
+        )}
 
           <div className="flex justify-end gap-3">
             <Button

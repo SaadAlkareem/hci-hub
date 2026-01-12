@@ -84,7 +84,7 @@ export async function PATCH(
 
     // Validate dependencies if being updated
     if (updates.dependencies && updates.dependencies.length > 0) {
-      const dependencyIds = updates.dependencies.map(dep => dep.story_id)
+      const dependencyIds = updates.dependencies
 
       // Prevent self-references
       if (dependencyIds.includes(storyId)) {
@@ -103,7 +103,17 @@ export async function PATCH(
       }
 
       if (!dependentStories || dependentStories.length !== dependencyIds.length) {
-        return errorResponse('One or more dependency stories not found', 400)
+        const foundIds = dependentStories?.map(s => s.id) || []
+        const missingIds = dependencyIds.filter(id => !foundIds.includes(id))
+        console.error('Dependency validation failed:', {
+          requestedIds: dependencyIds,
+          foundIds,
+          missingIds
+        })
+        return errorResponse(
+          `One or more dependency stories not found. Missing IDs: ${missingIds.join(', ')}`,
+          400
+        )
       }
 
       const invalidDeps = dependentStories.filter(story => story.project_id !== projectId)

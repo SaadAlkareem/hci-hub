@@ -1,4 +1,5 @@
 import React from 'react'
+import { getSupabaseUrl } from "@/lib/env"
 import { Wireframe } from '@/lib/types/database'
 import { FileText, Calendar } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -15,7 +16,7 @@ export function WireframeViewer({ wireframe, viewerRef, actions }: WireframeView
   // Supabase Storageの公開URLを構築
   // 環境変数 NEXT_PUBLIC_SUPABASE_URL が設定されている前提です
   const getStorageUrl = (path: string) => {
-    const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const baseUrl = getSupabaseUrl()
     if (!baseUrl) return ''
     return `${baseUrl}/storage/v1/object/public/wireframes/${path}`
   }
@@ -95,6 +96,7 @@ export function WireframeViewer({ wireframe, viewerRef, actions }: WireframeView
             className="w-full h-full min-h-[600px] rounded shadow-lg bg-card border-0"
             allowFullScreen
             title={wireframe.title}
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
           />
         )}
       </div>

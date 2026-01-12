@@ -121,6 +121,7 @@ export default function UserJourneyMapDetailPage() {
         }}
         onJourneyMapChange={(updatedMap) => setCurrentJourneyMap(updatedMap)}
         onEditingChange={(editing) => setIsEditing(editing)}
+        isEditing={isEditing}
         hideTopEditButton={true}
         actions={
           !isEditing && (

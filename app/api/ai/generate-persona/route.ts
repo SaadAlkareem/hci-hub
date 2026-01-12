@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getOpenAIKey } from "@/lib/env"
 import { z } from "zod"
 
 /* ---------------------------- ZOD SCHEMA ---------------------------- */
@@ -73,7 +74,7 @@ const userPrompt = (name: string, role: string) =>
 
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.OPENAI_API_KEY
+    const apiKey = getOpenAIKey()
     if (!apiKey)
       return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 500 })
 

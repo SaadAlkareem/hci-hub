@@ -108,6 +108,7 @@ export default function UserStoriesPage() {
     if (!selectedStory) return;
 
     const updateData: UpdateUserStoryInput = {
+      dependencies: values.dependencies,
       ...(values.title !== undefined && { title: values.title }),
       ...(values.user_role !== undefined && { user_role: values.user_role }),
       ...(values.action !== undefined && { action: values.action }),
@@ -126,10 +127,9 @@ export default function UserStoriesPage() {
       ...(values.story_points !== undefined && {
         story_points: values.story_points,
       }),
-      ...(values.dependencies !== undefined && {
-        dependencies: values.dependencies,
+      ...(values.generation_method !== undefined && {
+        generation_method: values.generation_method,
       }),
-      generation_method: values.generation_method,
     };
 
     await updateMutation.mutateAsync({

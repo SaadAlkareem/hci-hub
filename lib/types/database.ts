@@ -57,6 +57,34 @@ export interface ProjectWithMembers extends Project {
   members?: ProjectMemberWithProfile[]
 }
 
+// Project Invitation types
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'revoked'
+
+export interface ProjectInvitation {
+  id: string
+  project_id: string
+  inviter_id: string
+  invitee_email: string
+  token: string
+  status: InvitationStatus
+  role: MemberRole
+  invited_at: string
+  expires_at: string
+  accepted_at: string | null
+  created_at: string
+  updated_at: string
+  message: string | null
+  project_name: string | null
+  project_description: string | null
+  inviter_name: string | null
+  inviter_email: string | null
+}
+
+export interface ProjectInvitationWithInviter extends ProjectInvitation {
+  inviter: Profile
+  project?: Project
+}
+
 // Persona type
 export interface Persona {
   id: string               // uuid
@@ -100,12 +128,6 @@ export interface Persona {
 export type UserStoryPriority = 'low' | 'medium' | 'high' | 'critical'
 export type UserStoryStatus = 'backlog' | 'in_progress' | 'done'
 export type GenerationMethod = 'manual' | 'ai_generated'
-export type DependencyType = 'blocks' | 'requires' | 'relates_to'
-
-export interface Dependency {
-  story_id: string
-  type: DependencyType
-}
 
 export interface UserStory {
   id: string
@@ -121,7 +143,7 @@ export interface UserStory {
   status?: UserStoryStatus | null
   story_points?: number | null
   generation_method: GenerationMethod
-  dependencies: Dependency[]
+  dependencies: string[]
   created_at: string
   updated_at: string
   created_by: string
@@ -286,6 +308,54 @@ export interface UpdateUserJourneyMapData {
 
 // --- End of User Journey Map Types ---
 
+// --- Notification Types ---
+
+export type EntityType = 'journey_map' | 'persona' | 'user_story' | 'prototype' | 'mockup' | 'wireframe'
+export type NotificationAction = 'created' | 'updated' | 'deleted'
+
+export interface Notification {
+  id: string
+  user_id: string
+  creator_id: string
+  project_id: string
+  entity_type: EntityType
+  entity_count: number
+  action: NotificationAction
+  created_at: string
+  read: boolean
+  entity_id: string | null
+  entity_name: string | null
+}
+
+// Extended notification with denormalized data for display
+export interface NotificationWithDetails extends Notification {
+  creator_name: string
+  project_name: string
+}
+
+// --- End of Notification Types ---
+
+// --- UX Vision Types ---
+
+export interface UXVision {
+  id: string
+  project_id: string
+  vision: string
+  created_at: string
+  updated_at: string
+  created_by: string
+}
+
+export type CreateUXVisionData = {
+  vision: string
+}
+
+export type UpdateUXVisionData = {
+  vision?: string
+}
+
+// --- End of UX Vision Types ---
+
 export type Database = {
   public: {
     Tables: {
@@ -304,6 +374,11 @@ export type Database = {
         Insert: Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<ProjectMember, 'id' | 'created_at' | 'updated_at'>>
       }
+      project_invitations: {
+        Row: ProjectInvitation
+        Insert: Omit<ProjectInvitation, 'id' | 'created_at' | 'updated_at' | 'invited_at' | 'accepted_at' | 'project_name' | 'project_description' | 'inviter_name' | 'inviter_email'>
+        Update: Partial<Omit<ProjectInvitation, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'invitee_email' | 'token' | 'inviter_id'>>
+      }
       personas: {
         Row: Persona
         Insert: Omit<Persona, 'id' | 'created_at' | 'updated_at'>
@@ -315,7 +390,7 @@ export type Database = {
           description?: string | null
           priority_order?: number
           generation_method?: GenerationMethod
-          dependencies?: Dependency[]
+          dependencies?: string[]
         }
         Update: Partial<Omit<UserStory, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>
       }
@@ -341,6 +416,16 @@ export type Database = {
         Row: UserJourneyMapTimeline;
         Insert: Omit<UserJourneyMapTimeline, 'id' | 'created_at'>;
         Update: Partial<Omit<UserJourneyMapTimeline, 'id' | 'created_at' | 'journey_map_id'>>;
+      }
+      notifications: {
+        Row: Notification;
+        Insert: Omit<Notification, 'id' | 'created_at'>;
+        Update: Partial<Omit<Notification, 'id' | 'created_at' | 'user_id' | 'creator_id' | 'project_id'>>;
+      }
+      ux_visions: {
+        Row: UXVision;
+        Insert: Omit<UXVision, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<UXVision, 'id' | 'created_at' | 'updated_at' | 'project_id' | 'created_by'>>;
       }
     }
   }
