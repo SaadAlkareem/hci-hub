@@ -25,7 +25,12 @@
       "Bash(GIT_EDITOR=true git rebase:*)",
       "Bash(git reset:*)",
       "Bash(npx eslint:*)",
-      "Bash(timeout 30 npm run dev:*)"
+      "Bash(timeout 30 npm run dev:*)",
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(python create_poster.py:*)",
+      "Bash(dir \"C:\\\\Users\\\\Saturn\\\\Desktop\\\\Studium\\\\Master\\\\ws_25_26\\\\project\\\\hci-hub\\\\presentation\\\\*.pptx\")",
+      "Bash(python create_graphics.py:*)"
     ],
     "deny": [],
     "ask": []
