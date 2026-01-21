@@ -1,9 +1,16 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { PenLine, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useAIKey } from "@/lib/contexts/AIKeyContext";
 
 export type GenerationMode = "manual" | "ai";
 
@@ -18,7 +25,9 @@ export function GenerationModeToggle({
   onChange,
   disabled = false,
 }: GenerationModeToggleProps) {
+  const { hasAIKey } = useAIKey();
   const [currentMode, setCurrentMode] = useState("manual");
+  const aiDisabled = disabled || !hasAIKey;
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -76,42 +85,55 @@ export function GenerationModeToggle({
         </button>
 
         {/* AI Mode */}
-        <button
-          type="button"
-          onClick={() => {
-            onChange("ai");
-            setCurrentMode("ai");
-          }}
-          disabled={disabled}
-          className={cn(
-            "relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
-            "hover:bg-muted/50",
-            value === "ai"
-              ? "border-primary bg-primary/5"
-              : "border-border bg-card",
-            disabled && "opacity-50 cursor-not-allowed"
-          )}
-        >
-          <Sparkles
-            className={cn(
-              "h-6 w-6",
-              value === "ai" ? "text-primary" : "text-muted-foreground"
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span tabIndex={!hasAIKey ? 0 : undefined} className="block">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange("ai");
+                    setCurrentMode("ai");
+                  }}
+                  disabled={aiDisabled}
+                  className={cn(
+                    "relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all w-full",
+                    "hover:bg-muted/50",
+                    value === "ai"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-card",
+                    aiDisabled && "opacity-50 cursor-not-allowed"
+                  )}
+                >
+                  <Sparkles
+                    className={cn(
+                      "h-6 w-6",
+                      value === "ai" ? "text-primary" : "text-muted-foreground"
+                    )}
+                  />
+                  <div className="text-center">
+                    <div
+                      className={cn(
+                        "text-sm font-medium",
+                        value === "ai" ? "text-primary" : "text-foreground"
+                      )}
+                    >
+                      AI Generated
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Describe your story
+                    </div>
+                  </div>
+                </button>
+              </span>
+            </TooltipTrigger>
+            {!hasAIKey && (
+              <TooltipContent>
+                <p>Add your OpenAI API key in Settings to use AI features</p>
+              </TooltipContent>
             )}
-          />
-          <div className="text-center">
-            <div
-              className={cn(
-                "text-sm font-medium",
-                value === "ai" ? "text-primary" : "text-foreground"
-              )}
-            >
-              AI Generated
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Describe your story
-            </div>
-          </div>
-        </button>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       {/* Mode Description */}

@@ -6,7 +6,14 @@ import { FeatureFormDialog } from '@/components/shared/FeatureFormDialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { Sparkles } from 'lucide-react'
+import { useAIKey } from '@/lib/contexts/AIKeyContext'
 import { useCreatePersona } from '@/lib/hooks/use-personas'
 import { LoadingProgress, type LoadingStep } from '@/components/shared/LoadingProgress'
 
@@ -23,6 +30,7 @@ export function PersonaFormDialog({
   projectId,
   onSuccess,
 }: PersonaFormDialogProps) {
+  const { hasAIKey } = useAIKey()
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
   const [aiLoading, setAiLoading] = useState(false)
@@ -179,21 +187,36 @@ export function PersonaFormDialog({
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant={generateWithAI ? "default" : "outline"}
-              size="sm"
-              onClick={() => setGenerateWithAI(!generateWithAI)}
-              disabled={isLoading}
-              className="h-8 px-3 gap-1.5"
-              title={generateWithAI
-                ? "AI Mode Active: AI will generate complete persona details"
-                : "AI Mode Off: Create persona manually with basic fields"
-              }
-            >
-              <Sparkles className={`h-3.5 w-3.5 ${generateWithAI ? 'text-purple-400' : ''}`} />
-              <span className="text-xs">AI Generate</span>
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span tabIndex={!hasAIKey ? 0 : undefined}>
+                    <Button
+                      type="button"
+                      variant={generateWithAI ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setGenerateWithAI(!generateWithAI)}
+                      disabled={isLoading || !hasAIKey}
+                      className="h-8 px-3 gap-1.5"
+                      title={!hasAIKey
+                        ? undefined
+                        : generateWithAI
+                          ? "AI Mode Active: AI will generate complete persona details"
+                          : "AI Mode Off: Create persona manually with basic fields"
+                      }
+                    >
+                      <Sparkles className={`h-3.5 w-3.5 ${generateWithAI ? 'text-purple-400' : ''}`} />
+                      <span className="text-xs">AI Generate</span>
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                {!hasAIKey && (
+                  <TooltipContent>
+                    <p>Add your OpenAI API key in Settings to use AI features</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
           {/* Loading Progress Indicator */}

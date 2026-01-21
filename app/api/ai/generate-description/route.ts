@@ -1,7 +1,7 @@
 // File: app/api/ai/generate-description/route.ts
 
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getUserApiKey } from '@/lib/ai/get-user-api-key'
 
 /**
  * @method POST
@@ -24,30 +24,24 @@ import { createClient } from '@/lib/supabase/server'
  */
 export async function POST(request: Request) {
   try {
-    // 1. Authenticate user
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    // 1. Authenticate user and get API key
+    const { apiKey, error: keyError, userId } = await getUserApiKey()
 
-    if (!user) {
+    if (!userId) {
       return NextResponse.json(
         { error: 'Authentication required', code: 'UNAUTHORIZED' },
         { status: 401 }
       )
     }
 
-    // 2. Get API key from environment
-    const apiKey = process.env.OPENAI_API_KEY
     if (!apiKey) {
-      console.error('OPENAI_API_KEY is not set in environment variables')
       return NextResponse.json(
-        { error: 'AI service not configured', code: 'AI_SERVICE_ERROR' },
-        { status: 500 }
+        { error: keyError || 'API key not configured', code: 'NO_API_KEY' },
+        { status: 401 }
       )
     }
 
-    // 3. Parse and validate request body
+    // 2. Parse and validate request body
     const { projectName, currentDescription } = await request.json()
 
     // Validate project name

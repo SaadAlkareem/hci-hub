@@ -21,6 +21,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { NotificationBell } from '@/components/notifications'
+import { SettingsSheet } from '@/components/features/settings'
+import { AIKeyProvider } from '@/lib/contexts/AIKeyContext'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -95,27 +97,29 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className={`shadow-md border-b border-border bg-card`}>
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold">
-                <span className="text-primary">HCI</span> Hub
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Hello, {profile.full_name}!
-            </p>
+    <AIKeyProvider>
+      <div className="min-h-screen bg-background">
+        <header className={`shadow-md border-b border-border bg-card`}>
+          <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold">
+                  <span className="text-primary">HCI</span> Hub
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Hello, {profile.full_name}!
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <SettingsSheet />
+              <NotificationBell />
+              <Button onClick={handleLogout}>
+                Logout
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <NotificationBell />
-            <Button onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="container mx-auto px-4 py-8">
+        <main className="container mx-auto px-4 py-8">
         <ProjectDashboard
           projects={data?.projects || []}
           isLoading={projectsLoading}
@@ -171,5 +175,6 @@ export default function DashboardPage() {
         </AlertDialog>
       </main>
     </div>
+    </AIKeyProvider>
   )
 }

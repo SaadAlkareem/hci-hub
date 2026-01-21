@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { successResponse, errorResponse } from "@/lib/utils/api";
 import { generateUserStorySchema } from "@/lib/validations/user-story";
+import { getUserApiKey } from "@/lib/ai/get-user-api-key";
 import {
   generateUserStory,
   storyToInput,
@@ -22,16 +23,23 @@ type RouteContext = {
 export async function POST(request: NextRequest, context: RouteContext) {
   try {
     const { id: projectId } = await context.params;
-    const supabase = await createClient();
 
-    // Verify authentication
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user) {
+    // Get user's API key
+    const { apiKey, error: keyError, userId } = await getUserApiKey();
+
+    if (!userId) {
       return errorResponse("Unauthorized", 401);
     }
+
+    if (!apiKey) {
+      return errorResponse(
+        keyError ||
+          "API key not configured. Please add your OpenAI API key in Settings.",
+        401,
+      );
+    }
+
+    const supabase = await createClient();
 
     // Parse request body
     const body = await request.json();
@@ -44,7 +52,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         `Invalid request body: ${parseResult.error.issues
           .map((e) => `${e.path.join(".")}: ${e.message}`)
           .join(", ")}`,
-        400
+        400,
       );
     }
 
@@ -67,6 +75,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       generatedStory = await generateUserStory({
         description,
         projectId,
+        apiKey,
       });
     } catch (aiError) {
       console.error("AI generation error:", aiError);
@@ -90,12 +99,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
         ...userStoryInput,
         generation_method: "ai_generated",
       },
-      200
+      200,
     );
   } catch (error) {
     console.error(
       "Unexpected error in POST /api/projects/[projectId]/user-stories/generate:",
-      error
+      error,
     );
     return errorResponse("Internal server error", 500);
   }

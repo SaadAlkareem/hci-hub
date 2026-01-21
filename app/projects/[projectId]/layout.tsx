@@ -1,4 +1,5 @@
 import { ProjectProvider } from '@/lib/contexts/ProjectContext'
+import { AIKeyProvider } from '@/lib/contexts/AIKeyContext'
 import { ProjectSidebar } from '@/components/layouts/ProjectSidebar'
 
 export default async function ProjectLayout({
@@ -11,13 +12,15 @@ export default async function ProjectLayout({
   const { projectId } = await params
 
   return (
-    <ProjectProvider projectId={projectId}>
-      <div className="flex h-screen">
-        <ProjectSidebar />
-        <main className="flex-1 overflow-auto">
-          {children}
-        </main>
-      </div>
-    </ProjectProvider>
+    <AIKeyProvider>
+      <ProjectProvider projectId={projectId}>
+        <div className="flex h-screen">
+          <ProjectSidebar />
+          <main className="flex-1 overflow-auto">
+            {children}
+          </main>
+        </div>
+      </ProjectProvider>
+    </AIKeyProvider>
   )
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getOpenAIKey } from "@/lib/env"
+import { getUserApiKey } from "@/lib/ai/get-user-api-key"
 import { z } from "zod"
 
 /* ---------------------------- ZOD SCHEMA ---------------------------- */
@@ -74,9 +74,22 @@ const userPrompt = (name: string, role: string) =>
 
 export async function POST(request: Request) {
   try {
-    const apiKey = getOpenAIKey()
-    if (!apiKey)
-      return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 500 })
+    // Get user's API key
+    const { apiKey, error: keyError, userId } = await getUserApiKey()
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Authentication required", code: "UNAUTHORIZED" },
+        { status: 401 }
+      )
+    }
+
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: keyError || "API key not configured", code: "NO_API_KEY" },
+        { status: 401 }
+      )
+    }
 
     const { name, role } = await request.json()
     if (!name || !role)

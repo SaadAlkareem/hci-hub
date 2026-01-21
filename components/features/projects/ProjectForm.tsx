@@ -6,7 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Sparkles } from "lucide-react"
 
+import { useAIKey } from "@/lib/contexts/AIKeyContext"
 import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -102,6 +109,7 @@ export function ProjectForm({
   isLoading = false,
 }: ProjectFormProps) {
   const isEditMode = !!project
+  const { hasAIKey } = useAIKey()
 
   // AI generation states
   const [isGenerating, setIsGenerating] = React.useState(false)
@@ -220,20 +228,33 @@ export function ProjectForm({
             <FormItem>
               <div className="flex items-center justify-between mb-2">
                 <FormLabel>Description</FormLabel>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleEnhanceWithAI}
-                  disabled={isGenerating || isLoading}
-                  className="h-7 px-2 gap-1"
-                  aria-label="Enhance project description with AI"
-                >
-                  <Sparkles className={`h-3.5 w-3.5 ${isGenerating ? 'animate-pulse' : ''}`} />
-                  <span className="text-xs">
-                    {isGenerating ? 'Generating with AI...' : 'AI Optimize'}
-                  </span>
-                </Button>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span tabIndex={!hasAIKey ? 0 : undefined}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleEnhanceWithAI}
+                          disabled={isGenerating || isLoading || !hasAIKey}
+                          className="h-7 px-2 gap-1"
+                          aria-label="Enhance project description with AI"
+                        >
+                          <Sparkles className={`h-3.5 w-3.5 ${isGenerating ? 'animate-pulse' : ''}`} />
+                          <span className="text-xs">
+                            {isGenerating ? 'Generating with AI...' : 'AI Optimize'}
+                          </span>
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    {!hasAIKey && (
+                      <TooltipContent>
+                        <p>Add your OpenAI API key in Settings to use AI features</p>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </TooltipProvider>
               </div>
               <FormControl>
                 <Textarea
