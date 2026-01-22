@@ -55,6 +55,6 @@ Once the image is loaded, you can run the Docker image with the following comman
 ```bash
 docker run -d \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e API_KEY_ENCRYPTION_SECRET="ENCRYPTION_KEY" \
   ghcr.io/saadalkareem/hci-hub:latest
 ```

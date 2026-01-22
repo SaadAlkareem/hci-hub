@@ -24,6 +24,7 @@ import { usePersonas, useDeletePersona } from '@/lib/hooks/use-personas'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
 import { usePageState } from '@/lib/hooks/use-page-state'
+import { useUserJourneyMaps } from '@/lib/hooks/use-user-journey-maps'
 
 export default function PersonasPage() {
   const { project, isLoading: isLoadingProject } = useCurrentProject()
@@ -41,6 +42,7 @@ export default function PersonasPage() {
 
   // Use TanStack Query hooks for data fetching and mutations
   const { data: personas, isLoading, error } = usePersonas(project?.id || '')
+  const { data: journeyMaps } = useUserJourneyMaps(project?.id || '')
   const deleteMutation = useDeletePersona(project?.id || '')
 
   // Use pagination hook with 12 items per page
@@ -57,6 +59,11 @@ export default function PersonasPage() {
       updateState({ page: pagination.currentPage.toString() })
     }
   }, [pagination.currentPage])
+
+  // Get journey maps that use the selected persona
+  const affectedJourneyMaps = selectedPersona
+    ? (journeyMaps || []).filter(map => map.persona_id === selectedPersona.id)
+    : []
 
   const handleDelete = async () => {
     if (!selectedPersona) return
@@ -155,8 +162,24 @@ export default function PersonasPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Persona</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.
+            <AlertDialogDescription className="space-y-2">
+              <p>Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.</p>
+              {affectedJourneyMaps.length > 0 && (
+                <div className="mt-3 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+                  <p className="font-semibold text-destructive">⚠️ Warning</p>
+                  <p className="text-destructive">
+                    This persona is used in {affectedJourneyMaps.length} user journey {affectedJourneyMaps.length === 1 ? 'map' : 'maps'}:
+                  </p>
+                  <ul className="mt-2 ml-4 list-disc text-destructive text-sm">
+                    {affectedJourneyMaps.map(map => (
+                      <li key={map.id}>{map.title}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-destructive font-medium">
+                    {affectedJourneyMaps.length === 1 ? 'This journey map' : 'These journey maps'} will also be deleted.
+                  </p>
+                </div>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

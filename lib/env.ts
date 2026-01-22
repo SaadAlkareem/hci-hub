@@ -19,6 +19,7 @@ function isServerBuildContext(): boolean {
   return !hasAnyEnvVars;
 }
 
+// only used in the old get api key so probably can be deleted too
 /**
  * Server-side env getter with fallback for Docker builds
  */
@@ -31,7 +32,7 @@ function getServerEnv(key: string, fallback: string): string {
   }
 
   // In production/Docker, log warning but allow fallback
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     console.warn(`Missing environment variable: ${key}, using fallback`);
     return fallback;
   }
@@ -39,8 +40,8 @@ function getServerEnv(key: string, fallback: string): string {
   // In development, throw error to alert developer
   throw new Error(
     `Missing environment variable: ${key}\n` +
-    `- For local dev: Add to .env.local\n` +
-    `- For Docker: Pass via docker run -e ${key}=...`
+      `- For local dev: Add to .env.local\n` +
+      `- For Docker: Pass via docker run -e ${key}=...`,
   );
 }
 
@@ -67,6 +68,7 @@ export function getSupabaseAnonKey(): string {
   return key.replace(/\s/g, "");
 }
 
+// Probably not being used anymore
 /**
  * Gets OpenAI API Key (server-side only)
  */
@@ -79,4 +81,25 @@ export function getOpenAIKey(): string {
   // Remove any whitespace/newlines that may have been introduced
   // API keys must be continuous strings without any whitespace
   return key.replace(/\s/g, "");
+}
+
+/**
+ * Gets API Key Encryption Secret (server-side only)
+ * Used for encrypting user API keys stored in database
+ */
+export function getEncryptionSecret(): string {
+  if (typeof window !== "undefined") {
+    throw new Error(
+      "API_KEY_ENCRYPTION_SECRET should not be accessed in browser!",
+    );
+  }
+
+  const secret = process.env.API_KEY_ENCRYPTION_SECRET;
+  if (!secret) {
+    throw new Error(
+      "API_KEY_ENCRYPTION_SECRET is not set.\n" +
+        "Generate with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    );
+  }
+  return secret;
 }

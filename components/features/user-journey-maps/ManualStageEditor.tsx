@@ -142,15 +142,12 @@ export function ManualStageEditor({ stages, onChange, disabled = false }: Manual
 
                   {expandedStage === stageIndex && (
                     <div className="space-y-4 pl-6">
-                      {/* Stage Name */}
+                      {/* Stage Name - Read Only */}
                       <div className="space-y-2">
-                        <Label>Stage Name *</Label>
-                        <Input
-                          value={stage.name}
-                          onChange={(e) => updateStage(stageIndex, { name: e.target.value })}
-                          placeholder="e.g., Awareness, Consideration, Purchase"
-                          disabled={disabled}
-                        />
+                        <Label>Stage Name</Label>
+                        <div className="px-3 py-2 bg-muted rounded-md text-sm font-medium">
+                          {stage.name}
+                        </div>
                       </div>
 
                       {/* Description */}
