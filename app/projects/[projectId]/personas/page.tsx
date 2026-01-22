@@ -166,7 +166,7 @@ export default function PersonasPage() {
               <p>Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.</p>
               {affectedJourneyMaps.length > 0 && (
                 <div className="mt-3 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
-                  <p className="font-semibold text-destructive">⚠️ Warning:</p>
+                  <p className="font-semibold text-destructive">⚠️ Warning</p>
                   <p className="text-destructive">
                     This persona is used in {affectedJourneyMaps.length} user journey {affectedJourneyMaps.length === 1 ? 'map' : 'maps'}:
                   </p>
