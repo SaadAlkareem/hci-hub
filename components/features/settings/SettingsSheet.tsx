@@ -196,86 +196,87 @@ export function SettingsSheet() {
                   )}
                 </div>
 
-                {/* API Key Form */}
-                <div className="space-y-3">
-                  <Label htmlFor="api-key" className="text-sm">
-                    {hasAIKey ? 'Update API Key' : 'API Key'}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="api-key"
-                      type={showKey ? 'text' : 'password'}
-                      placeholder="sk-proj-..."
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      className="pr-10 font-mono text-sm"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowKey(!showKey)}
-                    >
-                      {showKey ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Get your API key from{' '}
-                    <a
-                      href="https://platform.openai.com/api-keys"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary underline hover:no-underline"
-                    >
-                      platform.openai.com
-                    </a>
-                  </p>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex gap-2">
-                  <Button
-                    onClick={handleSaveKey}
-                    disabled={!apiKey.trim() || isSaving}
-                    className="flex-1"
-                  >
-                    {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    {hasAIKey ? 'Update Key' : 'Save Key'}
-                  </Button>
-
-                  {hasAIKey && (
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="icon" disabled={isRemoving}>
-                          {isRemoving ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                {hasAIKey ? (
+                  /* Delete Button when key exists */
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="outline" className="w-full" disabled={isRemoving}>
+                        {isRemoving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                        )}
+                        Remove API Key
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove API Key?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will disable all AI features until you add a new key.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleRemoveKey}>
+                          Remove
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                ) : (
+                  /* API Key Form when no key exists */
+                  <>
+                    <div className="space-y-3">
+                      <Label htmlFor="api-key" className="text-sm">
+                        API Key
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="api-key"
+                          type={showKey ? 'text' : 'password'}
+                          placeholder="sk-proj-..."
+                          value={apiKey}
+                          onChange={(e) => setApiKey(e.target.value)}
+                          className="pr-10 font-mono text-sm"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                          onClick={() => setShowKey(!showKey)}
+                        >
+                          {showKey ? (
+                            <EyeOff className="h-4 w-4 text-muted-foreground" />
                           ) : (
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Eye className="h-4 w-4 text-muted-foreground" />
                           )}
                         </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Remove API Key?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will disable all AI features until you add a new key.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={handleRemoveKey}>
-                            Remove
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  )}
-                </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Get your API key from{' '}
+                        <a
+                          href="https://platform.openai.com/api-keys"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary underline hover:no-underline"
+                        >
+                          platform.openai.com
+                        </a>
+                      </p>
+                    </div>
+
+                    <Button
+                      onClick={handleSaveKey}
+                      disabled={!apiKey.trim() || isSaving}
+                      className="w-full"
+                    >
+                      {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                      Add API Key
+                    </Button>
+                  </>
+                )}
               </div>
             )}
           </div>

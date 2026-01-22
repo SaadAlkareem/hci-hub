@@ -154,7 +154,7 @@ export function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {hasAIKey ? (
-            // Key exists - show masked key and options to update/remove
+            // Key exists - show masked key and delete option only
             <div className="space-y-4">
               <div className="flex items-center gap-3 p-3 bg-muted rounded-md">
                 <Key className="h-4 w-4 text-green-600" />
@@ -162,72 +162,33 @@ export function SettingsPage() {
                 <span className="text-xs text-green-600 ml-auto">Active</span>
               </div>
 
-              <div className="flex gap-3">
-                <div className="flex-1 space-y-2">
-                  <Label htmlFor="new-api-key">Update API Key</Label>
-                  <div className="relative">
-                    <Input
-                      id="new-api-key"
-                      type={showKey ? 'text' : 'password'}
-                      placeholder="sk-..."
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      className="pr-10"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowKey(!showKey)}
-                    >
-                      {showKey ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <Button
-                  onClick={handleSaveKey}
-                  disabled={!apiKey.trim() || isSaving}
-                >
-                  {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Update Key
-                </Button>
-
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" disabled={isRemoving}>
-                      {isRemoving ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Trash2 className="h-4 w-4 mr-2" />
-                      )}
-                      Remove Key
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Remove API Key?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will disable all AI features until you add a new key.
-                        You can add a new key at any time.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleRemoveKey}>
-                        Remove
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" disabled={isRemoving}>
+                    {isRemoving ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                    )}
+                    Remove API Key
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remove API Key?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will disable all AI features until you add a new key.
+                      You can add a new key at any time.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleRemoveKey}>
+                      Remove
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           ) : (
             // No key - show input to add
@@ -285,7 +246,7 @@ export function SettingsPage() {
                 disabled={!apiKey.trim() || isSaving}
               >
                 {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Save API Key
+                Add API Key
               </Button>
             </div>
           )}
