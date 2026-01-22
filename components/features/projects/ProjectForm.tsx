@@ -174,12 +174,22 @@ export function ProjectForm({
         }),
       })
 
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Failed to generate description')
+      // Try to parse JSON, but don't assume it always exists
+      let data: { description?: string; error?: string; message?: string } | null = null
+      try {
+        data = await response.json()
+      } catch {
+        // ignore parse errors; we'll handle via response.ok
       }
 
-      const data = await response.json()
+      if (!response.ok) {
+        const errorMessage = data?.message || data?.error || `Request failed (${response.status})`
+        throw new Error(errorMessage)
+      }
+
+      if (!data?.description) {
+        throw new Error('No description returned from AI')
+      }
 
       // Update form field with generated description
       form.setValue('description', data.description, { shouldValidate: true })

@@ -79,7 +79,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
       });
     } catch (aiError) {
       console.error("AI generation error:", aiError);
-      return errorResponse("Failed to generate user story", 500);
+      const errorMessage =
+        aiError instanceof Error
+          ? aiError.message
+          : "Failed to generate user story";
+      return errorResponse(errorMessage, 500);
     }
 
     // Validate generated story

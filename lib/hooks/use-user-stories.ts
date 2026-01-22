@@ -29,7 +29,7 @@ export const userStoryKeys = {
 // API Functions
 async function fetchUserStories(
   projectId: string,
-  params: Partial<GetUserStoriesQuery> = {}
+  params: Partial<GetUserStoriesQuery> = {},
 ) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -39,7 +39,7 @@ async function fetchUserStories(
   });
 
   const res = await fetch(
-    `/api/projects/${projectId}/user-stories?${searchParams.toString()}`
+    `/api/projects/${projectId}/user-stories?${searchParams.toString()}`,
   );
   if (!res.ok) {
     throw new Error("Failed to fetch user stories");
@@ -91,7 +91,7 @@ async function createUserStory(projectId: string, input: CreateUserStoryInput) {
 async function updateUserStory(
   projectId: string,
   storyId: string,
-  input: UpdateUserStoryInput
+  input: UpdateUserStoryInput,
 ) {
   console.log("input passed to the upadate user story: ", input);
   const res = await fetch(
@@ -100,7 +100,7 @@ async function updateUserStory(
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
-    }
+    },
   );
 
   if (!res.ok) {
@@ -122,7 +122,7 @@ async function deleteUserStory(projectId: string, storyId: string) {
     `/api/projects/${projectId}/user-stories/${storyId}`,
     {
       method: "DELETE",
-    }
+    },
   );
 
   if (!res.ok) {
@@ -141,7 +141,7 @@ async function deleteUserStory(projectId: string, storyId: string) {
 
 async function generateUserStory(
   projectId: string,
-  input: GenerateUserStoryInput
+  input: GenerateUserStoryInput,
 ) {
   const res = await fetch(`/api/projects/${projectId}/user-stories/generate`, {
     method: "POST",
@@ -149,25 +149,35 @@ async function generateUserStory(
     body: JSON.stringify(input),
   });
 
-  if (!res.ok) {
-    const errorData: ApiResponse<null> = await res.json();
-    throw new Error(
-      errorData.error?.message || "Failed to generate user story"
-    );
+  // Try to parse JSON, but don't assume it always exists
+  let data: ApiResponse<UserStory> | null = null;
+  try {
+    data = await res.json();
+  } catch {
+    // ignore parse errors; we'll handle via res.ok
   }
 
-  const data: ApiResponse<UserStory> = await res.json();
+  if (!res.ok) {
+    //aiData?.message || aiData?.error || `Request failed (${aiResponse.status})`;
+    const errorMessage =
+      data?.error?.message || `Failed to generate user story (${res.status})`;
+    throw new Error(errorMessage);
+  }
 
-  if (data.error) {
+  if (data?.error) {
     throw new Error(data.error.message);
   }
 
-  return data.data!;
+  if (!data?.data) {
+    throw new Error("No user story data returned from server");
+  }
+
+  return data.data;
 }
 
 async function reorderUserStories(
   projectId: string,
-  input: ReorderUserStoriesInput
+  input: ReorderUserStoriesInput,
 ) {
   const res = await fetch(`/api/projects/${projectId}/user-stories/reorder`, {
     method: "PATCH",
@@ -178,7 +188,7 @@ async function reorderUserStories(
   if (!res.ok) {
     const errorData: ApiResponse<null> = await res.json();
     throw new Error(
-      errorData.error?.message || "Failed to reorder user stories"
+      errorData.error?.message || "Failed to reorder user stories",
     );
   }
 
@@ -200,10 +210,10 @@ interface DependencyResponse {
 
 async function fetchStoryDependencies(
   projectId: string,
-  storyId: string
+  storyId: string,
 ): Promise<DependencyResponse> {
   const res = await fetch(
-    `/api/projects/${projectId}/user-stories/${storyId}/dependencies`
+    `/api/projects/${projectId}/user-stories/${storyId}/dependencies`,
   );
 
   if (!res.ok) {
@@ -225,7 +235,7 @@ async function fetchStoryDependencies(
 export function useUserStories(
   projectId: string,
   filters: Partial<GetUserStoriesQuery> = {},
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: userStoryKeys.list(projectId, filters),
@@ -278,7 +288,7 @@ export function useUpdateUserStory(projectId: string) {
 
       // Snapshot the previous value
       const previousStory = queryClient.getQueryData(
-        userStoryKeys.detail(projectId, storyId)
+        userStoryKeys.detail(projectId, storyId),
       );
 
       // Optimistically update to the new value
@@ -287,7 +297,7 @@ export function useUpdateUserStory(projectId: string) {
         (old: UserStory | undefined) => {
           if (!old) return old;
           return { ...old, ...data };
-        }
+        },
       );
 
       return { previousStory };
@@ -296,7 +306,7 @@ export function useUpdateUserStory(projectId: string) {
       // Update the specific user story in cache with server response
       queryClient.setQueryData(
         userStoryKeys.detail(projectId, variables.storyId),
-        data
+        data,
       );
       // Invalidate lists to reflect changes
       queryClient.invalidateQueries({ queryKey: userStoryKeys.lists() });
@@ -313,7 +323,7 @@ export function useUpdateUserStory(projectId: string) {
       if (context?.previousStory) {
         queryClient.setQueryData(
           userStoryKeys.detail(projectId, variables.storyId),
-          context.previousStory
+          context.previousStory,
         );
       }
       toast.error(error.message || "Failed to update user story");
@@ -352,7 +362,7 @@ export function useDeleteUserStory(projectId: string) {
               total: old.pagination.total - 1,
             },
           };
-        }
+        },
       );
 
       // Optimistically remove the deleted story from all other stories' dependencies
@@ -364,7 +374,7 @@ export function useDeleteUserStory(projectId: string) {
             ...old,
             dependencies: old.dependencies.filter((depId) => depId !== storyId),
           };
-        }
+        },
       );
 
       return { previousLists, previousDetails };
@@ -453,7 +463,7 @@ export function useUpdateStoryOrder(projectId: string) {
 
           // Create a map of story ID to new priority_order
           const orderMap = new Map(
-            input.stories.map((s) => [s.id, s.priority_order])
+            input.stories.map((s) => [s.id, s.priority_order]),
           );
 
           // Update and sort items
@@ -471,7 +481,7 @@ export function useUpdateStoryOrder(projectId: string) {
             ...old,
             items: updatedItems,
           };
-        }
+        },
       );
 
       return { previousLists };
@@ -496,7 +506,7 @@ export function useUpdateStoryOrder(projectId: string) {
 export function useStoryDependencies(
   projectId: string,
   storyId: string,
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: userStoryKeys.dependencies(projectId, storyId),
@@ -523,10 +533,10 @@ interface JourneyMapDependenciesResponse {
 
 async function fetchJourneyMapDependencies(
   projectId: string,
-  storyId: string
+  storyId: string,
 ): Promise<JourneyMapDependenciesResponse> {
   const res = await fetch(
-    `/api/projects/${projectId}/user-stories/${storyId}/journey-map-dependencies`
+    `/api/projects/${projectId}/user-stories/${storyId}/journey-map-dependencies`,
   );
 
   if (!res.ok) {
@@ -545,7 +555,7 @@ async function fetchJourneyMapDependencies(
 export function useUserStoryJourneyMapDependencies(
   projectId: string,
   storyId: string,
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: [
@@ -572,7 +582,7 @@ interface IncomingDependenciesResponse {
 
 async function fetchIncomingStoryDependencies(
   projectId: string,
-  storyId: string
+  storyId: string,
 ): Promise<IncomingDependenciesResponse> {
   // Fetch all dependencies and return only incoming ones
   const response = await fetchStoryDependencies(projectId, storyId);
@@ -586,7 +596,7 @@ async function fetchIncomingStoryDependencies(
 export function useUserStoryIncomingDependencies(
   projectId: string,
   storyId: string,
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: [

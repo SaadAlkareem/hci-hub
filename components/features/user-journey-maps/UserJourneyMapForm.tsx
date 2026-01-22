@@ -225,37 +225,65 @@ export function UserJourneyMapForm({
               }),
             });
 
+            // Try to parse JSON, but don't assume it always exists
+            let aiData: {
+              stages?: JourneyStage[];
+              error?: string;
+              message?: string;
+            } | null = null;
+            try {
+              aiData = await aiResponse.json();
+            } catch {
+              // ignore parse errors; we'll handle via aiResponse.ok
+            }
+
             if (!aiResponse.ok) {
+              // Extract error message from response if available
+              const errorMessage =
+                aiData?.message ||
+                aiData?.error ||
+                `Request failed (${aiResponse.status})`;
+
               // Fallback to templates
               stages = getStagesByNames(selectedStages);
-
+              console.log("AI Unavailable errorMessage: ", errorMessage);
               toast({
                 title: "AI Unavailable",
                 description:
+                  errorMessage ||
                   "Using template stages instead. AI credits may be exhausted.",
                 variant: "default",
               });
+              throw new Error(
+                errorMessage ||
+                  "Using template stages instead. AI credits may be exhausted.",
+              );
             } else {
-              const aiData = await aiResponse.json();
-
-              stages = aiData.stages;
+              stages = aiData?.stages || [];
 
               if (!stages || stages.length === 0) {
                 stages = getStagesByNames(selectedStages);
               }
             }
-          } catch {
+          } catch (err) {
             stages = getStagesByNames(selectedStages);
 
+            const errorMessage =
+              err instanceof Error ? err.message : "Unknown error occurred";
+            console.log("AI Error errorMessage: ", errorMessage);
             toast({
               title: "AI Error",
-              description: "Using template stages instead.",
+              description: `Using template stages instead. ${errorMessage}`,
               variant: "default",
             });
+            throw new Error(
+              errorMessage || "AI Error. AI credits may be exhausted.",
+            );
           }
 
           // Step 4: Process stages
           updateProgress(3, "Processing stages...", 75);
+
           await new Promise((resolve) => setTimeout(resolve, 300));
         } else {
           // Use template stages (no AI)

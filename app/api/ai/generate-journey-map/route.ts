@@ -73,22 +73,28 @@ export async function POST(request: Request) {
       );
       clearTimeout(timeoutId);
 
-      if (!aiResponse.ok) {
-        const errorText = await aiResponse.text();
-        console.error("OpenAI API error:", errorText);
+      const aiData = await aiResponse.json();
+
+      // Check if OpenAI returned an error (e.g., quota exceeded, invalid key)
+      if (!aiResponse.ok || aiData.error) {
+        console.error("OpenAI API error:", aiResponse.status, aiData);
         return NextResponse.json(
-          { error: "AI service error", details: errorText },
-          { status: aiResponse.status },
+          {
+            error: "OpenAI request failed",
+            status: aiResponse.status,
+            code: aiData?.error?.code,
+            message: aiData?.error?.message || "Unknown OpenAI error",
+          },
+          { status: 502 },
         );
       }
 
-      const aiData = await aiResponse.json();
       const aiContent = aiData.choices?.[0]?.message?.content;
 
       if (!aiContent) {
         console.error("No content in AI response:", aiData);
         return NextResponse.json(
-          { error: "No response from AI" },
+          { error: "No response from AI", message: "The AI returned an empty response" },
           { status: 500 },
         );
       }

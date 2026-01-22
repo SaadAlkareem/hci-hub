@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import type { CreateUserStoryInput } from "@/lib/validations/user-story";
+import { NextResponse } from "next/server";
 
 /**
  * OpenAI Story Generator Service
@@ -113,10 +114,21 @@ Respond ONLY with valid JSON in this exact structure:
   } catch (error) {
     console.error("OpenAI API error:", error);
 
+    // Handle OpenAI SDK errors with proper error extraction
+    if (error instanceof OpenAI.APIError) {
+      // Extract error details from OpenAI API error
+      const errorCode = error.code || "unknown";
+      const errorMessage = error.message || "Unknown OpenAI error";
+      console.log(`OpenAI error (${errorCode}): ${errorMessage}`);
+      throw new Error(`OpenAI error (${errorCode}): ${errorMessage}`);
+    }
+
     // If OpenAI fails, throw a meaningful error
     if (error instanceof Error) {
+      console.log(`Failed to generate story: ${error.message}`);
       throw new Error(`Failed to generate story: ${error.message}`);
     }
+    console.log("Failed to generate story with AI Fallback");
     throw new Error("Failed to generate story with AI");
   }
 }
