@@ -139,6 +139,8 @@ export const useDeletePersona = (projectId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['personas', projectId] })
+      // Invalidate journey maps cache since persona deletion cascades to journey maps
+      queryClient.invalidateQueries({ queryKey: ['userJourneyMaps', projectId] })
     },
   })
 }
