@@ -19,7 +19,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Users, Plus } from 'lucide-react'
+import { Users, Plus, AlertTriangle, ExternalLink } from 'lucide-react'
+import Link from 'next/link'
 import { usePersonas, useDeletePersona } from '@/lib/hooks/use-personas'
 import { TablePagination } from '@/components/ui/table-pagination'
 import { usePagination } from '@/lib/hooks/use-pagination'
@@ -159,29 +160,64 @@ export default function PersonasPage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Persona</AlertDialogTitle>
-            <AlertDialogDescription className="space-y-2">
-              <p>Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.</p>
-              {affectedJourneyMaps.length > 0 && (
-                <div className="mt-3 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
-                  <p className="font-semibold text-destructive">⚠️ Warning</p>
-                  <p className="text-destructive">
-                    This persona is used in {affectedJourneyMaps.length} user journey {affectedJourneyMaps.length === 1 ? 'map' : 'maps'}:
-                  </p>
-                  <ul className="mt-2 ml-4 list-disc text-destructive text-sm">
-                    {affectedJourneyMaps.map(map => (
-                      <li key={map.id}>{map.title}</li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-destructive font-medium">
-                    {affectedJourneyMaps.length === 1 ? 'This journey map' : 'These journey maps'} will also be deleted.
-                  </p>
-                </div>
-              )}
+            <AlertDialogDescription>
+              Are you sure you want to delete &quot;{selectedPersona?.name}&quot;? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+
+          {/* Journey Map Dependencies Warning */}
+          {affectedJourneyMaps.length > 0 && (
+            <div className="my-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <h4 className="font-semibold text-destructive mb-1">
+                      Cascade Deletion Warning
+                    </h4>
+                    <p className="text-sm text-foreground/90">
+                      Deleting this persona will also permanently delete the following{' '}
+                      {affectedJourneyMaps.length} journey{' '}
+                      {affectedJourneyMaps.length === 1 ? 'map' : 'maps'} that reference it:
+                    </p>
+                  </div>
+
+                  {/* Scrollable List of Journey Maps */}
+                  <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
+                    {affectedJourneyMaps.map((journeyMap) => (
+                      <div
+                        key={journeyMap.id}
+                        className="flex items-center justify-between rounded-md border bg-background p-3 hover:bg-accent/50 transition-colors"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-base truncate">
+                            {journeyMap.title}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            Created {new Date(journeyMap.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <Link
+                          href={`/projects/${project.id}/user-journey-maps`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-3 flex items-center gap-1 text-sm text-primary hover:underline flex-shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          View
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
@@ -189,7 +225,13 @@ export default function PersonasPage() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+              {deleteMutation.isPending ? (
+                'Deleting...'
+              ) : affectedJourneyMaps.length > 0 ? (
+                `Delete Persona & ${affectedJourneyMaps.length} Journey ${affectedJourneyMaps.length === 1 ? 'Map' : 'Maps'}`
+              ) : (
+                'Delete'
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
