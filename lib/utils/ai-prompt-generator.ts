@@ -15,13 +15,14 @@ interface StoryOccurrence {
 export function generateJourneyMapPrompt(params: {
   title: string
   description: string | null
+  projectDescription?: string | null // Optional project description for additional context
   persona: Persona
   userStories: UserStory[]
   timelineStoryIds: string[] // The ordered timeline with duplicates
   selectedStages: StageName[]
   aiOptimizeTimeline?: boolean // If true, AI can optimize the timeline order
 }): string {
-  const { title, description, persona, userStories, timelineStoryIds, selectedStages, aiOptimizeTimeline = false } = params
+  const { title, description, projectDescription, persona, userStories, timelineStoryIds, selectedStages, aiOptimizeTimeline = false } = params
 
   // Analyze story occurrences in timeline
   const storyOccurrences = analyzeStoryOccurrences(userStories, timelineStoryIds)
@@ -56,7 +57,12 @@ export function generateJourneyMapPrompt(params: {
   const prompt = `
 # User Journey Map Generation Request
 
-## Journey Map Overview
+${projectDescription ? `## Project Context
+**Project Description:** ${projectDescription}
+
+---
+
+` : ''}## Journey Map Overview
 **Title:** ${title}
 ${description ? `**Description:** ${description}` : ''}
 
