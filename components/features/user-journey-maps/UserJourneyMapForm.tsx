@@ -36,6 +36,7 @@ import {
 } from "@/lib/hooks/use-user-journey-maps";
 import { usePersonas } from "@/lib/hooks/use-personas";
 import { useUserStories } from "@/lib/hooks/use-user-stories";
+import { useProject } from "@/lib/hooks/use-projects";
 import {
   type StageName,
   getStagesByNames,
@@ -81,7 +82,8 @@ export function UserJourneyMapForm({
 
   const createMutation = useCreateUserJourneyMap(projectId);
 
-  // Fetch personas, user stories, and existing journey maps (environment-aware)
+  // Fetch project, personas, user stories, and existing journey maps (environment-aware)
+  const { data: project, isLoading: projectLoading } = useProject(projectId);
   const { data: personas = [], isLoading: personasLoading } =
     usePersonas(projectId);
   const { data: userStoriesData, isLoading: userStoriesLoading } =
@@ -197,6 +199,7 @@ export function UserJourneyMapForm({
         const prompt = generateJourneyMapPrompt({
           title: values.title,
           description: values.description || null,
+          projectDescription: project?.description,
           persona: selectedPersona,
           userStories: userStories,
           timelineStoryIds: values.timeline,
@@ -349,6 +352,7 @@ export function UserJourneyMapForm({
 
   const isLoading =
     createMutation.isPending ||
+    projectLoading ||
     personasLoading ||
     userStoriesLoading ||
     journeyMapsLoading ||
