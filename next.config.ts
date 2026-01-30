@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
   // Enable standalone output for optimized Docker builds
   // This creates a minimal production build without needing full node_modules
   output: "standalone",
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
