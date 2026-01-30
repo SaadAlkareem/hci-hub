@@ -174,7 +174,7 @@ export default function DashboardPage() {
         }
       }
     },
-    [viewState, router, zoomToPhase, zoomToOverview]
+    [viewState, router, project, zoomToPhase, zoomToOverview]
   );
 
   // Standard loading state
