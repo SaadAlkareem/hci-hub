@@ -95,7 +95,7 @@ export interface Persona {
   name: string             // text
   role?: string | null             // text
 
-  age?: number | null      // integer
+  age?: string | null      // integer
   occupation?: string | null // text
   location?: string | null //text
   gender?: string | null  //text

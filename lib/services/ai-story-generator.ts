@@ -71,7 +71,7 @@ Your task is to convert natural language feature descriptions into well-structur
 Follow these guidelines:
 1. user_role: Should be specific and relevant (e.g., "student", "admin", "project manager", not just "user")
 2. action: Should be clear, actionable, and describe what the user wants to do
-3. benefit: Should explain the value or reason why the user wants this feature
+3. benefit: Should explain the value or reason why the user wants this feature. IMPORTANT: The benefit is placed after "so that" in the UI, so it must start with a subject like "I can", "I am able to", "we can", etc. Never start with "to" as it would read "so that to..." which is grammatically incorrect.
 4. title: Create a concise, descriptive title (3-8 words)
 5. acceptance_criteria: Provide 3-6 specific, testable acceptance criteria using Given-When-Then or bullet format
 6. priority: Assess urgency/importance (low, medium, high, critical)
