@@ -1039,7 +1039,7 @@ function OverviewTab({ persona, editablePersona, handleChange }: { persona: any,
               label="Age"
               icon={Cake}
               field="age"
-              type="number"
+              //type="number"
               editablePersona={editablePersona}
               persona={persona}
               handleChange={handleChange} />
